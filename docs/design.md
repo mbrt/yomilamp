@@ -1,0 +1,242 @@
+# Yomilamp: design
+
+Status: main decisions agreed, 2026-12-22. Nothing is built yet.
+
+Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
+
+## Goal
+
+Read Japanese novels on a phone, and learn vocabulary from them, without switching to another app for help. Tapping a word shows its reading and meaning. A second tap shows the translation of the sentence, with grammar notes where the sentence needs them. The app remembers which words the reader knows and gives less help on them.
+
+The server prepares all of this once, when a book is added. Reading then uses only saved data, so it is fast and works offline. The app runs on our own server, and only devices on our tailnet can reach it.
+
+### Not goals
+
+- Removing DRM. The app accepts only DRM-free files.
+- Manga, scanned books, and OCR.
+- Selling or finding books.
+- Public access or user registration.
+
+## Success criteria
+
+The first criterion decides whether the project worked. The others can be tested before then.
+
+| # | Criterion | How to check |
+| --- | --- | --- |
+| 1 | One full novel read on a phone without opening another dictionary or translator | Use it |
+| 2 | The word popup opens in under 200 ms (95th percentile) | Browser timing over 100 taps on a phone |
+| 3 | Every sentence has a saved translation within 48 hours of import (two batches at most), or is listed as failed | Automated check after each import |
+| 4 | At least 98% of content words have a dictionary entry | Automated test on a fixed set of books |
+| 5 | At least 95% of generated furigana is correct | 200 randomly chosen words, checked by hand |
+| 6 | Furigana printed in the book is never changed | Automated test that compares the ruby before and after import |
+| 7 | A novel of 160,000 characters is readable, with word lookup, within 30 s of upload | Automated test |
+| 8 | A second device opens the book at the last position read on the first | Automated browser test |
+| 9 | Every reading action works with one thumb on a screen 360 px wide | Manual test on a real phone |
+| 10 | A downloaded book opens in airplane mode, with word lookup, translations, and grammar notes | Manual test on a real phone |
+| 11 | A word marked as known loses its generated furigana in every book, on every device | Automated browser test |
+| 12 | Word changes made offline reach the server after reconnection, and none is lost | Automated browser test |
+| 13 | At least 27 of 30 sampled translations have no error that changes the meaning | Checked by a person who reads Japanese |
+| 14 | The app port refuses connections that do not come through Tailscale | Connection attempt from the LAN |
+| 15 | At least 27 of 30 sampled grammar notes are correct and useful | Checked by a person who reads Japanese |
+| 16 | The form breakdown is correct for every entry in a fixed list of verb and adjective forms | Automated test |
+
+The targets in 2, 5, 7, 13, and 15 are proposals. Nothing has measured them yet.
+
+## Features
+
+### First version
+
+- **Library.** Upload an EPUB from the phone or the desktop. See covers, progress, and the last book read.
+- **Reader.** Horizontal text, pages or scrolling, font size, margins, and a dark theme.
+- **Word lookup.** Tap a word to see its reading, dictionary form, part of speech, and English meanings.
+- **Form breakdown.** For an inflected word, the popup lists the steps from the dictionary form, for example 読む → causative-passive → ている → past.
+- **Furigana.** Four settings: unknown words only (the default), all kanji, only what the book prints, or none.
+- **Sentence translation.** From the word popup, show the saved translation of the sentence.
+- **Grammar notes.** Some sentences have notes that explain why the author used a form or a word. The popup marks the words that have a note.
+- **Word tracking.** Each word is unknown, learning, or known. The reader can mark one word, or all remaining words on a page as known.
+- **Saved words.** A word marked as learning is saved with its sentence, translation, and grammar notes. Export the saved words as an Anki deck.
+- **Position sync.** The server stores the position in each book for each user.
+- **Offline reading.** Download a book with its dictionary entries, translations, and grammar notes. Word tracking works offline too.
+
+### Later, if we miss them
+
+- Grammar explanations on request, for sentences without a note
+- Hiding the notes on grammar that the reader marks as known
+- Dictionary meanings chosen by the model to fit the sentence
+- Review of saved words inside the app, because Anki does this already
+- Vertical text, as a display setting
+- Text to speech
+- Pitch accent, kanji details, and names dictionaries
+- Formats other than EPUB
+- Full-text search
+
+## Why not an existing reader
+
+[ッツ Ebook Reader](https://github.com/ttu-ttu/ebook-reader) is the closest. It has vertical text, furigana settings, and offline use, and we can host it ourselves. Three things are missing:
+
+- It has no dictionary of its own and relies on a browser extension such as Yomitan.
+- It keeps books in the browser. Its README warns that iOS may delete them after a period of inactivity.
+- It has no sentence translation or word tracking, and the project is in maintenance mode.
+
+Yomitan is [available in Firefox for Android](https://addons.mozilla.org/en-US/firefox/addon/yomitan). We found no confirmation that it works on iOS. On Android, ッツ with Yomitan covers word lookup today, so try that pair before building. What this project adds is translation, word tracking, server-side storage, and lookup that works in any browser.
+
+## Measurements
+
+We ran the proposed tokenizer and dictionary on Natsume Sōseki's *Kokoro* from Aozora Bunko, which has about 164,000 characters. It is one novel from 1914, so repeat this on modern books.
+
+| Measurement | Result | Consequence |
+| --- | --- | --- |
+| Time to tokenize the novel | 0.3 s | We can process a whole book at import |
+| Content words found in JMdict | 98.9% | One dictionary is enough for the first version |
+| Printed furigana that the tokenizer reproduces | 71.6% of 4,427 | Printed furigana must always win |
+| Sentences | 5,198, with a median of 28 characters | Translating the whole book is affordable |
+| Distinct content words | 5,205, of which 2,438 appear once | Marking words one at a time is too slow, so a page action is needed |
+| Dictionary entries for the book | 0.6 MB compressed | The offline download is small |
+| Running text covered by the 5,000 most frequent words, as tagged in JMdict | 46% | These tags are a poor first guess of what a reader knows |
+
+The 71.6% is not general accuracy, because authors print furigana mostly on unusual readings. For example, Sōseki reads 宅 as うち, and the tokenizer reads it as たく.
+
+The tokenizer also reduced 読まされていた to 読ます, not to 読む. The popup must try both forms, and so must the form breakdown.
+
+## Design
+
+```
+phone or desktop browser (installable web app)
+    │  HTTPS, tailnet only
+tailscale serve
+    │  127.0.0.1
+app server (Python)
+    ├── import: EPUB → annotated EPUB
+    ├── SQLite: users, books, positions, dictionary, translations, notes, word status
+    ├── files: original and annotated EPUBs
+    └── translation and notes at import → Claude Batch API
+```
+
+### Import
+
+Import has two stages. The book is readable after the first, and translations and grammar notes appear when the second ends.
+
+**Stage 1, on the server, in seconds.** The server keeps the original EPUB and creates an annotated copy. For each chapter it does the following:
+
+1. It extracts the text, and leaves out the printed furigana.
+2. It splits the text into words with [Sudachi](https://github.com/WorksApplications/sudachi.rs).
+3. It wraps each word in a `<span>` with an ID, and adds generated furigana that CSS can hide.
+4. It divides the text into sentences and gives each one an ID.
+5. It works out the form breakdown of each inflected word, from the Sudachi output and a table of verb and adjective endings.
+6. It stores the JMdict entries for the words in the book, and for the longer and shorter selections around each word. The reader can then change a selection offline.
+
+Lookup prefers the longest run of words that is in JMdict, so that set phrases such as 気が付く get their own entry.
+
+The form breakdown uses rules only, so it also works in books imported without translation. Some forms are ambiguous. For example, 食べられる can be passive or potential, and the popup then shows both.
+
+The annotated copy can always be created again from the original. A better tokenizer or dictionary therefore needs only a re-import. Positions refer to the original text, so they survive it. Translations and grammar notes are stored with the sentence text, so a re-import pays only for sentences that changed.
+
+**Stage 2, through the Claude API.** The next section describes it.
+
+### Reader
+
+The browser displays the annotated EPUB with [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT). Its README says that the API is not stable, so we pin one commit. It also requires a Content Security Policy that blocks scripts inside books.
+
+The reader shows every book horizontally. Japanese novels are usually laid out vertically, with pages that turn from right to left. The reader therefore overrides both the text direction and the page direction that the book sets. The import does not depend on the direction, so vertical text can come later without a re-import.
+
+The popup is a sheet at the bottom of the screen. It does not cover the tapped line, and a thumb can reach it.
+
+### Translation and grammar notes
+
+The server sends the book in groups of about 30 consecutive sentences, each with its ID. Each group also carries the text before and after it, and the names of the characters with fixed English spellings, so that names stay the same throughout the book.
+
+The same request asks for grammar notes. For each sentence, the model returns the translation and a list of notes, which is often empty. It writes a note only when the form or the word choice carries a meaning that the translation and the dictionary entry do not show. For example:
+
+> **読まされていた**: he was being made to read. 読んでいた would only say that he was reading, without the sense that someone forced him.
+
+The prompt sets these rules for notes:
+
+- Explain grammar from about JLPT level N3 upward, nuance, word choice, and literary forms. Skip basic forms such as the て-form and the plain passive. The level is approximate, because the JLPT publishes no official grammar list.
+- Write one to three sentences in English.
+- Explain why the form is used. The form breakdown already says which form it is.
+- Quote the words that the note explains, exactly as they appear in the sentence.
+
+The server drops a note if its quote is not in the sentence. The quote also ties the note to its words, so the popup can mark them. Notes are collapsed under the translation, and the note for the tapped word comes first. The text of the book shows no marks.
+
+The requests go through the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing), which costs half the normal price. Most batches finish within one hour, and the limit is 24 hours. The server checks that each ID comes back exactly once. It sends failed groups again once, and then marks their sentences as not translated.
+
+Estimated cost for one novel the size of *Kokoro*, at [prices on 2026-12-22](https://platform.claude.com/docs/en/about-claude/pricing):
+
+| Model | Translation only | Translation and notes |
+| --- | --- | --- |
+| Claude Opus 5.6 | $3.30 | $4.95 |
+| Claude Sonnet 5.6 | $1.65 | $2.48 |
+| Claude Haiku 5.5 | $0.08 | $0.12 |
+
+The estimate assumes 400,000 input and 250,000 output tokens for the translation. Notes add 165,000 output tokens, if 40% of the sentences have notes of about 80 tokens in total. Nobody has measured these counts.
+
+The real cost may be higher. Opus 5.6 and Sonnet 5.6 always think before they answer, thinking is billed as output, and the estimate does not include it. The model comparison below measures it. The server counts the input tokens and shows an estimate before it sends a book.
+
+The model is a setting, with Opus 5.6 as the default. Before the first full book, we translate the same chapter with each model and compare 30 sentences and 30 notes. The API key stays on the server.
+
+The whole text of each book leaves our server. The Batch API stores requests and results for up to 29 days, and the server deletes each batch after it saves the results. Opus 5.6 also requires 30-day data retention. At upload, the reader chooses translation and notes, translation only, or neither. With neither, no text leaves the server.
+
+### Word tracking
+
+The word status belongs to the user and the dictionary form of the word, not to the book. Marking 読む as known therefore applies to 読んだ in every book. The status is stored apart from the annotated EPUB, and the browser applies it as CSS classes when it shows a page. A change never needs a re-import.
+
+A new user starts in one of two ways:
+
+- Import a word list, for example a text export from Anki.
+- Start with every word unknown, and use the page action to mark the rest of a page as known.
+
+Looking a word up does not change its status. The reader decides.
+
+### Offline and sync
+
+A service worker stores the app. The browser stores each downloaded book with its dictionary entries, translations, grammar notes, and the user's word statuses. Changes made offline wait in a queue with their time. When the server is reachable again, the latest change to each word or position wins.
+
+### Access
+
+- `tailscale serve` provides HTTPS, which browsers require for offline support.
+- The app listens only on localhost. [Tailscale's documentation](https://tailscale.com/docs/features/tailscale-serve) requires this, because otherwise a client could forge the identity headers.
+- `Tailscale-User-Login` identifies the user, so there is no login screen. Tagged devices do not send this header, and the app rejects them.
+- HTTPS [publishes the machine name](https://tailscale.com/docs/how-to/set-up-https-certificates) in a public log. Choose a name that reveals nothing.
+
+### Dictionary license
+
+[JMdict](https://www.edrdg.org/edrdg/licence.html) is CC BY-SA 4.0. The license asks web dictionaries to show an acknowledgement on each screen that displays entries, and to update the data at least monthly. The popup carries a one-line credit, and a scheduled job updates the data.
+
+## Decisions taken
+
+| Decision | Choice | Rejected alternative |
+| --- | --- | --- |
+| Client | Web app that installs to the home screen | Native apps: two codebases and app stores |
+| Server | Python with FastAPI | Node: Sudachi's maintained binding is for Python |
+| Storage | SQLite and files | PostgreSQL: a second service for a few users |
+| Translation | The whole book, once, at import | On tap: needs a connection, makes the reader wait, and costs more if used often |
+| Grammar notes | At import, in the translation request, only where useful | A live button: needs a connection. A note on every sentence: costs more and hides the useful ones. A separate batch: pays for the input twice |
+| Form breakdown | Rules, at import | Model notes: missing from sentences without a note and from books without translation |
+| Translation source | Claude Batch API | Local model: our development machine has no suitable graphics card |
+| Study method | Word status in the app, reviews in Anki | Own review system: Anki already does it |
+| Word splitting | On the server, at import | In the browser: a 70 MB dictionary on the phone |
+| Starting point | New app | Fork of ッツ: its storage is built around the browser |
+| Text direction | Horizontal only | Vertical: the usual layout of printed novels, but harder to display with furigana on a phone, and not needed for reading or lookup |
+| Formats | EPUB | PDF: its text has no reliable reading order |
+| Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
+| Deployment | One container | Several services |
+
+## Risks
+
+- **Vertical books shown horizontally in foliate-js on a phone.** The book's own styles may resist the override, or some layouts may break. Furigana and word taps must also work. Test this first, with three books on a real phone: the *Kusamakura* EPUB 3 sample, an Aozora Bunko novel converted to EPUB, and a modern novel. If it fails, choose another renderer. The server design does not change.
+- **Wrong word boundaries.** The popup lets the reader make the selection longer or shorter.
+- **Wrong dictionary form.** The status would then attach to the wrong word, as with 読ます above. The popup lets the reader choose the right entry, and the import tests cover common verb endings.
+- **Translations refused or missing.** The model can decline some passages. Word lookup still works there, and the popup says that no translation exists.
+- **Wrong translations.** The popup always shows the dictionary entry too, and labels the translation as generated.
+- **Wrong or unhelpful grammar notes.** The popup labels them as generated and keeps them collapsed. The form breakdown does not depend on them.
+- **Wrong form breakdown.** The rules can misread a form or not recognise it. The popup shows every reading that the rules allow, and shows no breakdown when none fits.
+- **Browser storage deleted on iOS.** Books can be downloaded again. Word changes that have not yet reached the server would be lost, so the app sends them as soon as it can.
+
+## Build order
+
+1. Test foliate-js with annotated text, shown horizontally, on a phone. Compare the models on one chapter, for translations and grammar notes, and measure the tokens.
+2. Build import stage 1, library, reader, and word lookup with the form breakdown. From here the app is usable.
+3. Add position sync, word tracking, and furigana settings.
+4. Add translation and grammar notes at import.
+5. Add offline reading.
+6. Add saved words and Anki export.
