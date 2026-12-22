@@ -89,4 +89,16 @@ button:disabled { opacity: .5; cursor: default }
 #books li { display: flex; flex-direction: column }
 #books a { flex: 1 }
 .away a { opacity: .5 }
-.download { margin-block-start: .5rem; padding: 0 .5em; font-size: .9rem }
+.download, .translate { margin-block-start: .5rem; padding: 0 .5em; font-size: .9rem }
+dialog { color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; inline-size: min(30rem, calc(100vw - 2rem)); padding: 1.25rem }
+dialog::backdrop { background: #0008 }
+dialog h2 { margin: 0; font-size: 1.2rem }
+dialog label { display: grid; gap: .2rem; margin-block-start: .8rem; font-size: .9rem }
+dialog select { inline-size: 100% }
+dialog .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem }
+#start { background: var(--lamp); color: var(--paper); border-color: transparent }
+#sentence { margin-block-start: .7rem; border-block: 1px solid var(--line) }
+#sentence summary { min-block-size: 44px; line-height: 44px; cursor: pointer }
+#translation { margin: 0 0 .6rem }
+.note { margin: 0 0 .6rem; padding-inline-start: .7rem; border-inline-start: 3px solid var(--lamp); font-size: .95rem }
+#sheet > :not(.body) { flex-shrink: 0 }

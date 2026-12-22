@@ -24,6 +24,54 @@ const downloadButton = (book, here, online) => {
   return button
 }
 
+// --- translation ---
+
+const dialog = document.getElementById('translate'), kind = document.getElementById('kind'), amount = document.getElementById('amount'), begin = document.getElementById('start')
+const dollars = n => n < 0.01 ? 'less than $0.01' : `$${n.toFixed(2)}`
+let chosen
+
+const showEstimate = async () => {
+  const line = document.getElementById('estimate'), asked = `${chosen.id} ${kind.value} ${amount.value}`
+  begin.disabled = true
+  line.textContent = 'Estimating the cost…'
+  const r = await fetch(`/api/books/${chosen.id}/translate?notes=${kind.value === 'notes'}${amount.value && `&limit=${amount.value}`}`).catch(() => null)
+  if (asked !== `${chosen.id} ${kind.value} ${amount.value}`) return // the reader changed the choice
+  if (!r?.ok) { line.textContent = r ? await problem(r) : 'The server does not answer.'; return }
+  const { sentences, low, high, measured } = await r.json()
+  line.textContent = !sentences ? 'Every sentence has a translation.'
+    : low == null ? `${sentences.toLocaleString()} sentences. The price of this model is not known.`
+    : `${sentences.toLocaleString()} sentences, ` + (measured ? `about ${dollars(low)}, from the last job.` : `about ${dollars(low)} to ${dollars(high)}. This is a rough guess until a first job is measured.`)
+  begin.disabled = !sentences || chosen.translation.active
+}
+kind.onchange = amount.onchange = showEstimate
+begin.onclick = async e => {
+  e.preventDefault()
+  begin.disabled = true
+  const r = await fetch(`/api/books/${chosen.id}/translate`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ notes: kind.value === 'notes', limit: +amount.value || null }),
+  }).catch(() => null)
+  dialog.close()
+  await show()
+  if (!r?.ok) say(r ? await problem(r) : 'The server does not answer.', true)
+}
+
+const translateButton = (book, online) => {
+  const { done, total, state, active, message, cost } = book.translation ?? { done: 0, total: 0 }
+  const button = el('button', { className: 'translate', disabled: !online, textContent:
+    active ? 'Translating…' : state === 'failed' ? 'Translation failed' : done ? `${Math.max(1, Math.floor(done / total * 100))}% translated` : 'Translate' })
+  button.setAttribute('aria-label', `${button.textContent}: ${book.title}`)
+  button.onclick = () => {
+    chosen = book
+    document.getElementById('translate-title').textContent = book.title
+    document.getElementById('progress').textContent = [`${done.toLocaleString()} of ${total.toLocaleString()} sentences have a translation.`,
+      active && 'Claude is translating now.', message, cost && `The last job cost about ${dollars(cost)}.`].filter(Boolean).join(' ')
+    dialog.showModal()
+    showEstimate()
+  }
+  return button
+}
+
 const card = (book, here, online) => {
   const place = getPosition(book.id)
   const cover = book.cover
@@ -49,7 +97,7 @@ const card = (book, here, online) => {
     show()
   } })
   remove.setAttribute('aria-label', `Delete ${book.title}`)
-  return el('li', { className: here || online ? '' : 'away' }, link, remove, ...(canDownload ? [downloadButton(book, here, online)] : []))
+  return el('li', { className: here || online ? '' : 'away' }, link, remove, translateButton(book, online), ...(canDownload ? [downloadButton(book, here, online)] : []))
 }
 
 const guesses = document.getElementById('guesses')
@@ -89,7 +137,7 @@ const show = async () => {
   for (const [id, old] of Object.entries(kept)) {
     const book = books.find(b => b.id === id)
     if (!book) await removeDownload(id)
-    else if (book.version !== old.version) await download(book).catch(() => {}) // the old copy still works
+    else if (book.version !== old.version) await download(book).catch(console.error) // the old copy still works
   }
 }
 

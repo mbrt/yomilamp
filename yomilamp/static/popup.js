@@ -61,3 +61,26 @@ export const showWord = (word, entries, onSelect) => {
     onSelect(0, word.s.length)
   }
 }
+
+const note = ([quote, text]) => {
+  const p = el('p', null, { className: 'note' })
+  p.append(el('b', quote, { lang: 'ja' }), ` ${text}`)
+  return p
+}
+
+// sentence is [start, end, translation, [[quote, note, start of the quote]]]. The word is at offset.
+export const showSentence = (sentence, word, offset) => {
+  $('sentence').hidden = !sentence
+  if (!sentence) return
+  const [, , english, notes] = sentence
+  const here = ([quote, , from]) => from == null ? quote.includes(word.s) : from < offset + word.s.length && offset < from + quote.length
+  const about = notes.filter(here), others = notes.filter(n => !here(n))
+  $('sentence').querySelector('summary').textContent = about.length ? 'Translation, and a note on this word' : 'Translation'
+  $('translation').textContent = english ?? 'This sentence has no translation.'
+  $('notes').replaceChildren(...about.map(note))
+  if (others.length) {
+    const more = el('details')
+    more.append(el('summary', others.length === 1 ? 'Another note on this sentence' : `${others.length} other notes on this sentence`), ...others.map(note))
+    $('notes').append(more)
+  }
+}

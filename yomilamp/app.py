@@ -1,17 +1,21 @@
 """The web server: pages, books, and access."""
+import gzip
 import hashlib
 import json
 import os
 import re
 import shutil
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db, sync
+from . import db, sync, translate
 from .epub import BadBook
 from .importer import import_book
 
@@ -31,7 +35,18 @@ def user(request: Request) -> str:
     return login
 
 
-app = FastAPI(title="Yomilamp", dependencies=[Depends(user)], docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_):
+    stop = threading.Event()
+    worker = threading.Thread(target=translate.work, args=(stop,), daemon=True)
+    worker.start()
+    yield
+    stop.set()
+    translate.wake.set()
+    await run_in_threadpool(worker.join, 5)
+
+
+app = FastAPI(title="Yomilamp", lifespan=lifespan, dependencies=[Depends(user)], docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")
@@ -65,19 +80,26 @@ def find(book_id: str) -> dict:
     return dict(zip(("id", "title", "author", "cover"), row))
 
 
-def version(book_id: str) -> int:
-    """Changes when the files of a book change, so that a browser can replace its copy."""
+def version(book_id: str, translated: int) -> str:
+    """Changes when the files or the translations of a book change, so that a browser can replace its copy."""
     try:
-        return (db.book_dir(book_id) / "lexicon.json.gz").stat().st_mtime_ns // 1_000_000
+        return f"{(db.book_dir(book_id) / 'lexicon.json.gz').stat().st_mtime_ns}-{translated}"
     except FileNotFoundError:
-        return 0
+        return ""
 
 
 @app.get("/api/books")
 def list_books():
     with db.connect() as con:
-        rows = con.execute("SELECT id, title, author, cover_type IS NOT NULL, characters FROM book ORDER BY added DESC, rowid DESC")
-        return [{"id": i, "title": t, "author": a, "cover": bool(c), "characters": n, "version": version(i)} for i, t, a, c, n in rows]
+        rows = con.execute("SELECT id, title, author, cover_type IS NOT NULL, characters FROM book ORDER BY added DESC, rowid DESC").fetchall()
+        none = {"done": 0, "total": 0, "state": None, "active": False, "message": None, "cost": None}
+        jobs = translate.status(con)
+    books = []
+    for i, t, a, c, n in rows:
+        job = jobs.get(i, none)
+        books.append({"id": i, "title": t, "author": a, "cover": bool(c), "characters": n, "translation": job,
+                      "version": version(i, job["done"])})
+    return books
 
 
 @app.post("/api/books", status_code=201)
@@ -98,6 +120,8 @@ def get_book(book_id: str):
 def delete_book(book_id: str):
     find(book_id)
     with db.connect() as con:
+        if translate.is_active(con, book_id):
+            raise HTTPException(409, "Claude is translating this book. Delete it when the translation is done.")
         con.execute("DELETE FROM book WHERE id = ?", (book_id,))
     shutil.rmtree(db.book_dir(book_id), ignore_errors=True)
     return Response(status_code=204)
@@ -122,6 +146,36 @@ def get_lexicon(book_id: str):
     find(book_id)
     return FileResponse(db.book_dir(book_id) / "lexicon.json.gz", media_type="application/json",
                         headers={"Content-Encoding": "gzip"})
+
+
+@app.get("/api/books/{book_id}/translations")
+def get_translations(book_id: str):
+    find(book_id)
+    with db.connect() as con:
+        text = json.dumps(translate.for_reader(con, book_id), ensure_ascii=False, separators=(",", ":"))
+    return Response(gzip.compress(text.encode(), 6), media_type="application/json", headers={"Content-Encoding": "gzip"})
+
+
+@app.get("/api/books/{book_id}/translate")
+def get_estimate(book_id: str, notes: bool = True, limit: int | None = None):
+    find(book_id)
+    with db.connect() as con:
+        return translate.estimate(con, book_id, notes, limit)
+
+
+class Order(BaseModel):
+    notes: bool
+    limit: int | None = Field(None, ge=1)
+
+
+@app.post("/api/books/{book_id}/translate", status_code=202)
+def start_translation(book_id: str, order: Order):
+    find(book_id)
+    try:
+        translate.start(book_id, order.notes, order.limit)
+    except translate.Busy:
+        raise HTTPException(409, "Claude is already translating this book.") from None
+    return Response(status_code=202)
 
 
 @app.get("/api/sync")

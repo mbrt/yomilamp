@@ -6,6 +6,7 @@ import time
 
 import pytest
 import uvicorn
+from claude_stub import Stub
 from conftest import make_epub
 
 CHROME = next(filter(None, map(shutil.which, ("google-chrome-stable", "google-chrome", "chromium"))), None)
@@ -345,7 +346,7 @@ def test_download_follows_the_server(page):
     upload(page)
     keep(page)
     old = page.evaluate(version)
-    assert page.evaluate(copies) == 3
+    assert page.evaluate(copies) == 4
     upload(page)  # the same file again: a new import
     wait_until(page, f"old => {version} > old", old)
     other = page.another_device()
@@ -356,3 +357,67 @@ def test_download_follows_the_server(page):
     wait_until(page, "localStorage.downloads === '{}'")
     page.wait_for_timeout(200)
     assert page.evaluate(copies) == 0
+
+
+@pytest.fixture
+def stub(monkeypatch):
+    from yomilamp import translate
+    stub = Stub()
+    monkeypatch.setattr(translate, "client", stub.client)
+    monkeypatch.setattr(translate, "POLL", .1)
+    return stub
+
+
+def test_translate_a_book_and_read_the_notes(stub, page):
+    notes = {"猫が本を読んだ。": [{"note": "a plain past", "quote": "読んだ"}]}
+    stub.answer = lambda n, t: {"id": n, "translation": f"EN {t}", "notes": notes.get(t, [])}
+    upload(page)
+    keep(page)
+    stub.ended = False
+    page.click(".translate")
+    page.wait_for_selector("#start:enabled")
+    assert "1 sentences" in page.inner_text("#estimate") and "$" in page.inner_text("#estimate")
+    page.click("#start")
+    page.wait_for_selector(".translate:has-text('Translating')")
+    stub.ended = True
+    for _ in range(50):
+        page.wait_for_timeout(100)
+        page.reload()
+        page.wait_for_selector(".translate")
+        if "100% translated" in page.inner_text(".translate"):
+            break
+    wait_until(page, "caches.open('books').then(c => c.keys()).then(k => Promise.all(k.map(r => caches.match(r).then(x => x.text())))).then(t => t.some(x => x.includes('EN ')))")
+    page.stop_server()  # the downloaded copy has the translation too
+    page.reload()
+    enter(page)
+    tap(page, "猫ねこ")
+    assert page.inner_text("#sentence > summary") == "Translation"
+    page.click("#sentence > summary")
+    assert page.inner_text("#translation") == "EN 猫が本を読んだ。"
+    assert page.is_hidden("#notes .note") and "Another note" in page.inner_text("#notes")
+    page.keyboard.press("Escape")
+    tap(page, "読よんだ")
+    assert "a note on this word" in page.inner_text("#sentence > summary") and "a plain past" in page.inner_text("#notes")
+
+
+def test_book_without_translation_shows_none(page):
+    open_book(page)
+    tap(page, "猫ねこ")
+    assert page.is_hidden("#sentence")
+
+
+def test_failed_translation_says_why(stub, page):
+    import httpx2
+    stub.fail = lambda method, path: httpx2.Response(401, json={"type": "error", "error": {"type": "authentication_error", "message": "invalid key"}})
+    upload(page)
+    page.click(".translate")
+    page.click("#start")
+    for _ in range(50):
+        page.wait_for_timeout(100)
+        page.reload()
+        page.wait_for_selector(".translate")
+        if "failed" in page.inner_text(".translate"):
+            break
+    page.click(".translate")
+    assert "invalid key" in page.inner_text("#progress")
+    page.wait_for_selector("#start:enabled")

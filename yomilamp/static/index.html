@@ -14,6 +14,17 @@
   </header>
   <p id="status" role="status"></p>
   <ul id="books"></ul>
+  <dialog id="translate" aria-labelledby="translate-title">
+    <form method="dialog">
+      <h2 id="translate-title"></h2>
+      <p id="progress"></p>
+      <label>What<select id="kind"><option value="notes">Translation and grammar notes</option><option value="plain">Translation only</option></select></label>
+      <label>How much<select id="amount"><option value="100">The next 100 sentences, to try it</option><option value="">All that is missing</option></select></label>
+      <p id="estimate" role="status"></p>
+      <p class="meta">This sends the text of the book to the Claude API. It usually takes less than an hour, and at most two days. You can read in the meantime.</p>
+      <div class="pair"><button value="cancel">Close</button><button value="start" id="start">Translate</button></div>
+    </form>
+  </dialog>
   <section id="words">
     <h2>Words</h2>
     <p id="count"></p>

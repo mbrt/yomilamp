@@ -1,6 +1,6 @@
 # Yomilamp: design
 
-Status: main decisions agreed. Build steps 2, 3, and 5 work in Chrome with phone emulation, 2026-12-22. They still need a test on a real phone and with a modern novel.
+Status: main decisions agreed. Build steps 2, 3, 4, and 5 work in Chrome with phone emulation, 2026-12-22. Step 4 has run only against a stand-in for the Claude API. They still need a test on a real phone and with a modern novel.
 
 Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
 
@@ -164,7 +164,7 @@ The popup is a sheet at the bottom of the screen. It does not cover the tapped l
 
 ### Translation and grammar notes
 
-The server sends the book in groups of about 30 consecutive sentences, each with its ID. Each group also carries the text before and after it, and the names of the characters with fixed English spellings, so that names stay the same throughout the book.
+The server sends the book in groups of about 30 consecutive sentences, each with its ID. Each group also carries the text before and after it, and a list of names with fixed English spellings, so that names stay the same throughout the book. The server makes this list once for each book: Sudachi finds the names that occur at least three times, and one request outside the batch asks the model for their spelling.
 
 The same request asks for grammar notes. For each sentence, the model returns the translation and a list of notes, which is often empty. It writes a note only when the form or the word choice carries a meaning that the translation and the dictionary entry do not show. For example:
 
@@ -173,13 +173,16 @@ The same request asks for grammar notes. For each sentence, the model returns th
 The prompt sets these rules for notes:
 
 - Explain grammar from about JLPT level N3 upward, nuance, word choice, and literary forms. Skip basic forms such as the て-form and the plain passive. The level is approximate, because the JLPT publishes no official grammar list.
+- Write at most one note for a sentence, and none for most sentences. In the first comparison, without this rule, Opus 5.6 wrote 159 notes for 90 sentences.
 - Write one to three sentences in English.
 - Explain why the form is used. The form breakdown already says which form it is.
 - Quote the words that the note explains, exactly as they appear in the sentence.
 
 The server drops a note if its quote is not in the sentence. The quote also ties the note to its words, so the popup can mark them. Notes are collapsed under the translation, and the note for the tapped word comes first. The text of the book shows no marks.
 
-The requests go through the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing), which costs half the normal price. Most batches finish within one hour, and the limit is 24 hours. The server checks that each ID comes back exactly once. It sends failed groups again once, and then marks their sentences as not translated.
+The requests go through the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing), which costs half the normal price. Most batches finish within one hour, and the limit is 24 hours. The server checks that each ID comes back exactly once. It sends the missing sentences again once, and the popup then says that they have no translation.
+
+The server saves every step, so it continues after a restart. If the answer to a batch request gets lost, it looks for the batch in the API's list before it sends anything again, because a second batch would cost twice. Translations stay on the server when a book is deleted, so adding the same file again costs nothing.
 
 Estimated cost for one novel the size of *Kokoro*, at [prices on 2026-12-22](https://platform.claude.com/docs/en/about-claude/pricing):
 
@@ -191,11 +194,11 @@ Estimated cost for one novel the size of *Kokoro*, at [prices on 2026-12-22](htt
 
 The estimate assumes 400,000 input and 250,000 output tokens for the translation. Notes add 165,000 output tokens, if 40% of the sentences have notes of about 80 tokens in total. Nobody has measured these counts.
 
-The real cost may be higher. Opus 5.6 and Sonnet 5.6 always think before they answer, thinking is billed as output, and the estimate does not include it. The model comparison below measures it. The server counts the input tokens and shows an estimate before it sends a book.
+The real cost may be higher. Opus 5.6 and Sonnet 5.6 always think before they answer, thinking is billed as output, and the estimate does not include it. The model comparison below measures it. Before it sends a book, the server shows an estimate from the length of the text. It does not use the API to count tokens, because that would send the text before the reader agrees. After the first job, the estimate uses the measured tokens of the last job. The reader can also translate only the next 100 sentences, to measure the cost and to judge the quality.
 
 The model is a setting, with Opus 5.6 as the default. Before the first full book, we translate the same chapter with each model and compare 30 sentences and 30 notes. The API key stays on the server.
 
-The whole text of each book leaves our server. The Batch API stores requests and results for up to 29 days, and the server deletes each batch after it saves the results. Opus 5.6 also requires 30-day data retention. At upload, the reader chooses translation and notes, translation only, or neither. With neither, no text leaves the server.
+The whole text of each book leaves our server. The Batch API stores requests and results for up to 29 days, and the server deletes each batch after it saves the results. Opus 5.6 also requires 30-day data retention. On the library page, the reader can ask for translation and notes, or for translation only, at any time after the upload. Until then, no text leaves the server.
 
 ### Word tracking
 

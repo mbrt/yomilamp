@@ -23,6 +23,22 @@ CREATE TABLE IF NOT EXISTS sentence (
     section INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, text TEXT NOT NULL,
     PRIMARY KEY (book, section, start)
 ) WITHOUT ROWID;
+-- Translations cost money. They depend on the text of the sentence and not on the book table,
+-- so they survive a new import, and also deleting the book and adding it again.
+CREATE TABLE IF NOT EXISTS translation (
+    book TEXT NOT NULL, section INTEGER NOT NULL, start INTEGER NOT NULL, text TEXT NOT NULL,
+    english TEXT NOT NULL, notes TEXT NOT NULL, model TEXT NOT NULL,
+    PRIMARY KEY (book, section, start, text)
+) WITHOUT ROWID;
+-- The last translation job of each book. See translate.py for the states.
+CREATE TABLE IF NOT EXISTS job (
+    book TEXT PRIMARY KEY REFERENCES book ON DELETE CASCADE,
+    model TEXT NOT NULL, notes INTEGER NOT NULL, state TEXT NOT NULL, message TEXT,
+    wanted TEXT NOT NULL, names TEXT, groups TEXT, batch TEXT, attempt INTEGER NOT NULL DEFAULT 1,
+    sent INTEGER, tried INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL, characters INTEGER NOT NULL,
+    input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
+    names_cost REAL NOT NULL DEFAULT 0 -- dollars, paid once for each book
+);
 -- time is when the reader made the change, in milliseconds. The latest change wins.
 CREATE TABLE IF NOT EXISTS position (
     user TEXT NOT NULL, book TEXT NOT NULL REFERENCES book ON DELETE CASCADE,

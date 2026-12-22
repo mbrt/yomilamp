@@ -1,13 +1,13 @@
 import { makeBook } from '/vendor/foliate-js/view.js'
 import { bookFile } from './offline.js'
-import { showWord } from './popup.js'
+import { showSentence, showWord } from './popup.js'
 import { applyTheme, saveSettings, settings } from './settings.js'
 import { getPosition, load, lookUp, readPage, setPosition, setWords, statusOf } from './state.js'
 
 const $ = id => document.getElementById(id)
 const id = location.pathname.split('/').pop()
 const sheet = $('sheet'), bars = [$('top'), $('controls')]
-let view, lexicon, marked, place, current
+let view, lexicon, translations, marked, place, current
 
 const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches
 
@@ -62,6 +62,8 @@ const openWord = (doc, el) => {
   sheet.hidden = false
   sheet.classList.remove('top')
   showWord(lexicon.words[el.dataset.w], lexicon.entries, (from, to) => mark(doc, start + from, start + to))
+  const section = lexicon.parts[view.renderer.getContents()[0].index][0]
+  showSentence(translations[section]?.find(([from, to]) => from <= start && start < to), lexicon.words[el.dataset.w], start)
   // The sheet never covers the tapped line.
   const box = el.getBoundingClientRect(), frame = doc.defaultView.frameElement.getBoundingClientRect()
   sheet.classList.toggle('top', frame.top + box.bottom > innerHeight - sheet.offsetHeight - 8)
@@ -252,8 +254,11 @@ const chapters = async book => {
 
 const start = async () => {
   applyTheme()
-  const [info, blob, words] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json()), load(2000)])
+  const [info, blob, words, sentences] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json()),
+    get('/translations').then(r => r.json()).catch(() => ({})), // a book downloaded by an older version has no such file
+    load(2000)])
   lexicon = words
+  translations = sentences
   document.title = $('title').textContent = info.title
   const book = await makeBook(new File([blob], 'book.epub'))
   book.dir = 'ltr' // Vertical books say right to left, which does not fit horizontal text.

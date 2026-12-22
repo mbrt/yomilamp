@@ -55,7 +55,8 @@ def make_epub(chapters: dict[str, str], extra: dict[str, bytes] | None = None) -
     }
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
-        z.writestr("mimetype", "application/epub+zip")
+        # ZipInfo has a fixed date, so the same chapters always give the same file.
+        z.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip")
         for name, content in files.items():
-            z.writestr(name, content)
+            z.writestr(zipfile.ZipInfo(name), content)
     return out.getvalue()

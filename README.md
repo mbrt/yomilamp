@@ -1,6 +1,6 @@
 # Yomilamp
 
-Yomilamp is a web app for reading Japanese EPUB books. Tap a word to see its reading, its form, and its meaning. [docs/design.md](docs/design.md) explains the design and the build order. The app has build steps 2, 3, and 5: library, reader, word lookup, word tracking, position sync, and offline reading.
+Yomilamp is a web app for reading Japanese EPUB books. Tap a word to see its reading, its form, and its meaning. [docs/design.md](docs/design.md) explains the design and the build order. The app has build steps 2 to 5: library, reader, word lookup, word tracking, position sync, translation with grammar notes, and offline reading.
 
 ## Run it
 
@@ -24,13 +24,23 @@ You need [uv](https://docs.astral.sh/uv/).
 
 Books and the database are in `data/`. Set `YOMILAMP_DATA` to use another folder.
 
+## Translate books
+
+Translation uses the [Claude API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) and costs money. Create a key in the Claude Console, and start the server with it:
+
+```
+ANTHROPIC_API_KEY=... YOMILAMP_DEV_USER=me uv run python -m yomilamp serve
+```
+
+Then select **Translate** under a book. The dialog shows an estimate before anything is sent. `YOMILAMP_MODEL` selects the model. The default is `claude-opus-5-6`, which requires 30-day data retention.
+
 ## Test it
 
 ```
 uv run python -m pytest
 ```
 
-The browser tests need Chrome and are skipped without it.
+The browser tests need Chrome and are skipped without it. No test sends anything to the Claude API.
 
 ## Licenses
 

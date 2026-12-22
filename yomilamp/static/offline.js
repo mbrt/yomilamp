@@ -4,6 +4,7 @@ import { read, write } from './settings.js'
 // Browsers allow this only over HTTPS and on localhost.
 export const canDownload = 'caches' in globalThis && 'serviceWorker' in navigator
 const store = () => caches.open('books')
+const FILES = ['', '/book.epub', '/lexicon', '/translations']
 const url = (id, path = '') => `/api/books/${id}${path}`
 
 // The library entry of each downloaded book, by ID. The browser can clear the files on its own.
@@ -16,7 +17,7 @@ export const downloads = async () => {
 
 export const download = async book => {
   // addAll keeps the old files if one request fails.
-  await (await store()).addAll(['', '/book.epub', '/lexicon', ...(book.cover ? ['/cover'] : [])].map(path => url(book.id, path)))
+  await (await store()).addAll([...FILES, ...(book.cover ? ['/cover'] : [])].map(path => url(book.id, path)))
   write('downloads', { ...read('downloads', {}), [book.id]: book })
   navigator.storage?.persist?.() // ask the browser not to clear the files
 }
@@ -26,7 +27,7 @@ export const removeDownload = async id => {
   const { [id]: _, ...rest } = read('downloads', {})
   write('downloads', rest)
   const cache = await store()
-  await Promise.all(['', '/book.epub', '/lexicon', '/cover'].map(path => cache.delete(url(id, path))))
+  await Promise.all([...FILES, '/cover'].map(path => cache.delete(url(id, path))))
 }
 
 // A file of a book: from this device if it is here, or else from the server.
