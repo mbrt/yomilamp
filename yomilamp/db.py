@@ -23,6 +23,17 @@ CREATE TABLE IF NOT EXISTS sentence (
     section INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, text TEXT NOT NULL,
     PRIMARY KEY (book, section, start)
 ) WITHOUT ROWID;
+-- time is when the reader made the change, in milliseconds. The latest change wins.
+CREATE TABLE IF NOT EXISTS position (
+    user TEXT NOT NULL, book TEXT NOT NULL REFERENCES book ON DELETE CASCADE,
+    section INTEGER NOT NULL, offset INTEGER NOT NULL, fraction REAL NOT NULL, time INTEGER NOT NULL,
+    PRIMARY KEY (user, book)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS word (
+    user TEXT NOT NULL, lemma TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('unknown', 'learning', 'known')), time INTEGER NOT NULL,
+    PRIMARY KEY (user, lemma)
+) WITHOUT ROWID;
 """
 
 

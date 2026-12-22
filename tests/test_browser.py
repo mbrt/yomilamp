@@ -36,22 +36,35 @@ def page(data, monkeypatch):
         time.sleep(.02)
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME)
-        page = browser.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True).new_page()
-        page.set_default_timeout(8000)
-        errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"http://127.0.0.1:{port}/")
+        errors, refused = [], []
+
+        def device():
+            """A new browser that shares only the server."""
+            page = browser.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True).new_page()
+            page.set_default_timeout(8000)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("response", lambda r: r.status == 422 and "/api/sync" in r.url and refused.append(r.request.post_data))
+            page.goto(f"http://127.0.0.1:{port}/")
+            return page
+
+        page = device()
+        page.another_device = device
+        page.refused = refused
         yield page
         browser.close()
     server.should_exit = True
     thread.join(5)
-    assert not errors
+    assert not errors and not refused
 
 
 def open_book(page):
     link = '<link rel="stylesheet" href="v.css"/>'
     book = make_epub({"a": link + TEXT, "b": "<p>猫</p>"}, VERTICAL)
     page.set_input_files("#file", {"name": "book.epub", "mimeType": "application/epub+zip", "buffer": book})
+    enter(page)
+
+
+def enter(page):
     page.click("#books a")
     page.wait_for_selector("#message", state="hidden")
     page.wait_for_timeout(300)
@@ -107,6 +120,7 @@ def test_margin_tap_opens_the_menu_and_furigana_can_be_hidden(page):
       const on = q => getComputedStyle(d.querySelector(q)).display !== 'none'
       return [on('ruby.yl-gen > rt'), on('ruby:not(.yl-gen) > rt')] }"""
     assert page.evaluate(shown) == [True, True]
+    page.select_option("#furigana", "all")
     page.select_option("#furigana", "book")
     assert page.evaluate(shown) == [False, True]
     page.select_option("#furigana", "none")
@@ -117,3 +131,92 @@ def test_bad_upload_is_explained(page):
     page.set_input_files("#file", {"name": "x.epub", "mimeType": "application/epub+zip", "buffer": b"no"})
     page.wait_for_selector("#status.error")
     assert "not an EPUB" in page.inner_text("#status")
+
+
+FURIGANA = """word => { const d = document.querySelector('foliate-view').renderer.getContents()[0].doc
+  return [...d.querySelectorAll('[data-o]')].filter(e => e.textContent === word)
+    .map(e => getComputedStyle(e.querySelector('rt')).display !== 'none') }"""
+
+
+def saved(page):
+    page.wait_for_function("() => { const o = JSON.parse(localStorage.outbox); return !Object.keys(o.words).length && !Object.keys(o.positions).length }")
+
+
+def test_known_word_loses_furigana_everywhere(page):
+    """Criterion 11."""
+    open_book(page)
+    assert all(page.evaluate(FURIGANA, "猫ねこ"))
+    tap(page, "読よんだ")
+    page.click("#status button[value=known]")
+    assert not any(page.evaluate(FURIGANA, "読よまなければならない"))  # another form of the same word
+    assert all(page.evaluate(FURIGANA, "猫ねこ"))
+    saved(page)
+    other = page.another_device()
+    enter(other)
+    assert not any(other.evaluate(FURIGANA, "読よんだ"))
+    assert all(other.evaluate(FURIGANA, "猫ねこ"))
+
+
+def test_second_device_opens_at_the_last_position(page):
+    """Criterion 8."""
+    open_book(page)
+    for _ in range(3):
+        page.evaluate("document.querySelector('foliate-view').next()")
+        page.wait_for_timeout(450)
+    saved(page)
+    other = page.another_device()
+    enter(other)
+    assert other.evaluate(WORDS)[0]["o"] == page.evaluate(WORDS)[0]["o"] > 0
+
+
+def test_changes_without_a_connection_arrive_later(page):
+    """Criterion 12, for a book that is already open."""
+    open_book(page)
+    saved(page)
+    page.context.set_offline(True)
+    tap(page, "読よんだ")
+    page.click("#status button[value=learning]")
+    page.wait_for_timeout(700)
+    assert "読む" in page.evaluate("localStorage.outbox")
+    page.context.set_offline(False)
+    saved(page)
+    assert page.evaluate("fetch('/api/sync').then(r => r.json())")["words"] == {"読む": "learning"}
+
+
+def test_a_refused_change_does_not_block_the_others(page):
+    page.evaluate("""() => localStorage.outbox = JSON.stringify({
+      words: { 猫: ['known', 1], 本: ['wrong', 1], 読む: ['learning', 1] },
+      positions: { gone: { section: 0, offset: 0, fraction: null, time: 1 } } })""")
+    page.reload()
+    saved(page)
+    assert page.evaluate("fetch('/api/sync').then(r => r.json())")["words"] == {"猫": "known", "読む": "learning"}
+    assert page.refused
+    page.refused.clear()
+
+
+def test_change_made_during_a_slow_request_is_sent(page):
+    open_book(page)
+    saved(page)
+    waiting = []
+    page.route("**/api/sync", lambda route: route.continue_() if waiting else waiting.append(route))
+    tap(page, "読よんだ")
+    page.click("#status button[value=learning]")
+    page.wait_for_timeout(700)
+    page.click("#status button[value=known]")
+    page.wait_for_timeout(700)  # the timer of the second change passes while the first request is open
+    waiting[0].continue_()
+    saved(page)
+    assert page.evaluate("fetch('/api/sync').then(r => r.json())")["words"] == {"読む": "known"}
+
+
+def test_mark_the_page_as_known_and_undo(page):
+    open_book(page)
+    tap(page, "猫ねこ")
+    page.click("#status button[value=learning]")
+    page.keyboard.press("Escape")
+    page.touchscreen.tap(180, 10)
+    page.click("#page-known")
+    assert "words marked as known" in page.inner_text("#toast")
+    assert not any(page.evaluate(FURIGANA, "読よんだ")) and all(page.evaluate(FURIGANA, "猫ねこ"))
+    page.click("#toast button")
+    assert all(page.evaluate(FURIGANA, "読よんだ"))

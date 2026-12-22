@@ -71,3 +71,14 @@ foliate-view { display: block; block-size: 100% }
 .pos { color: var(--soft); font-size: .85rem }
 .credit { margin: 0; padding: .4rem 1.1rem calc(.5rem + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--line); font-size: .75rem; color: var(--soft) }
 .credit a { color: inherit }
+
+#status[role=group] { display: flex; align-items: center; gap: .4rem; padding: .5rem 1.1rem; border-block-start: 1px solid var(--line); min-block-size: 0; color: inherit }
+#lemma { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+#sheet #status button { padding: 0 .7em; font-size: .9rem }
+#status button[aria-pressed=true] { background: var(--mark) }
+#toast { position: fixed; inset: auto 1rem calc(1rem + env(safe-area-inset-bottom)); margin: 0 auto; max-inline-size: 26rem; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .5rem .5rem 1rem; min-block-size: 60px; background: var(--ink); color: var(--paper); border-radius: 10px }
+#toast button { background: transparent; border-color: currentColor }
+#words { margin-block-start: 2.5rem; border-block-start: 1px solid var(--line) }
+#words h2 { font-size: 1.1rem; margin-block-end: 0 }
+#words p { margin-block: .3rem .8rem }
+.button.plain { background: var(--panel); color: inherit; border-color: var(--line) }

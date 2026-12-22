@@ -1,6 +1,6 @@
 # Yomilamp: design
 
-Status: main decisions agreed. Build step 2 works in Chrome with phone emulation, 2026-12-22. It still needs a test on a real phone and with a modern novel.
+Status: main decisions agreed. Build steps 2 and 3 work in Chrome with phone emulation, 2026-12-22. They still need a test on a real phone and with a modern novel.
 
 Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
 

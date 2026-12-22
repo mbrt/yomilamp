@@ -1,4 +1,5 @@
-import { applyTheme, forgetPosition, getPosition } from './settings.js'
+import { applyTheme } from './settings.js'
+import { countWords, forgetPosition, getPosition, load } from './state.js'
 
 const list = document.getElementById('books'), file = document.getElementById('file'), status = document.getElementById('status')
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e }
@@ -31,32 +32,43 @@ const card = book => {
 }
 
 const show = async () => {
-  const r = await fetch('/api/books')
+  const [r] = await Promise.all([fetch('/api/books'), load()])
   if (!r.ok) return say(await problem(r), true)
   const books = await r.json()
   // The last book read comes first.
   books.sort((a, b) => (getPosition(b.id)?.time ?? 0) - (getPosition(a.id)?.time ?? 0))
   list.replaceChildren(...books.map(card))
   if (!books.length) say('No books yet. Add a DRM-free EPUB.')
+  const { known, learning } = countWords()
+  document.getElementById('count').textContent = `${known.toLocaleString()} known, ${learning.toLocaleString()} learning.`
 }
 
-file.onchange = async () => {
-  const chosen = file.files[0]
-  if (!chosen) return
-  file.disabled = true
-  say(`Importing ${chosen.name}. This can take up to a minute.`)
-  try {
-    const r = await fetch('/api/books', { method: 'POST', body: chosen })
-    if (!r.ok) throw new Error(await problem(r))
-    say('Added.')
-    await show()
-  } catch (e) {
-    say(e.message, true)
-  } finally {
-    file.disabled = false
-    file.value = ''
+const upload = (input, path, done) => {
+  input.onchange = async () => {
+    const chosen = input.files[0]
+    if (!chosen) return
+    input.disabled = true
+    say(`Importing ${chosen.name}. This can take up to a minute.`)
+    try {
+      const r = await fetch(path, { method: 'POST', body: chosen })
+      if (!r.ok) throw new Error(await problem(r))
+      const result = await r.json()
+      await show()
+      say(done(result))
+    } catch (e) {
+      say(e.message, true)
+    } finally {
+      input.disabled = false
+      input.value = ''
+    }
   }
 }
+upload(file, '/api/books', () => 'Added.')
+upload(document.getElementById('list'), '/api/words/import', r =>
+  `${r.added} words marked as known.` + (r.skipped ? ` ${r.skipped} lines had no word from the dictionary.` : ''))
+
+// The browser may show an old copy of this page after "back".
+addEventListener('pageshow', e => { if (e.persisted) show() })
 
 applyTheme()
 show().catch(() => say('The server does not answer.', true))

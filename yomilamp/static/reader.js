@@ -1,11 +1,12 @@
 import { makeBook } from '/vendor/foliate-js/view.js'
 import { showWord } from './popup.js'
-import { applyTheme, getPosition, saveSettings, setPosition, settings } from './settings.js'
+import { applyTheme, saveSettings, settings } from './settings.js'
+import { getPosition, load, setPosition, setWords, statusOf } from './state.js'
 
 const $ = id => document.getElementById(id)
 const id = location.pathname.split('/').pop()
 const sheet = $('sheet'), bars = [$('top'), $('controls')]
-let view, lexicon, marked, place
+let view, lexicon, marked, place, current
 
 const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches
 
@@ -20,8 +21,10 @@ const styles = () => `
   img, svg { max-width: 100% !important; height: auto }
   .yl-continued { text-indent: 0 !important }
   rt { font-size: .5em; user-select: none; -webkit-user-select: none }
+  ${settings.furigana === 'unknown' ? '.yl-known ruby.yl-gen > rt { display: none !important }' : ''}
   ${settings.furigana === 'book' ? 'ruby.yl-gen > rt { display: none !important }' : ''}
   ${settings.furigana === 'none' ? 'rt { display: none !important }' : ''}
+  .yl-learning { text-decoration: underline dotted ${dark() ? '#f0b849' : '#8a5a00'}; text-underline-offset: .25em }
   [data-o] { cursor: pointer; -webkit-tap-highlight-color: transparent }
   ::highlight(yl-word) { background-color: ${dark() ? '#6a4f0e' : '#ffdf8a'} }`
 
@@ -48,6 +51,8 @@ const mark = (doc, from, to) => {
 
 const openWord = (doc, el) => {
   const start = +el.dataset.o
+  current = lexicon.words[el.dataset.w].l
+  showStatus()
   bars.forEach(b => { b.hidden = true })
   sheet.hidden = false
   sheet.classList.remove('top')
@@ -67,6 +72,58 @@ const onClick = (doc, e) => {
   const el = e.target.closest('[data-o]') ?? e.target.closest('ruby')?.querySelector('[data-o]')
   if (el) return openWord(doc, el)
   onEmptyClick()
+}
+
+// --- word status ---
+
+const lemmaOf = el => lexicon.words[el.dataset.w].l
+const paint = (doc, lemmas) => doc.querySelectorAll('[data-w]').forEach(el => {
+  const lemma = lemmaOf(el)
+  if (lemmas && !lemmas.has(lemma)) return
+  const status = statusOf(lemma)
+  el.classList.toggle('yl-known', status === 'known')
+  el.classList.toggle('yl-learning', status === 'learning')
+})
+const change = (lemmas, status) => {
+  setWords(lemmas, status)
+  paint(view.renderer.getContents()[0].doc, new Set(lemmas))
+}
+
+const showStatus = () => {
+  $('lemma').textContent = current
+  for (const b of $('status').querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === statusOf(current))
+}
+$('status').onclick = e => {
+  if (!e.target.value) return
+  change([current], e.target.value)
+  showStatus()
+}
+
+let toastTimer
+const toast = (text, undo) => {
+  $('toast').hidden = false
+  $('toast').firstElementChild.textContent = text
+  const button = $('toast').lastElementChild
+  button.hidden = !undo
+  button.onclick = () => { undo(); $('toast').hidden = true }
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { $('toast').hidden = true }, 8000)
+}
+
+const onPage = () => {
+  const { doc } = view.renderer.getContents()[0]
+  const frame = doc.defaultView.frameElement.getBoundingClientRect()
+  return [...doc.querySelectorAll('[data-o]')].filter(el => [...el.getClientRects()].some(r => {
+    const x = frame.left + (r.left + r.right) / 2, y = frame.top + (r.top + r.bottom) / 2
+    return x > 0 && x < innerWidth && y > 0 && y < innerHeight
+  }))
+}
+$('page-known').onclick = () => {
+  const lemmas = [...new Set(onPage().map(lemmaOf))].filter(l => statusOf(l) === 'unknown')
+  bars.forEach(b => { b.hidden = true })
+  if (!lemmas.length) return toast('No unknown words on this page.')
+  change(lemmas, 'known')
+  toast(`${lemmas.length} words marked as known.`, () => change(lemmas, 'unknown'))
 }
 
 // --- position ---
@@ -95,6 +152,7 @@ const firstWord = range => {
 }
 
 const onRelocate = ({ detail }) => {
+  if (!Number.isFinite(detail.fraction)) return // the page has no layout yet, so its place is wrong
   const index = view.renderer.getContents()[0]?.index
   const now = `${index}:${detail.location?.current}:${detail.fraction}`
   if (now === place) return // foliate-js also sends this after a tap that does not move the page
@@ -104,9 +162,11 @@ const onRelocate = ({ detail }) => {
   let offset = start
   const word = detail.range && firstWord(detail.range)
   if (word) offset = +word.dataset.o
-  setPosition(id, { section, offset, fraction: detail.fraction ?? 0 })
-  const current = [...$('chapter').options].findLast(o => +o.dataset.index <= index)
-  if (current) current.selected = true
+  const old = getPosition(id)
+  // Opening a book does not move it, so it must not replace a newer position from another device.
+  if (old?.section !== section || old.offset !== offset) setPosition(id, { section, offset, fraction: detail.fraction })
+  const chapter = [...$('chapter').options].findLast(o => +o.dataset.index <= index)
+  if (chapter) chapter.selected = true
 }
 
 // --- settings ---
@@ -158,7 +218,7 @@ const chapters = async book => {
 
 const start = async () => {
   applyTheme()
-  const [info, blob, words] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json())])
+  const [info, blob, words] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json()), load()])
   lexicon = words
   document.title = $('title').textContent = info.title
   const book = await makeBook(new File([blob], 'book.epub'))
@@ -167,6 +227,7 @@ const start = async () => {
   $('page').append(view)
   await view.open(book)
   view.addEventListener('load', ({ detail: { doc } }) => {
+    paint(doc)
     doc.addEventListener('click', e => onClick(doc, e))
     doc.addEventListener('keydown', onKey)
   })

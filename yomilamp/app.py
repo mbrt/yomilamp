@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import db
+from . import db, sync
 from .epub import BadBook
 from .importer import import_book
 
@@ -46,6 +46,15 @@ async def protect(request: Request, call_next):
     return response
 
 
+async def read_body(request: Request, limit: int) -> bytes:
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > limit:
+            raise HTTPException(413, f"The file is larger than {limit >> 20} MB.")
+    return bytes(data)
+
+
 def find(book_id: str) -> dict:
     with db.connect() as con:
         row = con.execute("SELECT id, title, author, cover_type FROM book WHERE id = ?", (book_id,)).fetchone()
@@ -63,13 +72,9 @@ def list_books():
 
 @app.post("/api/books", status_code=201)
 async def add_book(request: Request):
-    data = bytearray()
-    async for chunk in request.stream():
-        data += chunk
-        if len(data) > MAX_UPLOAD:
-            raise HTTPException(413, "The file is larger than 200 MB.")
+    data = await read_body(request, MAX_UPLOAD)
     try:
-        return {"id": await run_in_threadpool(import_book, bytes(data))}
+        return {"id": await run_in_threadpool(import_book, data)}
     except BadBook as e:
         raise HTTPException(422, str(e)) from e
 
@@ -107,6 +112,28 @@ def get_lexicon(book_id: str):
     find(book_id)
     return FileResponse(db.book_dir(book_id) / "lexicon.json.gz", media_type="application/json",
                         headers={"Content-Encoding": "gzip"})
+
+
+@app.get("/api/sync")
+def get_state(login: str = Depends(user)):
+    with db.connect() as con:
+        return sync.state(con, login)
+
+
+@app.post("/api/sync", status_code=204)
+def save_changes(changes: sync.Changes, login: str = Depends(user)):
+    with db.connect() as con:
+        sync.save(con, login, changes)
+
+
+@app.post("/api/words/import")
+async def import_words(request: Request, login: str = Depends(user)):
+    text = (await read_body(request, 20 << 20)).decode("utf-8-sig", "replace")
+
+    def work():
+        with db.connect() as con:
+            return sync.import_known(con, login, text)
+    return await run_in_threadpool(work)
 
 
 @app.get("/read/{book_id}")
