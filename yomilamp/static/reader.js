@@ -14,7 +14,7 @@ const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && mat
 const styles = () => `
   html, body, body * { writing-mode: horizontal-tb !important; text-combine-upright: none !important }
   html { color-scheme: ${dark() ? 'dark' : 'light'}; background: none !important; color: ${dark() ? '#dcd8cc' : '#23211b'} !important;
-    font-size: ${settings.size}px !important; max-height: none !important; -webkit-text-size-adjust: none }
+    font-size: ${settings.textSize}px !important; max-height: none !important; -webkit-text-size-adjust: none }
   body { background: none !important; font-size: 1rem !important }
   /* A side margin in a vertical book is a gap between lines or chapters. */
   body *:not(img, svg, svg *) { margin-inline: 0 !important; padding-inline: 0 !important; max-height: none !important; color: inherit !important; background-color: transparent !important }
@@ -221,7 +221,7 @@ for (const name of ['furigana', 'flow', 'theme', 'margin']) {
   $(name).value = settings[name]
   $(name).onchange = e => { settings[name] = e.target.value; apply() }
 }
-const resize = by => () => { settings.size = Math.min(40, Math.max(12, settings.size + by)); apply() }
+const resize = by => () => { settings.textSize = Math.min(40, Math.max(12, settings.textSize + by)); apply() }
 $('smaller').onclick = resize(-2)
 $('larger').onclick = resize(2)
 $('chapter').onchange = e => view.goTo(e.target.value)

@@ -4,7 +4,10 @@ export const read = (key, fallback) => {
 }
 export const write = (key, value) => localStorage.setItem(key, JSON.stringify(value))
 
-export const settings = { size: 20, margin: 7, flow: 'paginated', furigana: 'unknown', theme: 'auto', ...read('reader-settings', {}) }
+const { size, ...saved } = read('reader-settings', {})
+// Older versions saved their default of 20 as "size", even when the reader never chose it.
+if (size && size !== 20) saved.textSize ??= size
+export const settings = { textSize: 24, margin: 7, flow: 'paginated', furigana: 'unknown', theme: 'auto', ...saved }
 export const saveSettings = () => write('reader-settings', settings)
 export const applyTheme = () => {
   if (settings.theme === 'auto') delete document.documentElement.dataset.theme

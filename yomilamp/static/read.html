@@ -10,7 +10,7 @@
 <body class="reader">
 <div id="page"></div>
 <p id="message" role="status">Opening the book…</p>
-<nav id="top" class="bar" hidden><a href="/" aria-label="Back to the library">←</a><strong id="title" lang="ja"></strong></nav>
+<nav id="top" class="bar" hidden><a href="/" aria-label="Back to the library">←</a><strong id="title" lang="ja"></strong><button id="smaller" aria-label="Smaller text">A−</button><button id="larger" aria-label="Larger text">A+</button></nav>
 <div id="controls" class="bar" hidden>
   <label class="wide">Chapter<select id="chapter" lang="ja"></select></label>
   <label>Furigana<select id="furigana"><option value="unknown">Unknown words</option><option value="all">All kanji</option><option value="book">Only the book's</option><option value="none">None</option></select></label>
@@ -18,7 +18,6 @@
   <label>Theme<select id="theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label>Margins<select id="margin"><option value="3">Narrow</option><option value="7">Normal</option><option value="12">Wide</option></select></label>
   <button id="page-known" class="wide">Mark the rest of this page as known</button>
-  <div class="pair wide"><button id="smaller">Smaller text</button><button id="larger">Larger text</button></div>
 </div>
 <section id="sheet" aria-label="Word" hidden>
   <div class="body">

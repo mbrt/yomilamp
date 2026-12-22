@@ -436,3 +436,29 @@ def test_learning_word_is_exported_with_its_sentence(page):
     with db.connect() as con:
         [card] = anki.cards(con, "reader@example.com")
     assert card["Word"] == "気が付く" and card["Sentence"] == "<b>気が付いた</b>。"
+
+
+def test_text_size_is_easy_to_change_and_stays(page):
+    size = "parseFloat(getComputedStyle(document.querySelector('foliate-view').renderer.getContents()[0].doc.querySelector('p')).fontSize)"
+    # An older version saved its default of 20 without a choice by the reader.
+    page.evaluate("localStorage.setItem('reader-settings', '{\"size\": 20, \"margin\": 3}')")
+    open_book(page)
+    assert page.evaluate(size) == 24
+    for _ in range(3):
+        page.evaluate("document.querySelector('foliate-view').next()")
+        page.wait_for_timeout(450)
+    first = page.evaluate(WORDS)[0]["o"]
+    page.touchscreen.tap(180, 10)
+    for _ in range(2):
+        page.click("#larger")
+        page.wait_for_timeout(300)
+    assert page.evaluate(size) == 28 and page.is_visible("#controls")
+    assert first in [w["o"] for w in page.evaluate(WORDS)]
+    page.reload()
+    page.wait_for_selector("#message", state="hidden")
+    assert page.evaluate(size) == 28
+    # A size that the reader chose in the older version stays.
+    page.evaluate("localStorage.setItem('reader-settings', '{\"size\": 16}')")
+    page.reload()
+    page.wait_for_selector("#message", state="hidden")
+    assert page.evaluate(size) == 16
