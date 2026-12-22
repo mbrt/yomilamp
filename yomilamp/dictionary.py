@@ -89,6 +89,11 @@ class Dictionary:
     def _entry(self, id_: int) -> dict:
         return json.loads(self.db.execute("SELECT data FROM jm_entry WHERE id = ?", (id_,)).fetchone()[0])
 
+    def find_entry(self, id_: int) -> dict | None:
+        """An entry that a newer dictionary may have removed."""
+        row = self.db.execute("SELECT data FROM jm_entry WHERE id = ?", (id_,)).fetchone()
+        return json.loads(row[0]) if row else None
+
     def pos(self, id_: int) -> set[str]:
         return {p for s in self.entry(id_)["s"] for p in s["p"]}
 

@@ -421,3 +421,18 @@ def test_failed_translation_says_why(stub, page):
     page.click(".translate")
     assert "invalid key" in page.inner_text("#progress")
     page.wait_for_selector("#start:enabled")
+
+
+def test_learning_word_is_exported_with_its_sentence(page):
+    open_book(page)
+    tap(page, "付ついた")
+    page.click("#status button[value=learning]")
+    saved(page)
+    page.goto(page.url.split("/read")[0])
+    with page.expect_download() as download:
+        page.click("#export a")
+    assert download.value.suggested_filename == "yomilamp.apkg"
+    from yomilamp import anki, db
+    with db.connect() as con:
+        [card] = anki.cards(con, "reader@example.com")
+    assert card["Word"] == "気が付く" and card["Sentence"] == "<b>気が付いた</b>。"

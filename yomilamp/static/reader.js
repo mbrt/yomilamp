@@ -7,7 +7,7 @@ import { getPosition, load, lookUp, readPage, setPosition, setWords, statusOf } 
 const $ = id => document.getElementById(id)
 const id = location.pathname.split('/').pop()
 const sheet = $('sheet'), bars = [$('top'), $('controls')]
-let view, lexicon, translations, marked, place, current
+let view, lexicon, translations, marked, place, current, context
 
 const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches
 
@@ -51,7 +51,7 @@ const mark = (doc, from, to) => {
 }
 
 const openWord = (doc, el) => {
-  const start = +el.dataset.o
+  const start = +el.dataset.o, section = lexicon.parts[view.renderer.getContents()[0].index][0]
   current = lexicon.words[el.dataset.w].l
   const guessed = statusOf(current) === 'probable'
   lookUp(current)
@@ -61,8 +61,10 @@ const openWord = (doc, el) => {
   bars.forEach(b => { b.hidden = true })
   sheet.hidden = false
   sheet.classList.remove('top')
-  showWord(lexicon.words[el.dataset.w], lexicon.entries, (from, to) => mark(doc, start + from, start + to))
-  const section = lexicon.parts[view.renderer.getContents()[0].index][0]
+  showWord(lexicon.words[el.dataset.w], lexicon.entries, (from, to, entries) => {
+    mark(doc, start + from, start + to)
+    context = { book: id, section, begin: start + from, end: start + to, entries }
+  })
   showSentence(translations[section]?.find(([from, to]) => from <= start && start < to), lexicon.words[el.dataset.w], start)
   // The sheet never covers the tapped line.
   const box = el.getBoundingClientRect(), frame = doc.defaultView.frameElement.getBoundingClientRect()
@@ -91,8 +93,8 @@ const paint = (doc, lemmas) => doc.querySelectorAll('[data-w]').forEach(el => {
   el.classList.toggle('yl-known', status === 'known' || status === 'probable')
   el.classList.toggle('yl-learning', status === 'learning')
 })
-const change = (lemmas, status) => {
-  setWords(lemmas, status)
+const change = (lemmas, status, where) => {
+  setWords(lemmas, status, where)
   paint(view.renderer.getContents()[0].doc, new Set(lemmas))
 }
 
@@ -102,7 +104,7 @@ const showStatus = () => {
 }
 $('status').onclick = e => {
   if (!e.target.value) return
-  change([current], e.target.value)
+  change([current], e.target.value, e.target.value === 'learning' ? context : undefined)
   showStatus()
 }
 

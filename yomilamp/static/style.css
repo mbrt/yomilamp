@@ -81,7 +81,7 @@ foliate-view { display: block; block-size: 100% }
 #words { margin-block-start: 2.5rem; border-block-start: 1px solid var(--line) }
 #words h2 { font-size: 1.1rem; margin-block-end: 0 }
 #words p { margin-block: .3rem .8rem }
-.button.plain { background: var(--panel); color: inherit; border-color: var(--line) }
+.button.plain { text-decoration: none; background: var(--panel); color: inherit; border-color: var(--line) }
 #guesses { margin-block-end: 1rem }
 #guesses summary { min-block-size: 44px; line-height: 44px; cursor: pointer }
 #guesses ul { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem }

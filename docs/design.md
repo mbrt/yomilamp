@@ -1,6 +1,6 @@
 # Yomilamp: design
 
-Status: main decisions agreed. Build steps 2, 3, 4, and 5 work in Chrome with phone emulation, 2026-12-22. Step 4 has run only against a stand-in for the Claude API. They still need a test on a real phone and with a modern novel.
+Status: main decisions agreed. All build steps work in Chrome with phone emulation, 2026-12-22. Step 4 has run only against a stand-in for the Claude API. They still need a test on a real phone and with a modern novel.
 
 Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
 
@@ -218,6 +218,12 @@ Only the reader marks a word as learning or known. The app adds one guess of its
 - The library page lists the guesses. The reader can confirm or reset them.
 
 The server computes the guess from the stored sightings, so new limits apply at once, and sightings from all devices add up. The limits are a first choice. Without any taps, they would hide the furigana of about 1,100 of the 10,800 different kanji words in *I Am a Cat*, and 330 of the 5,200 in *Kusamakura*. A limit of 3 sightings would hide about 3,300 and 1,400.
+
+### Saved words
+
+When the reader marks a word as learning, the server saves the sentence, the title of the book, and the dictionary entries that the popup showed. The sentence is a copy, so it survives when the book is deleted. If the reader marks the word again in another place, the new sentence replaces the old one. If the popup showed a set phrase, the card shows the phrase.
+
+The export is an Anki package with one card for each learning word. It reads the translation and the notes at the time of the export, so a translation that arrives later is included. A word keeps its ID in every export. Anki then updates the card and keeps its reviews. We checked this with the import code of Anki 25.09.2.
 
 ### Offline and sync
 

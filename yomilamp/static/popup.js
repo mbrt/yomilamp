@@ -34,7 +34,7 @@ const entry = e => {
   return div
 }
 
-// onSelect(from, to) runs when the reader picks a longer or shorter match.
+// onSelect(from, to, ids) runs when the reader picks a longer or shorter match.
 export const showWord = (word, entries, onSelect) => {
   $('word').textContent = word.s
   $('reading').textContent = word.r === word.s ? '' : word.r
@@ -49,7 +49,7 @@ export const showWord = (word, entries, onSelect) => {
     ;[...$('choices').children].forEach((b, i) => b.setAttribute('aria-pressed', i === n))
     $('entries').replaceChildren(...ids.map(i => entry(entries[i])))
     $('sheet').querySelector('.body').scrollTop = 0
-    onSelect(from, to)
+    onSelect(from, to, ids)
   }
   $('choices').replaceChildren(...(word.m.length > 1 ? word.m.map(([, , ids], n) => {
     const e = entries[ids[0]]
@@ -58,7 +58,7 @@ export const showWord = (word, entries, onSelect) => {
   if (word.m.length) pick(0)
   else {
     $('entries').replaceChildren(el('p', 'Not in the dictionary. It may be a name.'))
-    onSelect(0, word.s.length)
+    onSelect(0, word.s.length, [])
   }
 }
 

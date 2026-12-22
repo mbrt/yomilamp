@@ -12,7 +12,7 @@ export const wordsWith = status => Object.keys(state.words).filter(lemma => stat
 
 // How the server expects each kind of change in the outbox.
 const KINDS = {
-  words: (lemma, [status, time]) => ({ lemma, status, time }),
+  words: (lemma, [status, time, context]) => ({ lemma, status, time, context }),
   positions: (book, place) => ({ book, ...place }),
   lookups: (lemma, time) => ({ lemma, time }),
   pages: (_, page) => page,
@@ -55,11 +55,12 @@ const change = edit => {
   write('state', state)
   sendSoon()
 }
-export const setWords = (lemmas, status) => change(out => {
+// context tells where the reader found the word: { book, section, begin, end, entries }.
+export const setWords = (lemmas, status, context) => change(out => {
   const time = Date.now()
   for (const lemma of lemmas) {
     state.words[lemma] = status
-    out.words[lemma] = [status, time]
+    out.words[lemma] = [status, time, context]
   }
 })
 // The reader tapped a word. This is not a choice, so it changes only a guess.

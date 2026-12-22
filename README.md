@@ -1,6 +1,6 @@
 # Yomilamp
 
-Yomilamp is a web app for reading Japanese EPUB books. Tap a word to see its reading, its form, and its meaning. [docs/design.md](docs/design.md) explains the design and the build order. The app has build steps 2 to 5: library, reader, word lookup, word tracking, position sync, translation with grammar notes, and offline reading.
+Yomilamp is a web app for reading Japanese EPUB books. Tap a word to see its reading, its form, and its meaning. [docs/design.md](docs/design.md) explains the design and the build order. The app also tracks the words that you know, translates books with grammar notes, works offline, and exports the words that you are learning to Anki.
 
 ## Run it
 

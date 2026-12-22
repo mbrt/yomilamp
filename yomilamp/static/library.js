@@ -104,6 +104,7 @@ const guesses = document.getElementById('guesses')
 const showWords = () => {
   const [known, learning, probable] = ['known', 'learning', 'probable'].map(wordsWith)
   document.getElementById('count').textContent = `${known.length.toLocaleString()} known, ${learning.length.toLocaleString()} learning.`
+  document.getElementById('export').hidden = !learning.length
   guesses.hidden = !probable.length
   guesses.querySelector('summary').textContent = `${probable.length.toLocaleString()} probably known`
   guesses.querySelector('ul').replaceChildren(...probable.map(lemma => {

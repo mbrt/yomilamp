@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db, sync, translate
+from . import anki, db, sync, translate
 from .epub import BadBook
 from .importer import import_book
 
@@ -198,6 +198,13 @@ async def import_words(request: Request, login: str = Depends(user)):
         with db.connect() as con:
             return sync.import_known(con, login, text)
     return await run_in_threadpool(work)
+
+
+@app.get("/api/words/anki")
+def export_words(login: str = Depends(user)):
+    with db.connect() as con:
+        data = anki.deck(con, login)
+    return Response(data, media_type="application/octet-stream", headers={"Content-Disposition": 'attachment; filename="yomilamp.apkg"'})
 
 
 @app.get("/read/{book_id}")

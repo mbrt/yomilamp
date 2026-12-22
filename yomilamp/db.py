@@ -50,6 +50,14 @@ CREATE TABLE IF NOT EXISTS word (
     status TEXT NOT NULL CHECK (status IN ('unknown', 'learning', 'known')), time INTEGER NOT NULL,
     PRIMARY KEY (user, lemma)
 ) WITHOUT ROWID;
+-- Where the reader marked a word as learning. It has its own copy of the title and the sentence,
+-- so it survives when the book is deleted. begin and end are the place of the word.
+CREATE TABLE IF NOT EXISTS saved (
+    user TEXT NOT NULL, lemma TEXT NOT NULL, entries TEXT NOT NULL,
+    book TEXT NOT NULL, title TEXT NOT NULL, section INTEGER NOT NULL, start INTEGER NOT NULL, text TEXT NOT NULL,
+    begin INTEGER NOT NULL, end INTEGER NOT NULL,
+    PRIMARY KEY (user, lemma)
+) WITHOUT ROWID;
 -- A word that the reader read past without a tap. Sightings in the same place count once.
 CREATE TABLE IF NOT EXISTS sighting (
     user TEXT NOT NULL, lemma TEXT NOT NULL,

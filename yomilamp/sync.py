@@ -4,6 +4,7 @@ An unknown word that the reader often passes without a tap is "probable": probab
 This is computed from the sightings, never stored, so it cannot be mistaken for a choice of the reader.
 """
 import html
+import json
 import re
 import time
 from collections import Counter
@@ -19,7 +20,17 @@ Time = Annotated[int, Field(ge=0)]
 Lemma = Annotated[str, Field(min_length=1, max_length=200)]
 
 
+class Context(BaseModel):
+    """Where the reader found a word, and the dictionary entries that the popup showed."""
+    book: str
+    section: Annotated[int, Field(ge=0)]
+    begin: Annotated[int, Field(ge=0)]
+    end: Annotated[int, Field(ge=0)]
+    entries: Annotated[list[int], Field(max_length=50)]
+
+
 class WordChange(BaseModel):
+    context: Context | None = None
     lemma: Lemma
     status: Literal["unknown", "learning", "known"]
     time: Time
@@ -74,6 +85,14 @@ def save(con, user: str, changes: Changes) -> None:
     con.executemany("""INSERT INTO word VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE
         SET status = excluded.status, time = excluded.time WHERE excluded.time >= word.time""",
                     [(user, w.lemma, w.status, min(w.time, limit)) for w in changes.words])
+    # Keep the sentence only if this change won. If the import removed line breaks from the
+    # sentence, the place of the word in it is unknown.
+    con.executemany("""INSERT OR REPLACE INTO saved
+        SELECT w.user, w.lemma, ?, s.book, b.title, s.section, s.start, s.text,
+        CASE WHEN length(s.text) = s.end - s.start THEN ? ELSE s.start END, CASE WHEN length(s.text) = s.end - s.start THEN ? ELSE s.start END FROM word w, sentence s JOIN book b ON b.id = s.book
+        WHERE w.user = ? AND w.lemma = ? AND w.time = ? AND s.book = ? AND s.section = ? AND s.start <= ? AND s.end > ?""",
+                    [(json.dumps(c.entries), c.begin, c.end, user, w.lemma, min(w.time, limit), c.book, c.section, c.begin, c.begin)
+                     for w in changes.words if w.status == "learning" and (c := w.context)])
     con.executemany("""INSERT INTO lookup VALUES (?, ?, ?)
         ON CONFLICT DO UPDATE SET time = max(time, excluded.time)""",
                     [(user, w.lemma, min(w.time, limit)) for w in changes.lookups])
