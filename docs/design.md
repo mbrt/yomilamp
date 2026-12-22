@@ -1,6 +1,6 @@
 # Yomilamp: design
 
-Status: main decisions agreed, 2026-12-22. Nothing is built yet.
+Status: main decisions agreed. Build step 2 works in Chrome with phone emulation, 2026-12-22. It still needs a test on a real phone and with a modern novel.
 
 Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
 
@@ -245,7 +245,7 @@ A service worker stores the app. The browser stores each downloaded book with it
 ## Risks
 
 - **foliate-js on a real phone.** The reader test passed only in Chrome on a computer. Real speed, use with one thumb, and Safari on iOS are not tested. A modern novel may also have styles that the two test books do not have. Test all of these during build step 2. If foliate-js fails, choose another renderer. The server design does not change.
-- **Wrong word boundaries.** The popup lets the reader make the selection longer or shorter.
+- **Wrong word boundaries.** The popup shows the longest dictionary match first, and buttons for the other matches that cover the tapped word.
 - **Wrong dictionary form.** The status would then attach to the wrong word, as with 読ます above. The popup lets the reader choose the right entry, and the import tests cover common verb endings.
 - **Translations refused or missing.** The model can decline some passages. Word lookup still works there, and the popup says that no translation exists.
 - **Wrong translations.** The popup always shows the dictionary entry too, and labels the translation as generated.

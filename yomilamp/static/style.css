@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#faf7ef, #15140f);
+  --ink: light-dark(#23211b, #dcd8cc);
+  --soft: light-dark(#69645a, #a39d8f);
+  --panel: light-dark(#f0eadb, #23211a);
+  --line: light-dark(#dcd4c1, #3a372d);
+  --lamp: light-dark(#8a5a00, #f0b849);
+  --mark: light-dark(#ffdf8a, #6a4f0e);
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif }
+button, select, .button {
+  font: inherit; color: inherit; min-block-size: 44px; padding: 0 1em; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+}
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px }
+
+/* Library */
+.library { max-inline-size: 64rem; margin-inline: auto; padding: 1rem }
+.library header { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+.library h1 { font-size: 1.5rem; margin: 0 }
+.library h1 span { color: var(--lamp) }
+.button { display: inline-flex; align-items: center; background: var(--lamp); color: var(--paper); border-color: transparent }
+.button:has(:focus-visible) { outline: 2px solid var(--lamp); outline-offset: 2px }
+.button input { position: absolute; opacity: 0; inline-size: 1px }
+#status { min-block-size: 1.5em; color: var(--soft) }
+#status.error { color: light-dark(#a4210f, #ff9d8c) }
+#books { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 40vw), 1fr)) }
+#books li { position: relative }
+#books a { color: inherit; text-decoration: none; display: block }
+.cover { aspect-ratio: 2 / 3; inline-size: 100%; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; padding: 1rem; text-align: center; font-size: 1.15rem; overflow: hidden }
+img.cover { padding: 0 }
+.title { font-weight: 600; margin-block-start: .5rem; line-height: 1.35 }
+.meta { color: var(--soft); font-size: .875rem }
+progress { inline-size: 100%; block-size: 4px; accent-color: var(--lamp) }
+.delete { position: absolute; inset: 4px 4px auto auto; min-inline-size: 44px; padding: 0; background: color-mix(in srgb, var(--paper) 85%, transparent) }
+
+/* Reader */
+.reader { block-size: 100dvh; overflow: hidden }
+#page { block-size: 100% }
+foliate-view { display: block; block-size: 100% }
+.bar { position: fixed; inset-inline: 0; background: var(--panel); border: 0 solid var(--line); z-index: 1 }
+#top { inset-block-start: 0; border-block-end-width: 1px; display: flex; align-items: center; gap: .5rem; padding: calc(.35rem + env(safe-area-inset-top)) .5rem .35rem }
+#top a { color: inherit; text-decoration: none; display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px }
+#top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#controls { inset-block-end: 0; border-block-start-width: 1px; padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom)); display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+#controls label { display: grid; font-size: .8rem; color: var(--soft); gap: .2rem }
+#controls select { inline-size: 100%; color: var(--ink) }
+#controls .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem }
+#controls .pair button { padding: 0 }
+#controls .wide { grid-column: 1 / -1 }
+#message { position: fixed; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; color: var(--soft) }
+
+#sheet { position: fixed; inset: auto 0 0; z-index: 2; max-block-size: 48dvh; display: flex; flex-direction: column; background: var(--panel); border-radius: 16px 16px 0 0; box-shadow: 0 0 24px #0004 }
+#sheet.top { inset: 0 0 auto; border-radius: 0 0 16px 16px }
+#sheet .body { overflow-y: auto; overscroll-behavior: contain; padding: .9rem 1.1rem .5rem }
+#sheet h2 { margin: 0; font-size: 1.6rem; line-height: 1.3; font-weight: 600 }
+#sheet h2 small { font-size: 1rem; font-weight: 400; color: var(--soft); margin-inline-start: .4em }
+#steps { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .92rem }
+#steps li { padding-inline-start: 1.3em; position: relative }
+#steps li::before { content: "→"; position: absolute; inset-inline-start: 0; color: var(--lamp) }
+#choices { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .7rem }
+#choices button[aria-pressed=true] { background: var(--mark) }
+.entry { margin-block-start: .8rem }
+.entry h3 { margin: 0; font-size: 1.05rem }
+.entry ol { margin: .2rem 0 0; padding-inline-start: 1.4em }
+.pos { color: var(--soft); font-size: .85rem }
+.credit { margin: 0; padding: .4rem 1.1rem calc(.5rem + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--line); font-size: .75rem; color: var(--soft) }
+.credit a { color: inherit }

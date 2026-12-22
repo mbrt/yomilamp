@@ -1,0 +1,185 @@
+import { makeBook } from '/vendor/foliate-js/view.js'
+import { showWord } from './popup.js'
+import { applyTheme, getPosition, saveSettings, setPosition, settings } from './settings.js'
+
+const $ = id => document.getElementById(id)
+const id = location.pathname.split('/').pop()
+const sheet = $('sheet'), bars = [$('top'), $('controls')]
+let view, lexicon, marked, place
+
+const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches
+
+const styles = () => `
+  html, body, body * { writing-mode: horizontal-tb !important; text-combine-upright: none !important }
+  html { color-scheme: ${dark() ? 'dark' : 'light'}; background: none !important; color: ${dark() ? '#dcd8cc' : '#23211b'} !important;
+    font-size: ${settings.size}px !important; max-height: none !important; -webkit-text-size-adjust: none }
+  body { background: none !important; font-size: 1rem !important }
+  /* A side margin in a vertical book is a gap between lines or chapters. */
+  body *:not(img, svg, svg *) { margin-inline: 0 !important; padding-inline: 0 !important; max-height: none !important; color: inherit !important; background-color: transparent !important }
+  p, li, blockquote { line-height: 2.1 !important; text-align: start !important }
+  img, svg { max-width: 100% !important; height: auto }
+  .yl-continued { text-indent: 0 !important }
+  rt { font-size: .5em; user-select: none; -webkit-user-select: none }
+  ${settings.furigana === 'book' ? 'ruby.yl-gen > rt { display: none !important }' : ''}
+  ${settings.furigana === 'none' ? 'rt { display: none !important }' : ''}
+  [data-o] { cursor: pointer; -webkit-tap-highlight-color: transparent }
+  ::highlight(yl-word) { background-color: ${dark() ? '#6a4f0e' : '#ffdf8a'} }`
+
+// --- popup ---
+
+const closeSheet = () => {
+  sheet.hidden = true
+  marked?.defaultView?.CSS.highlights?.delete('yl-word')
+  marked = null
+}
+
+// A CSS class on the words would make Chrome lay out the whole part again.
+const mark = (doc, from, to) => {
+  const { CSS, Highlight } = doc.defaultView
+  marked = doc
+  if (!CSS.highlights) return
+  const ranges = [...doc.querySelectorAll('[data-o]')].filter(e => +e.dataset.o >= from && +e.dataset.o < to).map(e => {
+    const range = doc.createRange()
+    range.selectNodeContents(e)
+    return range
+  })
+  CSS.highlights.set('yl-word', new Highlight(...ranges))
+}
+
+const openWord = (doc, el) => {
+  const start = +el.dataset.o
+  bars.forEach(b => { b.hidden = true })
+  sheet.hidden = false
+  sheet.classList.remove('top')
+  showWord(lexicon.words[el.dataset.w], lexicon.entries, (from, to) => mark(doc, start + from, start + to))
+  // The sheet never covers the tapped line.
+  const box = el.getBoundingClientRect(), frame = doc.defaultView.frameElement.getBoundingClientRect()
+  sheet.classList.toggle('top', frame.top + box.bottom > innerHeight - sheet.offsetHeight - 8)
+}
+
+const onEmptyClick = () => {
+  if (!sheet.hidden) return closeSheet()
+  bars.forEach(b => { b.hidden = !b.hidden })
+}
+
+const onClick = (doc, e) => {
+  if (e.target.closest('a[href]') || !doc.getSelection().isCollapsed) return
+  const el = e.target.closest('[data-o]') ?? e.target.closest('ruby')?.querySelector('[data-o]')
+  if (el) return openWord(doc, el)
+  onEmptyClick()
+}
+
+// --- position ---
+
+const partOf = ({ section, offset }) => lexicon.parts.findLastIndex(([s, start]) => s === section && start <= offset)
+
+const target = position => {
+  const index = partOf(position)
+  if (index < 0) return null
+  return { index, anchor: doc => [...doc.querySelectorAll('[data-o]')].findLast(e => +e.dataset.o <= position.offset) ?? 0 }
+}
+
+// The first word that starts on the page. A word that began on the page before would make the
+// book open one page earlier each time.
+const firstWord = range => {
+  const { startContainer: node, startOffset } = range, doc = node.ownerDocument
+  const at = node.nodeType === 1 ? node.childNodes[startOffset] ?? node : node
+  const around = (at.nodeType === 1 ? at : at.parentElement).closest('[data-o]')
+  if (around) {
+    const before = doc.createRange()
+    before.setStart(around, 0)
+    before.setEnd(node, startOffset)
+    if (!before.toString()) return around
+  }
+  return [...doc.querySelectorAll('[data-o]')].find(e => at.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING && !e.contains(at) && e.dataset.o !== around?.dataset.o)
+}
+
+const onRelocate = ({ detail }) => {
+  const index = view.renderer.getContents()[0]?.index
+  const now = `${index}:${detail.location?.current}:${detail.fraction}`
+  if (now === place) return // foliate-js also sends this after a tap that does not move the page
+  place = now
+  closeSheet()
+  const [section, start] = lexicon.parts[index] ?? [index, 0]
+  let offset = start
+  const word = detail.range && firstWord(detail.range)
+  if (word) offset = +word.dataset.o
+  setPosition(id, { section, offset, fraction: detail.fraction ?? 0 })
+  const current = [...$('chapter').options].findLast(o => +o.dataset.index <= index)
+  if (current) current.selected = true
+}
+
+// --- settings ---
+
+const apply = () => {
+  closeSheet()
+  applyTheme()
+  saveSettings()
+  view.renderer.setAttribute('flow', settings.flow)
+  view.renderer.setAttribute('gap', `${settings.margin}%`)
+  view.renderer.setStyles(styles())
+}
+for (const name of ['furigana', 'flow', 'theme', 'margin']) {
+  $(name).value = settings[name]
+  $(name).onchange = e => { settings[name] = e.target.value; apply() }
+}
+const resize = by => () => { settings.size = Math.min(40, Math.max(12, settings.size + by)); apply() }
+$('smaller').onclick = resize(-2)
+$('larger').onclick = resize(2)
+$('chapter').onchange = e => view.goTo(e.target.value)
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => view?.renderer.setStyles(styles()))
+
+const onKey = e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') view.next()
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') view.prev()
+  else if (e.key === 'Escape') { closeSheet(); bars.forEach(b => { b.hidden = true }) }
+}
+
+// --- start ---
+
+const get = async path => {
+  const r = await fetch(`/api/books/${id}${path}`)
+  if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? `The server answered with error ${r.status}.`)
+  return r
+}
+
+const chapters = async book => {
+  const flat = (items, depth) => (items ?? []).flatMap(i => [{ ...i, depth }, ...flat(i.subitems, depth + 1)])
+  const options = []
+  for (const item of flat(book.toc, 0)) {
+    const found = item.href && await book.resolveHref(item.href)
+    if (!found) continue
+    const o = new Option('　'.repeat(item.depth) + (item.label?.trim() || '…'), item.href)
+    o.dataset.index = found.index
+    options.push(o)
+  }
+  return options
+}
+
+const start = async () => {
+  applyTheme()
+  const [info, blob, words] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json())])
+  lexicon = words
+  document.title = $('title').textContent = info.title
+  const book = await makeBook(new File([blob], 'book.epub'))
+  book.dir = 'ltr' // Vertical books say right to left, which does not fit horizontal text.
+  view = document.createElement('foliate-view')
+  $('page').append(view)
+  await view.open(book)
+  view.addEventListener('load', ({ detail: { doc } }) => {
+    doc.addEventListener('click', e => onClick(doc, e))
+    doc.addEventListener('keydown', onKey)
+  })
+  view.addEventListener('relocate', onRelocate)
+  view.renderer.setAttribute('max-column-count', '1')
+  $('chapter').replaceChildren(...await chapters(book))
+  apply()
+  const saved = getPosition(id), to = saved && target(saved)
+  if (to) await view.renderer.goTo(to)
+  else await view.renderer.next()
+  $('message').hidden = true
+}
+
+addEventListener('keydown', onKey)
+$('page').addEventListener('click', onEmptyClick) // the margins around the text
+start().catch(e => { console.error(e); $('message').textContent = `The book did not open. ${e.message}` })

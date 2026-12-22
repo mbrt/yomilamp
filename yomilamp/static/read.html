@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yomilamp</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<body class="reader">
+<div id="page"></div>
+<p id="message" role="status">Opening the book…</p>
+<nav id="top" class="bar" hidden><a href="/" aria-label="Back to the library">←</a><strong id="title" lang="ja"></strong></nav>
+<div id="controls" class="bar" hidden>
+  <label class="wide">Chapter<select id="chapter" lang="ja"></select></label>
+  <label>Furigana<select id="furigana"><option value="all">All kanji</option><option value="book">Only the book's</option><option value="none">None</option></select></label>
+  <label>Layout<select id="flow"><option value="paginated">Pages</option><option value="scrolled">Scroll</option></select></label>
+  <label>Theme<select id="theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Margins<select id="margin"><option value="3">Narrow</option><option value="7">Normal</option><option value="12">Wide</option></select></label>
+  <div class="pair wide"><button id="smaller">Smaller text</button><button id="larger">Larger text</button></div>
+</div>
+<section id="sheet" aria-label="Word" hidden>
+  <div class="body">
+    <h2 lang="ja"><span id="word"></span><small id="reading"></small></h2>
+    <div class="pos" id="kind"></div>
+    <ol id="steps"></ol>
+    <div id="choices" lang="ja"></div>
+    <div id="entries"></div>
+  </div>
+  <p class="credit">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noreferrer">JMdict</a> by <a href="https://www.edrdg.org/" target="_blank" rel="noreferrer">EDRDG</a>, <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></p>
+</section>
+<script type="module" src="/reader.js"></script>
+</body>
+</html>
