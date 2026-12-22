@@ -23,7 +23,7 @@ const post = async list => {
   const body = JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([kind, format]) =>
     [kind, list.filter(c => c[0] === kind).map(([, key, value]) => format(key, value))])))
   // keepalive lets the request finish when the page closes. Browsers allow it up to 64 KB.
-  const r = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 20000 })
+  const r = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 20000, signal: AbortSignal.timeout(20000) })
   if (r.ok) return
   if (r.status !== 422) throw new Error(`The server answered with error ${r.status}.`)
   // The server will never accept an invalid change. Find it and drop it, so that it does not block the others.
@@ -81,10 +81,10 @@ export const forgetPosition = book => change(out => {
 })
 
 // Get the server's copy. Without a connection, keep the copy in this browser.
-export const load = async () => {
+const refresh = async () => {
   try {
     await flush()
-    const r = await fetch('/api/sync')
+    const r = await fetch('/api/sync', { signal: AbortSignal.timeout(20000) })
     if (!r.ok) return
     const fresh = await r.json(), out = outbox()
     for (const [lemma, [status]] of Object.entries(out.words)) fresh.words[lemma] = status
@@ -96,6 +96,9 @@ export const load = async () => {
     sendSoon(15000)
   }
 }
+
+// Outside the tailnet, a request can hang instead of failing. Do not make the reader wait for it.
+export const load = (wait = 4000) => Promise.race([refresh(), new Promise(done => setTimeout(done, wait))])
 
 addEventListener('online', () => sendSoon(0))
 addEventListener('pagehide', () => flush().catch(() => {}))

@@ -85,3 +85,8 @@ foliate-view { display: block; block-size: 100% }
 #guesses { margin-block-end: 1rem }
 #guesses summary { min-block-size: 44px; line-height: 44px; cursor: pointer }
 #guesses ul { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem }
+button:disabled { opacity: .5; cursor: default }
+#books li { display: flex; flex-direction: column }
+#books a { flex: 1 }
+.away a { opacity: .5 }
+.download { margin-block-start: .5rem; padding: 0 .5em; font-size: .9rem }

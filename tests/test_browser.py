@@ -29,11 +29,22 @@ def page(data, monkeypatch):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(.02)
+
+    def run():
+        """Start the server, and return a function that stops it."""
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", timeout_graceful_shutdown=1))
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        while not server.started:
+            time.sleep(.02)
+
+        def stop():
+            server.should_exit = True
+            thread.join(5)
+            assert not thread.is_alive()
+        return stop
+
+    stop = run()
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME)
         errors, refused = [], []
@@ -50,11 +61,20 @@ def page(data, monkeypatch):
         page = device()
         page.another_device = device
         page.refused = refused
+        page.stop_server, page.start_server = stop, run
         yield page
         browser.close()
-    server.should_exit = True
-    thread.join(5)
+    stop()
     assert not errors and not refused
+
+
+def wait_until(page, script, arg=None):
+    """page.wait_for_function uses eval, which the content security policy of the app blocks."""
+    for _ in range(160):
+        if page.evaluate(script, arg):
+            return
+        page.wait_for_timeout(50)
+    raise AssertionError(f"still false after 8 s: {script}")
 
 
 def open_book(page):
@@ -139,7 +159,7 @@ FURIGANA = """word => { const d = document.querySelector('foliate-view').rendere
 
 
 def saved(page):
-    page.wait_for_function("() => { const o = JSON.parse(localStorage.outbox); return Object.values(o).every(kind => !Object.keys(kind).length) }")
+    wait_until(page, "() => { const o = JSON.parse(localStorage.outbox); return Object.values(o).every(kind => !Object.keys(kind).length) }")
 
 
 def test_known_word_loses_furigana_everywhere(page):
@@ -272,3 +292,67 @@ def test_only_a_page_that_stays_open_counts(page):
     tap(page, "本ほん")
     page.wait_for_timeout(3600)
     assert [sorted(p["words"]) for p in sent] == [["猫", "読む"]]
+
+
+def upload(page):
+    book = make_epub({"a": "<p>猫が本を読んだ。</p>"})
+    page.set_input_files("#file", {"name": "book.epub", "mimeType": "application/epub+zip", "buffer": book})
+    page.wait_for_selector("#books li")
+
+
+def keep(page):
+    """Download the book, and wait until the browser has the app too."""
+    page.click(".download")
+    page.wait_for_selector(".download:has-text('On this device')")
+    page.evaluate("navigator.serviceWorker.ready.then(() => 0)")
+
+
+def test_downloaded_book_works_without_the_server(page):
+    """Criteria 10 and 12."""
+    upload(page)
+    keep(page)
+    page.stop_server()
+    page.reload()
+    assert "No connection" in page.inner_text("#status")
+    enter(page)
+    tap(page, "読よんだ")
+    assert "to read" in page.inner_text("#entries")
+    page.click("#status button[value=known]")
+    page.reload()
+    page.wait_for_selector("#message", state="hidden")
+    page.wait_for_timeout(300)
+    assert not any(page.evaluate(FURIGANA, "読よんだ"))
+    stop = page.start_server()
+    page.goto(page.url.split("/read")[0])
+    page.wait_for_selector("#books a[href]")
+    saved(page)
+    assert server_words(page) == {"読む": "known"}
+    stop()
+
+
+def test_book_that_is_not_downloaded_is_disabled_without_the_server(page):
+    upload(page)
+    page.evaluate("navigator.serviceWorker.ready.then(() => 0)")
+    page.stop_server()
+    page.reload()
+    page.wait_for_selector("#books li.away")
+    assert not page.query_selector("#books a[href]") and page.is_disabled(".download")
+
+
+def test_download_follows_the_server(page):
+    copies = "caches.open('books').then(c => c.keys()).then(k => k.length)"
+    version = "Object.values(JSON.parse(localStorage.downloads))[0]?.version"
+    upload(page)
+    keep(page)
+    old = page.evaluate(version)
+    assert page.evaluate(copies) == 3
+    upload(page)  # the same file again: a new import
+    wait_until(page, f"old => {version} > old", old)
+    other = page.another_device()
+    other.once("dialog", lambda d: d.accept())
+    other.click(".delete")
+    other.wait_for_selector("#books li", state="detached")
+    page.reload()
+    wait_until(page, "localStorage.downloads === '{}'")
+    page.wait_for_timeout(200)
+    assert page.evaluate(copies) == 0

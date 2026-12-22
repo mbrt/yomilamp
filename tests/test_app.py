@@ -1,3 +1,6 @@
+import json
+import re
+
 import pytest
 from conftest import make_epub
 from fastapi.testclient import TestClient
@@ -40,6 +43,13 @@ def test_no_access_without_a_tailscale_user(data, monkeypatch, path):
 def test_other_sites_cannot_change_the_library(client):
     r = client.post("/api/books", content=b"x", headers={"Sec-Fetch-Site": "cross-site"})
     assert r.status_code == 403
+
+
+def test_service_worker_keeps_every_file(client):
+    code = client.get("/sw.js").text
+    files = json.loads(re.search(r"FILES = (\[.*?\])", code)[1])
+    assert {"/", "/read.html", "/reader.js", "/vendor/foliate-js/vendor/zip.js"} <= set(files) and "/sw.js" not in files
+    assert all(client.get(f).status_code == 200 for f in files)
 
 
 def test_pages_block_scripts_in_books(client):

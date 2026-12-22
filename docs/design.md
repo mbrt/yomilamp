@@ -1,6 +1,6 @@
 # Yomilamp: design
 
-Status: main decisions agreed. Build steps 2 and 3 work in Chrome with phone emulation, 2026-12-22. They still need a test on a real phone and with a modern novel.
+Status: main decisions agreed. Build steps 2, 3, and 5 work in Chrome with phone emulation, 2026-12-22. They still need a test on a real phone and with a modern novel.
 
 Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
 
@@ -218,7 +218,7 @@ The server computes the guess from the stored sightings, so new limits apply at 
 
 ### Offline and sync
 
-A service worker stores the app. The browser stores each downloaded book with its dictionary entries, translations, grammar notes, and the user's word statuses. Changes made offline wait in a queue with their time. When the server is reachable again, the latest change to each word or position wins.
+A service worker stores the app. When a file of the app changes, the browser installs the new copy in the background and uses it from the next page on. The browser stores each downloaded book with its dictionary entries, translations, grammar notes, and the user's word statuses. After a new import, the library page replaces the downloaded copy. Changes made offline wait in a queue with their time. When the server is reachable again, the latest change to each word or position wins.
 
 ### Access
 

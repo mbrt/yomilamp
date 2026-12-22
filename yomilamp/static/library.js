@@ -1,4 +1,5 @@
-import { applyTheme } from './settings.js'
+import { bookFile, canDownload, download, downloads, removeDownload } from './offline.js'
+import { applyTheme, read, write } from './settings.js'
 import { forgetPosition, getPosition, load, setWords, wordsWith } from './state.js'
 
 const list = document.getElementById('books'), file = document.getElementById('file'), status = document.getElementById('status')
@@ -6,29 +7,49 @@ const el = (tag, props = {}, ...children) => { const e = Object.assign(document.
 const say = (text, error = false) => { status.textContent = text; status.classList.toggle('error', error) }
 const problem = async r => (await r.json().catch(() => null))?.detail ?? `The server answered with error ${r.status}.`
 
-const card = book => {
+const downloadButton = (book, here, online) => {
+  const button = el('button', { className: 'download', textContent: here ? '✓ On this device' : 'Download', disabled: !here && !online })
+  button.setAttribute('aria-label', `${button.textContent}: ${book.title}`)
+  button.onclick = async () => {
+    if (here && !confirm(`Remove “${book.title}” from this device? It stays on the server.`)) return
+    button.disabled = true
+    if (!here) button.textContent = 'Downloading…'
+    try {
+      await (here ? removeDownload(book.id) : download(book))
+    } catch {
+      say(`“${book.title}” was not downloaded. Check the connection and the free space.`, true)
+    }
+    button.replaceWith(downloadButton(book, book.id in await downloads(), online))
+  }
+  return button
+}
+
+const card = (book, here, online) => {
   const place = getPosition(book.id)
   const cover = book.cover
-    ? el('img', { className: 'cover', src: `/api/books/${book.id}/cover`, alt: '', loading: 'lazy' })
+    ? el('img', { className: 'cover', alt: '', loading: 'lazy' })
     : el('div', { className: 'cover', lang: 'ja', textContent: book.title })
-  const link = el('a', { href: `/read/${book.id}` }, cover,
+  if (book.cover && here) bookFile(book.id, '/cover').then(r => r.blob()).then(b => { cover.src = URL.createObjectURL(b) })
+  else if (book.cover) cover.src = `/api/books/${book.id}/cover`
+  const link = el('a', {}, cover,
     el('div', { className: 'title', lang: 'ja', textContent: book.title }),
     el('div', { className: 'meta', lang: 'ja', textContent: book.author }))
+  if (here || online) link.href = `/read/${book.id}`
   if (place) {
     const percent = Math.round(place.fraction * 100)
     const bar = el('progress', { max: 100, value: percent })
     bar.setAttribute('aria-label', 'Progress')
     link.append(bar, el('div', { className: 'meta', textContent: `${percent}% read` }))
   }
-  const remove = el('button', { className: 'delete', textContent: '✕', onclick: async () => {
+  const remove = el('button', { className: 'delete', textContent: '✕', disabled: !online, onclick: async () => {
     if (!confirm(`Delete “${book.title}” from the server?`)) return
-    const r = await fetch(`/api/books/${book.id}`, { method: 'DELETE' })
-    if (!r.ok) return say(await problem(r), true)
+    const r = await fetch(`/api/books/${book.id}`, { method: 'DELETE' }).catch(() => null)
+    if (!r?.ok) return say(r ? await problem(r) : 'The server does not answer.', true)
     forgetPosition(book.id)
     show()
   } })
   remove.setAttribute('aria-label', `Delete ${book.title}`)
-  return el('li', {}, link, remove)
+  return el('li', { className: here || online ? '' : 'away' }, link, remove, ...(canDownload ? [downloadButton(book, here, online)] : []))
 }
 
 const guesses = document.getElementById('guesses')
@@ -53,14 +74,23 @@ document.getElementById('all-known').onclick = decide('known', n => `Mark all ${
 document.getElementById('none-known').onclick = decide('unknown', n => `Set all ${n} words back to unknown?`)
 
 const show = async () => {
-  const [r] = await Promise.all([fetch('/api/books'), load()])
-  if (!r.ok) return say(await problem(r), true)
-  const books = await r.json()
+  const [r] = await Promise.all([fetch('/api/books', { signal: AbortSignal.timeout(4000) }).catch(() => null), load()])
+  if (r && !r.ok) return say(await problem(r), true)
+  const online = !!r, books = online ? await r.json() : read('library', [])
+  if (online) write('library', books)
+  const kept = await downloads()
   // The last book read comes first.
   books.sort((a, b) => (getPosition(b.id)?.time ?? 0) - (getPosition(a.id)?.time ?? 0))
-  list.replaceChildren(...books.map(card))
-  if (!books.length) say('No books yet. Add a DRM-free EPUB.')
+  list.replaceChildren(...books.map(book => card(book, book.id in kept, online)))
+  say(!online ? 'No connection. The books on this device still open.' : books.length ? '' : 'No books yet. Add a DRM-free EPUB.')
   showWords()
+  if (!online) return
+  // Follow the server: drop deleted books, and replace books that were imported again.
+  for (const [id, old] of Object.entries(kept)) {
+    const book = books.find(b => b.id === id)
+    if (!book) await removeDownload(id)
+    else if (book.version !== old.version) await download(book).catch(() => {}) // the old copy still works
+  }
 }
 
 const upload = (input, path, done) => {
@@ -88,6 +118,7 @@ upload(document.getElementById('list'), '/api/words/import', r =>
   `${r.added} words marked as known.` + (r.skipped ? ` ${r.skipped} lines had no word from the dictionary.` : ''))
 
 // The browser may show an old copy of this page after "back".
+addEventListener('online', () => show())
 addEventListener('pageshow', e => { if (e.persisted) show() })
 
 applyTheme()

@@ -1,4 +1,6 @@
 """The web server: pages, books, and access."""
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -63,11 +65,19 @@ def find(book_id: str) -> dict:
     return dict(zip(("id", "title", "author", "cover"), row))
 
 
+def version(book_id: str) -> int:
+    """Changes when the files of a book change, so that a browser can replace its copy."""
+    try:
+        return (db.book_dir(book_id) / "lexicon.json.gz").stat().st_mtime_ns // 1_000_000
+    except FileNotFoundError:
+        return 0
+
+
 @app.get("/api/books")
 def list_books():
     with db.connect() as con:
         rows = con.execute("SELECT id, title, author, cover_type IS NOT NULL, characters FROM book ORDER BY added DESC, rowid DESC")
-        return [{"id": i, "title": t, "author": a, "cover": bool(c), "characters": n} for i, t, a, c, n in rows]
+        return [{"id": i, "title": t, "author": a, "cover": bool(c), "characters": n, "version": version(i)} for i, t, a, c, n in rows]
 
 
 @app.post("/api/books", status_code=201)
@@ -141,6 +151,18 @@ def reader_page(book_id: str):
     if not re.fullmatch(r"[0-9a-f]{16}", book_id):
         raise HTTPException(404)
     return FileResponse(STATIC / "read.html")
+
+
+@app.get("/sw.js")
+def service_worker():
+    files = {"/" + p.relative_to(STATIC).as_posix(): p.read_bytes() for p in sorted(STATIC.rglob("*")) if p.is_file()}
+    code = files.pop("/sw.js")
+    digest = hashlib.sha256(code)
+    for path, data in files.items():
+        digest.update(f"{path} {len(data)} ".encode() + data)
+    paths = ["/" if path == "/index.html" else path for path in files]
+    head = f"const VERSION = '{digest.hexdigest()[:16]}', FILES = {json.dumps(paths)}\n"
+    return Response(head.encode() + code, media_type="text/javascript")
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True))

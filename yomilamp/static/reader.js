@@ -1,4 +1,5 @@
 import { makeBook } from '/vendor/foliate-js/view.js'
+import { bookFile } from './offline.js'
 import { showWord } from './popup.js'
 import { applyTheme, saveSettings, settings } from './settings.js'
 import { getPosition, load, lookUp, readPage, setPosition, setWords, statusOf } from './state.js'
@@ -231,7 +232,7 @@ const onKey = e => {
 // --- start ---
 
 const get = async path => {
-  const r = await fetch(`/api/books/${id}${path}`)
+  const r = await bookFile(id, path)
   if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? `The server answered with error ${r.status}.`)
   return r
 }
@@ -251,7 +252,7 @@ const chapters = async book => {
 
 const start = async () => {
   applyTheme()
-  const [info, blob, words] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json()), load()])
+  const [info, blob, words] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json()), load(2000)])
   lexicon = words
   document.title = $('title').textContent = info.title
   const book = await makeBook(new File([blob], 'book.epub'))
