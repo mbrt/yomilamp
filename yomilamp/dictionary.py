@@ -62,16 +62,19 @@ class _Bytes:
 
 def load(db, path: Path) -> int:
     """Replace the dictionary in the database. Return the number of entries."""
+    # Read the whole file first. The first change locks the database for all other writers.
+    entries, rows = [], []
+    for id_, data, forms in parse(path):
+        entries.append((id_, json.dumps(data, ensure_ascii=False)))
+        rows += [(form, id_, kind) for form, kind in forms]
+    if len(entries) < 100_000:
+        raise ValueError(f"JMdict has only {len(entries)} entries. The download is probably damaged.")
+    rows.sort()  # the order of the table, which is much faster to write
     db.execute("DELETE FROM jm_form")
     db.execute("DELETE FROM jm_entry")
-    count = 0
-    for id_, data, forms in parse(path):
-        db.execute("INSERT INTO jm_entry VALUES (?, ?)", (id_, json.dumps(data, ensure_ascii=False)))
-        db.executemany("INSERT OR IGNORE INTO jm_form VALUES (?, ?, ?)", [(f, id_, k) for f, k in forms])
-        count += 1
-    if count < 100_000:
-        raise ValueError(f"JMdict has only {count} entries. The download is probably damaged.")
-    return count
+    db.executemany("INSERT INTO jm_entry VALUES (?, ?)", entries)
+    db.executemany("INSERT OR IGNORE INTO jm_form VALUES (?, ?, ?)", rows)
+    return len(entries)
 
 
 class Dictionary:

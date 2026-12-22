@@ -7,7 +7,9 @@ A job moves through these states, and each step is saved before the next one sta
     done, failed
 """
 import json
+import logging
 import os
+import sqlite3
 import threading
 import time
 import uuid
@@ -180,6 +182,7 @@ class Busy(Exception):
 
 
 wake = threading.Event()
+log = logging.getLogger("uvicorn.error")
 
 
 def start(book: str, notes: bool, limit: int | None = None) -> None:
@@ -327,6 +330,8 @@ def advance(api, book: str) -> None:
             with db.connect() as con:
                 _save(con, book, message=f"The Claude API does not answer. The server tries again. ({type(e).__name__})")
             return
+        except sqlite3.OperationalError:
+            return  # another process locks the database, for example a dictionary update; try again later
         except Exception as e:  # noqa: BLE001 - an error must not stop the jobs of other books
             with db.connect() as con:
                 _save(con, book, state="failed", message=_explain(e))
@@ -353,14 +358,13 @@ def work(stop: threading.Event) -> None:
     """The thread that runs the jobs. A restart continues where the server stopped."""
     while not stop.is_set():
         wake.clear()
-        with db.connect() as con:
-            books = [r[0] for r in con.execute(f"SELECT book FROM job WHERE state IN {ACTIVE}")]
-        for book in books:
-            try:
+        try:
+            with db.connect() as con:
+                books = [r[0] for r in con.execute(f"SELECT book FROM job WHERE state IN {ACTIVE}")]
+            for book in books:
                 advance(client(), book)
-            except Exception as e:  # noqa: BLE001
-                with db.connect() as con:
-                    _save(con, book, state="failed", message=_explain(e))
+        except Exception:  # noqa: BLE001 - the thread must survive, and the jobs keep their state
+            log.exception("The translation jobs stopped. They continue in %s s.", POLL)
         wake.wait(POLL)
 
 

@@ -238,7 +238,7 @@ A service worker stores the app. When a file of the app changes, the browser ins
 
 ### Dictionary license
 
-[JMdict](https://www.edrdg.org/edrdg/licence.html) is CC BY-SA 4.0. The license asks web dictionaries to show an acknowledgement on each screen that displays entries, and to update the data at least monthly. The popup carries a one-line credit, and a scheduled job updates the data.
+[JMdict](https://www.edrdg.org/edrdg/licence.html) is CC BY-SA 4.0. The license asks web dictionaries to show an acknowledgement on each screen that displays entries, and to update the data at least monthly. The popup carries a one-line credit. The command `update-dictionary` updates the data and then imports every book again, so that the books show the new entries. A scheduled job must run it. After an update, each device downloads its offline books again.
 
 ## Decisions taken
 

@@ -63,3 +63,19 @@ def import_book(data: bytes) -> str:
         shutil.rmtree(target, ignore_errors=True)
         work.rename(target)
     return book_id
+
+
+def refresh_books():
+    """Import every book again from its original file, for example after a new dictionary.
+
+    Yield (title, error or None) for each book. A book that fails keeps its old files.
+    Positions, words, and translations do not depend on these files.
+    """
+    with db.connect() as con:
+        books = con.execute("SELECT id, title FROM book ORDER BY added").fetchall()
+    for book_id, title in books:
+        try:
+            import_book((db.book_dir(book_id) / "original.epub").read_bytes())
+            yield title, None
+        except Exception as e:  # noqa: BLE001 - one bad book must not stop the others
+            yield title, e

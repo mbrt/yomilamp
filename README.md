@@ -22,6 +22,8 @@ You need [uv](https://docs.astral.sh/uv/).
 
 `YOMILAMP_DEV_USER` replaces the login that Tailscale sends. Set it only on a development machine. With `tailscale serve --bg 8770`, leave it out, and the app accepts only users of the tailnet.
 
+JMdict's license asks for an update at least monthly. Run `update-dictionary` again from a scheduled job. It also refreshes all books with the new entries, and the server can keep running. Positions, words, and translations stay.
+
 Books and the database are in `data/`. Set `YOMILAMP_DATA` to use another folder.
 
 ## Translate books

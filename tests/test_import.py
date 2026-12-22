@@ -148,3 +148,23 @@ def test_same_file_twice_is_one_book(data):
     assert importer.import_book(book) == importer.import_book(book)
     with db.connect() as con:
         assert con.execute("SELECT count(*) FROM book").fetchone() == (1,)
+
+
+def test_refresh_uses_the_new_dictionary_and_keeps_the_rest(data):
+    from yomilamp import sync
+    book = importer.import_book(make_epub({"a": "<p>猫が本を読んだ。</p>"}))
+    broken = importer.import_book(make_epub({"b": "<p>本。</p>"}))
+    old = (data / "books" / broken / "lexicon.json.gz").read_bytes()
+    (data / "books" / broken / "original.epub").write_bytes(b"damaged")
+    with db.connect() as con:
+        sync.save(con, "me", sync.Changes(words=[{"lemma": "猫", "status": "known", "time": 1}],
+                                          positions=[{"book": book, "section": 0, "offset": 2, "fraction": 0.5, "time": 1}]))
+        con.execute("INSERT INTO translation VALUES (?, 0, 0, '猫が本を読んだ。', 'x', '[]', 'm')", (book,))
+        con.execute("UPDATE jm_entry SET data = replace(data, '\"cat\"', '\"feline\"')")
+        before = sync.state(con, "me"), con.execute("SELECT id, added FROM book").fetchall()
+    assert [error is None for _, error in importer.refresh_books()] == [True, False]
+    assert "feline" in gzip.decompress((data / "books" / book / "lexicon.json.gz").read_bytes()).decode()
+    assert (data / "books" / broken / "lexicon.json.gz").read_bytes() == old
+    with db.connect() as con:
+        assert (sync.state(con, "me"), con.execute("SELECT id, added FROM book").fetchall()) == before
+        assert con.execute("SELECT count(*) FROM sentence JOIN translation USING (book, section, start, text)").fetchone() == (1,)

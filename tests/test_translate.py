@@ -1,4 +1,7 @@
 import json
+import sqlite3
+import threading
+import time
 
 import httpx2
 import pytest
@@ -199,3 +202,43 @@ def test_estimate_uses_the_last_job(stub, book):
         paid = translate.status(con)[book]["cost"]
     assert left["measured"] and left["sentences"] == 40 and left["low"] == pytest.approx(paid * 40 / 30, rel=0.1)
     assert json.loads(job(book)["wanted"])[0][2] == SENTENCES[0]
+
+
+@pytest.mark.parametrize("path_end", ["/batches", "/results"])
+def test_locked_database_does_not_fail_or_pay_twice(stub, book, monkeypatch, path_end):
+    """A dictionary update can lock the database just after an answer from the API."""
+    save, locked = translate._save, []
+
+    def after(method, path):
+        if path.endswith(path_end) and not locked:
+            locked.append(1)
+            monkeypatch.setattr(translate, "_save", lambda *a, **k: (_ for _ in ()).throw(sqlite3.OperationalError("database is locked")))
+    stub.after = after
+    run(stub, book)
+    monkeypatch.setattr(translate, "_save", save)
+    assert locked and job(book)["state"] in translate.ACTIVE
+    translate.advance(stub.client(), book)
+    assert len(stub.batches) == 1 and len(english(book)) == 70 and job(book)["input_tokens"] == 3000
+
+
+def test_worker_survives_an_error(stub, book, monkeypatch):
+    calls = []
+
+    def client():
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("x")
+        return stub.client()
+    monkeypatch.setattr(translate, "client", client)
+    monkeypatch.setattr(translate, "POLL", .02)
+    translate.start(book, notes=True)
+    stop = threading.Event()
+    thread = threading.Thread(target=translate.work, args=(stop,))
+    thread.start()
+    for _ in range(200):
+        if job(book)["state"] == "done":
+            break
+        time.sleep(.02)
+    stop.set()
+    thread.join(5)
+    assert len(english(book)) == 70 and len(calls) > 1
