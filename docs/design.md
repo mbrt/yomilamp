@@ -39,8 +39,9 @@ The first criterion decides whether the project worked. The others can be tested
 | 14 | The app port refuses connections that do not come through Tailscale | Connection attempt from the LAN |
 | 15 | At least 27 of 30 sampled grammar notes are correct and useful | Checked by a person who reads Japanese |
 | 16 | The form breakdown is correct for every entry in a fixed list of verb and adjective forms | Automated test |
+| 17 | Any part of a book opens in under 1 s | Browser timing on a phone |
 
-The targets in 2, 5, 7, 13, and 15 are proposals. Nothing has measured them yet.
+The targets in 2, 5, 7, 13, 15, and 17 are proposals. A test page has measured 2 and 17 on a computer, see [Reader test](#reader-test). Nothing has measured the others yet.
 
 ## Features
 
@@ -98,6 +99,19 @@ The 71.6% is not general accuracy, because authors print furigana mostly on unus
 
 The tokenizer also reduced 読まされていた to 読ます, not to 読む. The popup must try both forms, and so must the form breakdown.
 
+### Reader test
+
+A test page showed two annotated books in foliate-js: *Kusamakura*, and *I Am a Cat* (吾輩は猫である) converted from Aozora Bunko. It ran in Chrome on a computer, on an emulated screen 360 px wide. Horizontal text, furigana, swipes, and word taps all worked. The timings below come from *I Am a Cat*, with the processor slowed four times to imitate a phone. A real phone may differ.
+
+| Measurement | Result | Consequence |
+| --- | --- | --- |
+| Tap to popup, 95th percentile of 100 taps | 61 ms | Within the 200 ms target |
+| The same, when a CSS class highlights the word | 359 ms | The highlight must not change the page |
+| Opening the longest chapter, about 25,700 words | 5.9 s | Import must split long chapters |
+| Opening a part of about 4,000 words | 0.9 to 1.2 s | Too close to the limit |
+| Opening a part of about 2,000 words | 0.5 to 0.7 s | Use this size |
+| Longest paragraph | about 5,600 words, 2.5 to 2.9 s to open | Import must also split very long paragraphs |
+
 ## Design
 
 ```
@@ -123,11 +137,14 @@ Import has two stages. The book is readable after the first, and translations an
 3. It wraps each word in a `<span>` with an ID, and adds generated furigana that CSS can hide.
 4. It divides the text into sentences and gives each one an ID.
 5. It works out the form breakdown of each inflected word, from the Sudachi output and a table of verb and adjective endings.
-6. It stores the JMdict entries for the words in the book, and for the longer and shorter selections around each word. The reader can then change a selection offline.
+6. It splits chapters into parts of at most about 2,000 words, between paragraphs. It splits a longer paragraph at the end of a sentence, and the rest continues without an indent.
+7. It stores the JMdict entries for the words in the book, and for the longer and shorter selections around each word. The reader can then change a selection offline.
 
 Lookup prefers the longest run of words that is in JMdict, so that set phrases such as 気が付く get their own entry.
 
 The form breakdown uses rules only, so it also works in books imported without translation. Some forms are ambiguous. For example, 食べられる can be passive or potential, and the popup then shows both.
+
+Parts keep the reader fast, because the browser lays out a whole part at once. Each part starts on a new page, so the last page of a part can be partly empty. The table of contents still lists the book's own chapters. We have not tested the split inside a paragraph yet.
 
 The annotated copy can always be created again from the original. A better tokenizer or dictionary therefore needs only a re-import. Positions refer to the original text, so they survive it. Translations and grammar notes are stored with the sentence text, so a re-import pays only for sentences that changed.
 
@@ -138,6 +155,10 @@ The annotated copy can always be created again from the original. A better token
 The browser displays the annotated EPUB with [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT). Its README says that the API is not stable, so we pin one commit. It also requires a Content Security Policy that blocks scripts inside books.
 
 The reader shows every book horizontally. Japanese novels are usually laid out vertically, with pages that turn from right to left. The reader therefore overrides both the text direction and the page direction that the book sets. The import does not depend on the direction, so vertical text can come later without a re-import.
+
+The reader also resets the side margins that the book sets. In vertical text, a side margin is a gap between lines or chapters. In *Kusamakura*, one of these margins took up a third of the screen when the text was horizontal.
+
+The reader highlights the tapped word with the [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API). A CSS class on the word makes Chrome lay out the whole part again.
 
 The popup is a sheet at the bottom of the screen. It does not cover the tapped line, and a thumb can reach it.
 
@@ -178,7 +199,7 @@ The whole text of each book leaves our server. The Batch API stores requests and
 
 ### Word tracking
 
-The word status belongs to the user and the dictionary form of the word, not to the book. Marking 読む as known therefore applies to 読んだ in every book. The status is stored apart from the annotated EPUB, and the browser applies it as CSS classes when it shows a page. A change never needs a re-import.
+The word status belongs to the user and the dictionary form of the word, not to the book. Marking 読む as known therefore applies to 読んだ in every book. The status is stored apart from the annotated EPUB, and the browser applies it as CSS classes when it shows a page. A change never needs a re-import. Hiding furigana makes the browser lay out the part again. In parts of about 2,000 words, this took 21 to 134 ms in the reader test.
 
 A new user starts in one of two ways:
 
@@ -223,7 +244,7 @@ A service worker stores the app. The browser stores each downloaded book with it
 
 ## Risks
 
-- **Vertical books shown horizontally in foliate-js on a phone.** The book's own styles may resist the override, or some layouts may break. Furigana and word taps must also work. Test this first, with three books on a real phone: the *Kusamakura* EPUB 3 sample, an Aozora Bunko novel converted to EPUB, and a modern novel. If it fails, choose another renderer. The server design does not change.
+- **foliate-js on a real phone.** The reader test passed only in Chrome on a computer. Real speed, use with one thumb, and Safari on iOS are not tested. A modern novel may also have styles that the two test books do not have. Test all of these during build step 2. If foliate-js fails, choose another renderer. The server design does not change.
 - **Wrong word boundaries.** The popup lets the reader make the selection longer or shorter.
 - **Wrong dictionary form.** The status would then attach to the wrong word, as with 読ます above. The popup lets the reader choose the right entry, and the import tests cover common verb endings.
 - **Translations refused or missing.** The model can decline some passages. Word lookup still works there, and the popup says that no translation exists.
@@ -234,8 +255,8 @@ A service worker stores the app. The browser stores each downloaded book with it
 
 ## Build order
 
-1. Test foliate-js with annotated text, shown horizontally, on a phone. Compare the models on one chapter, for translations and grammar notes, and measure the tokens.
-2. Build import stage 1, library, reader, and word lookup with the form breakdown. From here the app is usable.
+1. Test foliate-js with annotated text, shown horizontally, in Chrome with phone emulation. This is done. Compare the models on one chapter, for translations and grammar notes, and measure the tokens.
+2. Build import stage 1, library, reader, and word lookup with the form breakdown. From here the app is usable. Test it on a real phone, with a modern novel.
 3. Add position sync, word tracking, and furigana settings.
 4. Add translation and grammar notes at import.
 5. Add offline reading.

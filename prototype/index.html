@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yomilamp reader test</title>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#fbf8f1, #16150f); --fg: light-dark(#222, #ddd); --bar: light-dark(#efe9da, #24221a); }
+* { box-sizing: border-box }
+body { margin: 0; height: 100dvh; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--bg); color: var(--fg); font: 16px system-ui, sans-serif }
+foliate-view { display: block; min-height: 0; overflow: hidden }
+#bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--bar) }
+#bar > * { min-width: 0; min-height: 44px; font: inherit; font-size: 14px }
+#sheet { position: fixed; inset: auto 0 0; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--bar); border-radius: 14px 14px 0 0; box-shadow: 0 0 18px #0005 }
+#sheet.top { inset: 0 0 auto; border-radius: 0 0 14px 14px }
+#sheet b { font-size: 24px; font-weight: 600 } #sheet p { margin: 4px 0 0 } #ms { opacity: .65; font-size: 13px }
+</style>
+<foliate-view id="view"></foliate-view>
+<div id="bar">
+  <select id="book" aria-label="Book"><option value="kusamakura">草枕</option><option value="wagahai">吾輩は猫である</option></select>
+  <select id="chapter" aria-label="Chapter"></select>
+  <select id="flow" aria-label="Layout"><option value="paginated">Pages</option><option value="scrolled">Scroll</option></select>
+  <select id="furi" aria-label="Furigana"><option value="all">All kana</option><option value="book">Book's</option><option value="none">None</option></select>
+  <button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Larger text">A+</button>
+</div>
+<div id="sheet" hidden><b id="word"></b> <span id="reading"></span><p id="info"></p><p id="ms"></p></div>
+<script type="module" src="main.js"></script>
+</html>

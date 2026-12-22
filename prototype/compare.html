@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translation comparison</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d8d2c4, #444); --soft: light-dark(#6b6558, #aaa) }
+body { max-width: 1200px; margin: 0 auto; padding: 16px; font: 16px/1.5 system-ui, sans-serif }
+article { border-top: 1px solid var(--line); padding: 20px 0 }
+.ja { font-size: 21px; line-height: 1.8; margin: 4px 0 14px } .before { color: var(--soft); margin: 0 }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px }
+section { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column }
+section ul { padding-left: 18px; font-size: 14px; flex: 1 } label { display: block; padding: 5px 0 }
+h3 { margin: 0; font-size: 15px } footer { border-top: 1px solid var(--line); padding: 20px 0 }
+button { font: inherit; min-height: 44px; padding: 0 18px } td, th { padding: 4px 14px 4px 0; text-align: left }
+</style>
+<h1>Which translation is better?</h1>
+<p>Three models translated the same 30 sentences. A, B, and C change places in every sentence. Tick a box only when there is a problem. Your ticks stay in this browser until you press Save to file.</p>
+<main id="list"></main>
+<footer><p id="count"></p><button id="save">Save to file</button> <button id="show">Finish and show the models</button><p id="status" role="status"></p><div id="result"></div></footer>
+<script type="module" src="compare.js"></script>
+</html>
