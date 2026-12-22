@@ -70,13 +70,11 @@ const note = ([quote, text]) => {
 
 // sentence is [start, end, translation, [[quote, note, start of the quote]]]. The word is at offset.
 export const showSentence = (sentence, word, offset) => {
-  $('sentence').hidden = !sentence
-  if (!sentence) return
-  const [, , english, notes] = sentence
+  const [, , english, notes] = sentence ?? [0, 0, null, []]
   const here = ([quote, , from]) => from == null ? quote.includes(word.s) : from < offset + word.s.length && offset < from + quote.length
   const about = notes.filter(here), others = notes.filter(n => !here(n))
   $('sentence').querySelector('summary').textContent = about.length ? 'Translation, and a note on this word' : 'Translation'
-  $('translation').textContent = english ?? 'This sentence has no translation.'
+  $('translation').textContent = english ?? 'This sentence is not translated yet. You can translate the book from the library page.'
   $('notes').replaceChildren(...about.map(note))
   if (others.length) {
     const more = el('details')

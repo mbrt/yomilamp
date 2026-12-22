@@ -387,8 +387,6 @@ def for_reader(con, book: str) -> dict:
     """{section: [[start, end, translation, [[quote, note, start of the quote or null]]]]}. No translation is null."""
     rows = con.execute("""SELECT section, start, end, s.text, english, notes FROM sentence s
         LEFT JOIN translation t USING (book, section, start, text) WHERE s.book = ? ORDER BY section, start""", (book,)).fetchall()
-    if not any(r[4] for r in rows):
-        return {}
     result = {}
     for section, a, b, text, english, notes in rows:
         exact = len(text) == b - a  # otherwise the import removed line breaks, and offsets do not fit

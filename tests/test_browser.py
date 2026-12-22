@@ -400,10 +400,25 @@ def test_translate_a_book_and_read_the_notes(stub, page):
     assert "a note on this word" in page.inner_text("#sentence > summary") and "a plain past" in page.inner_text("#notes")
 
 
-def test_book_without_translation_shows_none(page):
-    open_book(page)
+def test_sentence_is_marked_while_its_translation_is_open(page):
+    marked = """() => [...document.querySelector('foliate-view').renderer.getContents()[0].doc.defaultView.CSS.highlights.get('yl-sentence') ?? []]
+      .map(r => { const d = r.cloneContents(); d.querySelectorAll('rt').forEach(x => x.remove()); return d.textContent })"""
+    page.set_input_files("#file", {"name": "book.epub", "mimeType": "application/epub+zip",
+                                   "buffer": make_epub({"a": "<p>猫が本を読んだ。犬は水を飲んだ。</p>"})})
+    enter(page)
     tap(page, "猫ねこ")
-    assert page.is_hidden("#sentence")
+    assert page.evaluate(marked) == []
+    page.click("#sentence > summary")
+    assert "not translated yet" in page.inner_text("#translation")
+    wait_until(page, f"({marked})().join() === '猫が本を読んだ'")
+    tap(page, "水みず")  # it stays open, and the mark moves
+    wait_until(page, f"({marked})().join() === '犬は水を飲んだ'")
+    page.click("#sentence > summary")
+    wait_until(page, f"({marked})().length === 0")
+    page.click("#sentence > summary")
+    wait_until(page, f"({marked})().length === 1")
+    page.keyboard.press("Escape")
+    assert page.evaluate(marked) == []
 
 
 def test_failed_translation_says_why(stub, page):

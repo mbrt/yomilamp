@@ -7,7 +7,7 @@ import { getPosition, load, lookUp, readPage, setPosition, setWords, statusOf } 
 const $ = id => document.getElementById(id)
 const id = location.pathname.split('/').pop()
 const sheet = $('sheet'), bars = [$('top'), $('controls')]
-let view, lexicon, translations, marked, place, current, context
+let view, lexicon, translations, marked, place, current, context, sentence
 
 const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches
 
@@ -27,6 +27,7 @@ const styles = () => `
   ${settings.furigana === 'none' ? 'rt { display: none !important }' : ''}
   .yl-learning { text-decoration: underline dotted ${dark() ? '#f0b849' : '#8a5a00'}; text-underline-offset: .25em }
   [data-o] { cursor: pointer; -webkit-tap-highlight-color: transparent }
+  ::highlight(yl-sentence) { background-color: ${dark() ? '#38321f' : '#f3e6c2'} }
   ::highlight(yl-word) { background-color: ${dark() ? '#6a4f0e' : '#ffdf8a'} }`
 
 // --- popup ---
@@ -34,8 +35,24 @@ const styles = () => `
 const closeSheet = () => {
   sheet.hidden = true
   marked?.defaultView?.CSS.highlights?.delete('yl-word')
+  marked?.defaultView?.CSS.highlights?.delete('yl-sentence')
   marked = null
 }
+
+// The whole sentence is marked while its translation is open.
+const markSentence = () => {
+  const { CSS, Highlight } = marked?.defaultView ?? {}
+  if (!CSS?.highlights) return
+  CSS.highlights.delete('yl-sentence')
+  if (!sentence || !$('sentence').open) return
+  const words = [...marked.querySelectorAll('[data-o]')].filter(e => +e.dataset.o >= sentence[0] && +e.dataset.o < sentence[1])
+  if (!words.length) return
+  const range = marked.createRange()
+  range.setStartBefore(words[0])
+  range.setEndAfter(words.at(-1))
+  CSS.highlights.set('yl-sentence', new Highlight(range))
+}
+$('sentence').addEventListener('toggle', markSentence)
 
 // A CSS class on the words would make Chrome lay out the whole part again.
 const mark = (doc, from, to) => {
@@ -47,7 +64,9 @@ const mark = (doc, from, to) => {
     range.selectNodeContents(e)
     return range
   })
-  CSS.highlights.set('yl-word', new Highlight(...ranges))
+  const highlight = new Highlight(...ranges)
+  highlight.priority = 1 // above the sentence
+  CSS.highlights.set('yl-word', highlight)
 }
 
 const openWord = (doc, el) => {
@@ -65,7 +84,9 @@ const openWord = (doc, el) => {
     mark(doc, start + from, start + to)
     context = { book: id, section, begin: start + from, end: start + to, entries }
   })
-  showSentence(translations[section]?.find(([from, to]) => from <= start && start < to), lexicon.words[el.dataset.w], start)
+  sentence = translations[section]?.find(([from, to]) => from <= start && start < to)
+  showSentence(sentence, lexicon.words[el.dataset.w], start)
+  markSentence()
   // The sheet never covers the tapped line.
   const box = el.getBoundingClientRect(), frame = doc.defaultView.frameElement.getBoundingClientRect()
   sheet.classList.toggle('top', frame.top + box.bottom > innerHeight - sheet.offsetHeight - 8)
