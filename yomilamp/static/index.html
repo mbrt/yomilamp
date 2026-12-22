@@ -15,6 +15,13 @@
   <section id="words">
     <h2>Words</h2>
     <p id="count"></p>
+    <details id="guesses" hidden>
+      <summary></summary>
+      <p class="meta">You read past these words several times without a tap, so their furigana is hidden. Tap a word that you do not know.</p>
+      <button id="all-known">I know all of them</button>
+      <button id="none-known">Reset all</button>
+      <ul lang="ja"></ul>
+    </details>
     <label class="button plain">Import words I know<input id="list" type="file" accept=".txt,.csv,.tsv,text/plain"></label>
     <p class="meta">A text file with one word on each line, or a text export from Anki.</p>
   </section>

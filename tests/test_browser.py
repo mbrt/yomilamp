@@ -139,7 +139,7 @@ FURIGANA = """word => { const d = document.querySelector('foliate-view').rendere
 
 
 def saved(page):
-    page.wait_for_function("() => { const o = JSON.parse(localStorage.outbox); return !Object.keys(o.words).length && !Object.keys(o.positions).length }")
+    page.wait_for_function("() => { const o = JSON.parse(localStorage.outbox); return Object.values(o).every(kind => !Object.keys(kind).length) }")
 
 
 def test_known_word_loses_furigana_everywhere(page):
@@ -220,3 +220,55 @@ def test_mark_the_page_as_known_and_undo(page):
     assert not any(page.evaluate(FURIGANA, "読よんだ")) and all(page.evaluate(FURIGANA, "猫ねこ"))
     page.click("#toast button")
     assert all(page.evaluate(FURIGANA, "読よんだ"))
+
+
+def guess(page, lemma):
+    """Make a word probably known, with sightings on three days."""
+    status = page.evaluate("""async lemma => { const start = Date.now() - 9 * 864e5
+      const pages = [...Array(9).keys()].map(n => ({ book: 'other', section: 0, words: { [lemma]: n * 1500 }, time: start + n % 3 * 864e5 }))
+      return (await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pages }) })).status }""", lemma)
+    assert status == 204
+
+
+def server_words(page):
+    return page.evaluate("fetch('/api/sync').then(r => r.json())")["words"]
+
+
+def test_probable_word_has_no_furigana_until_a_tap(page):
+    guess(page, "読む")
+    open_book(page)
+    assert not any(page.evaluate(FURIGANA, "読よんだ")) and all(page.evaluate(FURIGANA, "猫ねこ"))
+    tap(page, "読よんだ")
+    assert all(page.evaluate(FURIGANA, "読よんだ"))
+    saved(page)
+    assert server_words(page) == {}
+
+
+def test_reader_reviews_the_guesses(page):
+    for lemma in ("読む", "猫", "本"):
+        guess(page, lemma)
+    page.reload()
+    page.click("#guesses summary")
+    assert "3 probably known" in page.inner_text("#guesses")
+    page.click("#guesses li button:text-is('猫')")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#all-known")
+    assert "2 known" in page.inner_text("#count") and page.is_hidden("#guesses")
+    saved(page)
+    assert server_words(page) == {"読む": "known", "本": "known"}
+
+
+def test_only_a_page_that_stays_open_counts(page):
+    sent = []
+    page.on("request", lambda r: r.method == "POST" and "/api/sync" in r.url and sent.extend(r.post_data_json["pages"]))
+    book = make_epub({"a": "<p>猫が本を読んだ。</p>", "b": "<p>気が付いた。</p>"})
+    page.set_input_files("#file", {"name": "book.epub", "mimeType": "application/epub+zip", "buffer": book})
+    enter(page)
+    tap(page, "本ほん")
+    page.evaluate("document.querySelector('foliate-view').goTo(1)")  # after less than 3 s
+    page.wait_for_timeout(1000)
+    page.evaluate("document.querySelector('foliate-view').goTo(0)")
+    page.wait_for_timeout(500)
+    tap(page, "本ほん")
+    page.wait_for_timeout(3600)
+    assert [sorted(p["words"]) for p in sent] == [["猫", "読む"]]

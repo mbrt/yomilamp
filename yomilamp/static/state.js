@@ -2,25 +2,26 @@
 // copy, and an outbox with the changes that the server has not confirmed yet.
 import { read, write } from './settings.js'
 
-const outbox = () => ({ words: {}, positions: {}, ...read('outbox', {}) })
+const outbox = () => ({ words: {}, positions: {}, lookups: {}, pages: {}, ...read('outbox', {}) })
 let state = { words: {}, positions: {}, ...read('state', {}) }
 let sending, timer
 
 export const statusOf = lemma => state.words[lemma] ?? 'unknown'
 export const getPosition = book => state.positions[book] ?? null // { section, offset, fraction, time }
-export const countWords = () => {
-  const all = Object.values(state.words)
-  return { known: all.filter(s => s === 'known').length, learning: all.filter(s => s === 'learning').length }
-}
+export const wordsWith = status => Object.keys(state.words).filter(lemma => state.words[lemma] === status)
 
-// A change is ['words', lemma, [status, time]] or ['positions', book, place].
-const changes = out => ['words', 'positions'].flatMap(kind => Object.entries(out[kind]).map(([key, value]) => [kind, key, value]))
+// How the server expects each kind of change in the outbox.
+const KINDS = {
+  words: (lemma, [status, time]) => ({ lemma, status, time }),
+  positions: (book, place) => ({ book, ...place }),
+  lookups: (lemma, time) => ({ lemma, time }),
+  pages: (_, page) => page,
+}
+const changes = out => Object.keys(KINDS).flatMap(kind => Object.entries(out[kind]).map(([key, value]) => [kind, key, value]))
 
 const post = async list => {
-  const body = JSON.stringify({
-    words: list.filter(([kind]) => kind === 'words').map(([, lemma, [status, time]]) => ({ lemma, status, time })),
-    positions: list.filter(([kind]) => kind === 'positions').map(([, book, place]) => ({ book, ...place })),
-  })
+  const body = JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([kind, format]) =>
+    [kind, list.filter(c => c[0] === kind).map(([, key, value]) => format(key, value))])))
   // keepalive lets the request finish when the page closes. Browsers allow it up to 64 KB.
   const r = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 20000 })
   if (r.ok) return
@@ -61,6 +62,16 @@ export const setWords = (lemmas, status) => change(out => {
     out.words[lemma] = [status, time]
   }
 })
+// The reader tapped a word. This is not a choice, so it changes only a guess.
+export const lookUp = lemma => change(out => {
+  if (state.words[lemma] === 'probable') delete state.words[lemma]
+  out.lookups[lemma] = Date.now()
+})
+// The reader read a page. words maps each unknown word without a tap to its offset.
+export const readPage = (book, section, words) => change(out => {
+  const time = Date.now()
+  out.pages[`${book}:${section}:${time}`] = { book, section, words, time }
+})
 export const setPosition = (book, place) => change(out => {
   state.positions[book] = out.positions[book] = { ...place, time: Date.now() }
 })
@@ -77,6 +88,7 @@ export const load = async () => {
     if (!r.ok) return
     const fresh = await r.json(), out = outbox()
     for (const [lemma, [status]] of Object.entries(out.words)) fresh.words[lemma] = status
+    for (const lemma of Object.keys(out.lookups)) if (fresh.words[lemma] === 'probable') delete fresh.words[lemma]
     Object.assign(fresh.positions, out.positions)
     state = fresh
     write('state', state)

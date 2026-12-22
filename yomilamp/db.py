@@ -34,6 +34,17 @@ CREATE TABLE IF NOT EXISTS word (
     status TEXT NOT NULL CHECK (status IN ('unknown', 'learning', 'known')), time INTEGER NOT NULL,
     PRIMARY KEY (user, lemma)
 ) WITHOUT ROWID;
+-- A word that the reader read past without a tap. Sightings in the same place count once.
+CREATE TABLE IF NOT EXISTS sighting (
+    user TEXT NOT NULL, lemma TEXT NOT NULL,
+    book TEXT NOT NULL, section INTEGER NOT NULL, place INTEGER NOT NULL, time INTEGER NOT NULL,
+    PRIMARY KEY (user, lemma, book, section, place)
+) WITHOUT ROWID;
+-- The last time that the reader tapped a word.
+CREATE TABLE IF NOT EXISTS lookup (
+    user TEXT NOT NULL, lemma TEXT NOT NULL, time INTEGER NOT NULL,
+    PRIMARY KEY (user, lemma)
+) WITHOUT ROWID;
 """
 
 

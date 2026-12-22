@@ -1,5 +1,5 @@
 import { applyTheme } from './settings.js'
-import { countWords, forgetPosition, getPosition, load } from './state.js'
+import { forgetPosition, getPosition, load, setWords, wordsWith } from './state.js'
 
 const list = document.getElementById('books'), file = document.getElementById('file'), status = document.getElementById('status')
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e }
@@ -31,6 +31,27 @@ const card = book => {
   return el('li', {}, link, remove)
 }
 
+const guesses = document.getElementById('guesses')
+const showWords = () => {
+  const [known, learning, probable] = ['known', 'learning', 'probable'].map(wordsWith)
+  document.getElementById('count').textContent = `${known.length.toLocaleString()} known, ${learning.length.toLocaleString()} learning.`
+  guesses.hidden = !probable.length
+  guesses.querySelector('summary').textContent = `${probable.length.toLocaleString()} probably known`
+  guesses.querySelector('ul').replaceChildren(...probable.map(lemma => {
+    const button = el('button', { textContent: lemma, onclick: () => { setWords([lemma], 'unknown'); showWords() } })
+    button.setAttribute('aria-label', `${lemma}: not known`)
+    return el('li', {}, button)
+  }))
+}
+const decide = (status, question) => () => {
+  const lemmas = wordsWith('probable')
+  if (!confirm(question(lemmas.length))) return
+  setWords(lemmas, status)
+  showWords()
+}
+document.getElementById('all-known').onclick = decide('known', n => `Mark all ${n} words as known?`)
+document.getElementById('none-known').onclick = decide('unknown', n => `Set all ${n} words back to unknown?`)
+
 const show = async () => {
   const [r] = await Promise.all([fetch('/api/books'), load()])
   if (!r.ok) return say(await problem(r), true)
@@ -39,8 +60,7 @@ const show = async () => {
   books.sort((a, b) => (getPosition(b.id)?.time ?? 0) - (getPosition(a.id)?.time ?? 0))
   list.replaceChildren(...books.map(card))
   if (!books.length) say('No books yet. Add a DRM-free EPUB.')
-  const { known, learning } = countWords()
-  document.getElementById('count').textContent = `${known.toLocaleString()} known, ${learning.toLocaleString()} learning.`
+  showWords()
 }
 
 const upload = (input, path, done) => {

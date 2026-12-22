@@ -1,7 +1,7 @@
 import { makeBook } from '/vendor/foliate-js/view.js'
 import { showWord } from './popup.js'
 import { applyTheme, saveSettings, settings } from './settings.js'
-import { getPosition, load, setPosition, setWords, statusOf } from './state.js'
+import { getPosition, load, lookUp, readPage, setPosition, setWords, statusOf } from './state.js'
 
 const $ = id => document.getElementById(id)
 const id = location.pathname.split('/').pop()
@@ -52,6 +52,10 @@ const mark = (doc, from, to) => {
 const openWord = (doc, el) => {
   const start = +el.dataset.o
   current = lexicon.words[el.dataset.w].l
+  const guessed = statusOf(current) === 'probable'
+  lookUp(current)
+  tapped.add(current)
+  if (guessed) paint(doc, new Set([current])) // the furigana comes back
   showStatus()
   bars.forEach(b => { b.hidden = true })
   sheet.hidden = false
@@ -81,7 +85,7 @@ const paint = (doc, lemmas) => doc.querySelectorAll('[data-w]').forEach(el => {
   const lemma = lemmaOf(el)
   if (lemmas && !lemmas.has(lemma)) return
   const status = statusOf(lemma)
-  el.classList.toggle('yl-known', status === 'known')
+  el.classList.toggle('yl-known', status === 'known' || status === 'probable')
   el.classList.toggle('yl-learning', status === 'learning')
 })
 const change = (lemmas, status) => {
@@ -126,6 +130,33 @@ $('page-known').onclick = () => {
   toast(`${lemmas.length} words marked as known.`, () => change(lemmas, 'unknown'))
 }
 
+// --- words read without a tap ---
+
+const FASTEST = 1200 // characters per minute. A page turned faster than this was not read.
+let tapped = new Set(), readTimer
+
+const watchPage = () => {
+  clearTimeout(readTimer)
+  if (document.hidden) return
+  const words = onPage(), length = words.reduce((n, el) => n + lexicon.words[el.dataset.w].s.length, 0)
+  readTimer = setTimeout(() => {
+    const seen = {}
+    for (const el of words) {
+      const lemma = lemmaOf(el)
+      // Furigana helps only with kanji, so only words written with kanji count.
+      if (/\p{Script=Han}/u.test(lexicon.words[el.dataset.w].s) && statusOf(lemma) === 'unknown' && !tapped.has(lemma)) seen[lemma] ??= +el.dataset.o
+    }
+    if (Object.keys(seen).length) readPage(id, lexicon.parts[view.renderer.getContents()[0].index][0], seen)
+  }, Math.max(3000, length / FASTEST * 60000))
+}
+document.addEventListener('visibilitychange', async () => {
+  if (!view || !place) return
+  watchPage()
+  if (document.hidden) return
+  await load() // the book can stay open for days
+  paint(view.renderer.getContents()[0].doc)
+})
+
 // --- position ---
 
 const partOf = ({ section, offset }) => lexicon.parts.findLastIndex(([s, start]) => s === section && start <= offset)
@@ -158,6 +189,8 @@ const onRelocate = ({ detail }) => {
   if (now === place) return // foliate-js also sends this after a tap that does not move the page
   place = now
   closeSheet()
+  tapped = new Set()
+  watchPage()
   const [section, start] = lexicon.parts[index] ?? [index, 0]
   let offset = start
   const word = detail.range && firstWord(detail.range)

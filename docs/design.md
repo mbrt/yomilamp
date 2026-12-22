@@ -54,7 +54,7 @@ The targets in 2, 5, 7, 13, 15, and 17 are proposals. A test page has measured 2
 - **Furigana.** Four settings: unknown words only (the default), all kanji, only what the book prints, or none.
 - **Sentence translation.** From the word popup, show the saved translation of the sentence.
 - **Grammar notes.** Some sentences have notes that explain why the author used a form or a word. The popup marks the words that have a note.
-- **Word tracking.** Each word is unknown, learning, or known. The reader can mark one word, or all remaining words on a page as known.
+- **Word tracking.** Each word is unknown, learning, or known. The reader can mark one word, or all remaining words on a page as known. The app also hides the furigana of words that the reader probably knows.
 - **Saved words.** A word marked as learning is saved with its sentence, translation, and grammar notes. Export the saved words as an Anki deck.
 - **Position sync.** The server stores the position in each book for each user.
 - **Offline reading.** Download a book with its dictionary entries, translations, and grammar notes. Word tracking works offline too.
@@ -206,7 +206,15 @@ A new user starts in one of two ways:
 - Import a word list, for example a text export from Anki.
 - Start with every word unknown, and use the page action to mark the rest of a page as known.
 
-Looking a word up does not change its status. The reader decides.
+Only the reader marks a word as learning or known. The app adds one guess of its own: an unknown word is *probably known* after 8 sightings on at least 3 days, without a tap. Its furigana disappears, as for a known word.
+
+- Only words written with kanji count, because furigana helps only with kanji.
+- Sightings within the same 1,500 characters count once, and so does reading the same place again.
+- A page counts only if it stays open long enough to read at 1,200 characters per minute, and at least 3 s.
+- A tap on the word brings the furigana back and starts the count again. A tap never changes the status of a learning or known word.
+- The library page lists the guesses. The reader can confirm or reset them.
+
+The server computes the guess from the stored sightings, so new limits apply at once, and sightings from all devices add up. The limits are a first choice. Without any taps, they would hide the furigana of about 1,100 of the 10,800 different kanji words in *I Am a Cat*, and 330 of the 5,200 in *Kusamakura*. A limit of 3 sightings would hide about 3,300 and 1,400.
 
 ### Offline and sync
 
@@ -235,6 +243,7 @@ A service worker stores the app. The browser stores each downloaded book with it
 | Form breakdown | Rules, at import | Model notes: missing from sentences without a note and from books without translation |
 | Translation source | Claude Batch API | Local model: our development machine has no suitable graphics card |
 | Study method | Word status in the app, reviews in Anki | Own review system: Anki already does it |
+| Words never looked up | A guess, separate from known words | Mark them as known: the reader may have guessed the word or read the furigana, and could not review the mistakes |
 | Word splitting | On the server, at import | In the browser: a 70 MB dictionary on the phone |
 | Starting point | New app | Fork of ッツ: its storage is built around the browser |
 | Text direction | Horizontal only | Vertical: the usual layout of printed novels, but harder to display with furigana on a phone, and not needed for reading or lookup |

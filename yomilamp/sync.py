@@ -1,4 +1,8 @@
-"""Word statuses and positions of one user. The latest change wins."""
+"""Word statuses, sightings, and positions of one user. The latest change wins.
+
+An unknown word that the reader often passes without a tap is "probable": probably known.
+This is computed from the sightings, never stored, so it cannot be mistaken for a choice of the reader.
+"""
 import html
 import re
 import time
@@ -7,11 +11,16 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+SIGHTINGS = 8  # in different places
+DAYS = 3
+PLACE = 1500  # characters, a few phone pages
+
 Time = Annotated[int, Field(ge=0)]
+Lemma = Annotated[str, Field(min_length=1, max_length=200)]
 
 
 class WordChange(BaseModel):
-    lemma: Annotated[str, Field(min_length=1, max_length=200)]
+    lemma: Lemma
     status: Literal["unknown", "learning", "known"]
     time: Time
 
@@ -24,7 +33,22 @@ class PositionChange(BaseModel):
     time: Time
 
 
+class Lookup(BaseModel):
+    lemma: Lemma
+    time: Time
+
+
+class PageRead(BaseModel):
+    """A page, with the offset of each unknown word that the reader did not tap."""
+    book: str
+    section: Annotated[int, Field(ge=0)]
+    words: Annotated[dict[Lemma, Annotated[int, Field(ge=0)]], Field(max_length=5000)]
+    time: Time
+
+
 class Changes(BaseModel):
+    lookups: Annotated[list[Lookup], Field(max_length=200_000)] = []
+    pages: Annotated[list[PageRead], Field(max_length=10_000)] = []
     words: Annotated[list[WordChange], Field(max_length=200_000)] = []
     positions: Annotated[list[PositionChange], Field(max_length=10_000)] = []
 
@@ -36,7 +60,11 @@ def now() -> int:
 def state(con, user: str) -> dict:
     words = con.execute("SELECT lemma, status FROM word WHERE user = ? AND status != 'unknown'", (user,))
     places = con.execute("SELECT book, section, offset, fraction, time FROM position WHERE user = ?", (user,))
-    return {"words": dict(words.fetchall()),
+    probable = con.execute("""SELECT lemma, 'probable' FROM sighting WHERE user = ?1 AND lemma NOT IN
+        (SELECT lemma FROM word WHERE user = ?1 AND status != 'unknown')
+        GROUP BY lemma HAVING count(*) >= ?2
+        AND count(DISTINCT date(time / 1000, 'unixepoch', 'localtime')) >= ?3""", (user, SIGHTINGS, DAYS))
+    return {"words": dict(words.fetchall() + probable.fetchall()),
             "positions": {b: {"section": s, "offset": o, "fraction": f, "time": t} for b, s, o, f, t in places}}
 
 
@@ -46,6 +74,19 @@ def save(con, user: str, changes: Changes) -> None:
     con.executemany("""INSERT INTO word VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE
         SET status = excluded.status, time = excluded.time WHERE excluded.time >= word.time""",
                     [(user, w.lemma, w.status, min(w.time, limit)) for w in changes.words])
+    con.executemany("""INSERT INTO lookup VALUES (?, ?, ?)
+        ON CONFLICT DO UPDATE SET time = max(time, excluded.time)""",
+                    [(user, w.lemma, min(w.time, limit)) for w in changes.lookups])
+    # A tap or a choice of the reader starts the count again.
+    con.executemany("DELETE FROM sighting WHERE user = ? AND lemma = ? AND time <= ?",
+                    [(user, w.lemma, min(w.time, limit)) for w in [*changes.words, *changes.lookups]])
+    # A device can send old pages late, after a newer tap on another device.
+    con.executemany("""INSERT INTO sighting SELECT ?1, ?2, ?3, ?4, ?5, ?6
+        WHERE NOT EXISTS (SELECT 1 FROM lookup WHERE user = ?1 AND lemma = ?2 AND time >= ?6)
+        AND NOT EXISTS (SELECT 1 FROM word WHERE user = ?1 AND lemma = ?2 AND time >= ?6)
+        ON CONFLICT DO NOTHING""",
+                    [(user, lemma, p.book, p.section, offset // PLACE, min(p.time, limit))
+                     for p in changes.pages for lemma, offset in p.words.items()])
     # A device may send a position for a book that another device has deleted. Skip it.
     con.executemany("""INSERT INTO position SELECT ?, id, ?, ?, ?, ? FROM book WHERE id = ? ON CONFLICT DO UPDATE
         SET section = excluded.section, offset = excluded.offset, fraction = excluded.fraction, time = excluded.time
