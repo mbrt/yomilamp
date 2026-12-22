@@ -1,0 +1,118 @@
+n1 [1] 許す限り — 〜の許す限り means "as far as ... permits". The narrator marks a limit here: he can only comfort her within the little he actually knows.
+n2 [1] つらまえた — つらまえる is an older, colloquial form of つかまえる, 'to catch'. Here it means the facts the narrator had managed to get hold of.
+n3 [2] 慰められたそうに見えた — 〜たそうに見える means 'looks as if it wants to be...'. The narrator reads the wife's wish from her appearance, so the form is a visual judgment, not a report of what she said.
+n4 [2] 慰められたそうに — 慰められたそう is the passive 慰められる + たい + そう: she looked as if she wanted to be comforted. It is not the past 慰められた followed by hearsay そう.
+n5 [2] 慰められたそうに見えた — 慰められたそう stacks the passive 慰められる, たい (want) and そう (looks as if). Japanese does not normally state another person's wish as a fact, so the narrator reports only how her wish appeared to him.
+n6 [4] 大根 — 大根 here is not the vegetable but the "big root", that is, the foundation of the matter (read おおね). With もともと, he admits that his comforting had no solid basis from the start.
+n7 [4] 事の大根 — 大根 is figurative here: the root or outline of a matter, not the vegetable. 事の大根を攫む is an idiom for grasping the basic shape of an affair.
+n8 [4] 大根 — 大根 here is read おおね and means the root or foundation of something, not the radish だいこん.
+n9 [6] になると — 〜になると introduces a new topic with a contrast: 'when it comes to'. Here it turns from the general situation to the facts of the incident, which the wife herself did not know well.
+n10 [6] になると — になると singles out a topic with a sense of 'when it comes to', implying that on this particular point the situation was different.
+n11 [6] になると — 〜になると after a noun means "when it comes to ...". It singles out the truth of the affair as the point where even her knowledge runs out.
+n12 [7] 悉皆 — 悉皆 is a literary word, here read すっかり, 'entirely'. With the negative it means she could tell only part of it.
+n13 [7] 悉皆 — 悉皆 is a literary word meaning 'all, entirely'. It comes before a negative, so it stresses that she could not tell everything.
+n14 [7] 悉皆は — 悉皆 is an old spelling of すっかり, "completely". With は and a negative it gives partial negation: she could tell him some of it, but not all.
+n15 [9] どこまでも — どこまでも means 'persistently, to whatever length', not a physical distance. It shows that she would not give up reaching for his opinion.
+n16 [9] 覚束ない — 覚束ない means shaky or unreliable. The narrator applies it to his own judgment, so the image is of someone adrift clutching at something that is itself not firm.
+n17 [10] そっちのけにして — そっちのけにする means to push someone or something aside and pay no attention to it. It stresses how abruptly her interest left the narrator.
+n18 [10] そっちのけにして — そっちのけにする means to ignore someone or leave them aside. The sudden shift of attention shows how her eagerness for Sensei overrides the narrator sitting there.
+n19 [10] そっちのけにして — 〜をそっちのけにして means pushing something aside as if it no longer mattered, because something else has taken all the attention. It is colloquial and slightly comic, and shows how abruptly the narrator is dropped.
+n20 [11] 出合い頭 — 出合い頭 means the moment two people come face to face, often at close range and without planning. The word suggests the meeting was almost immediate.
+n21 [11] 出合い頭に — 出合い頭 is the instant when two people coming from opposite directions meet. It shows that she reached the door just as he opened it.
+n22 [11] 出合い頭に — 出合い頭 is the very instant two people come upon each other, often almost colliding. It shows how fast she got to the door: she was there as he opened it.
+n23 [12] 取り残されながら — ながら here is concessive, "although", rather than "while". He had been left behind, yet he still went after her.
+n24 [13] とみえて — 〜とみえて gives an inference from visible evidence, "apparently", as the reason for what follows. The でも in 仮寝でも keeps the guess loose: dozing or something of the kind.
+n25 [13] とみえて — とみえて marks the narrator's inference from what he observed, 'apparently'. He did not actually see her asleep.
+n26 [13] とみえて — 〜とみえて is a literary way of saying 'apparently, judging by the evidence'. The narrator infers the maid's dozing from the fact that she did not come out.
+n27 [14] むしろ — むしろ corrects an expectation: after the talk about his gloom, one would expect a bad mood, but he was if anything cheerful.
+n28 [14] むしろ — むしろ, 'rather', signals that this is contrary to what one would expect after all the worry about him.
+n29 [16] 八の字 — 八の字 is the shape of the character 八. It describes eyebrows knitted so that they slant like its two strokes, a look of worry or distress.
+n30 [16] 八の字 — 八の字 refers to eyebrows drawn into the shape of the kanji 八, a sign of worry. The narrator describes her expression by its shape rather than naming the feeling.
+n31 [16] 八の字 — 八の字 is the shape of the character 八, which slanting eyebrows form when someone frowns in worry. 八の字を寄せる is a set phrase for knitting one's brows.
+n32 [17] 取れない事もなかった — 取れない事もなかった is a double negative that softens a claim: 'it was not impossible to take it as'. The narrator avoids a firm conclusion, which fits his uncertain judgment.
+n33 [17] 取れない事もなかった — The double negative ない事もなかった is a guarded affirmation: one could see it that way, though the narrator does not commit to that view.
+n34 [17] 取れない事もなかった — The double negative 〜ない事もない means "it is not impossible to". It admits this harsh reading as a possibility without the narrator committing himself to it.
+n35 [18] もっとも — もっとも at the start of a sentence means "though" or "that said", not "most". It adds a reservation to what was just said, here withdrawing the suspicion of the previous sentence.
+n36 [18] もっとも — もっとも at the start of a sentence adds a reservation to what was just said, 'though, mind you'. It is not the adverb meaning 'most'.
+n37 [20] 必要もなかったんだ — 〜んだ with the past なかった expresses a realisation: he now sees that the worry was unnecessary all along. 考え直した then marks this as a revision of his earlier view.
+n38 [20] なかったんだ — んだ after なかった expresses a new realisation: 'so there was no need after all'.
+n39 [21] ご苦労さま — ご苦労さま thanks someone for doing a task, typically from a superior to a junior. It treats the visit as guard duty, which sets up the joke about the burglar.
+n40 [22] 張合が抜け — 張合が抜ける means to lose the sense that one's effort is worthwhile. Sensei jokes that keeping watch with no burglar must have been disappointing.
+n41 [22] 張合が抜けやしませんか — 張合が抜ける means to lose the sense that one's effort has a purpose. Sensei teases him that a guard with no burglar must feel deflated; や in 抜けやしませんか is a contracted は, a conversational touch.
+n42 [22] 張合が抜けやしませんか — 張合が抜ける means to lose the enthusiasm or sense of purpose one had. Sensei teases the narrator that, with no thief, he must feel let down.
+n43 [23] お気の毒さま — お気の毒さま can express apology for someone's trouble or sympathy for their bad luck. The next sentence plays on these two senses.
+n44 [23] お気の毒さま — お気の毒さま can be a real apology for someone's trouble or a teasing "too bad for you". The next sentence plays on exactly this ambiguity.
+n45 [24] というよりも — 〜というよりも means 'rather than (saying X), it is more like Y'. The narrator says the tone sounded like a joke rather than a real apology.
+n46 [24] というよりも — AというよりもB means 'B rather than A'. It is used to pick the second reading of her words as the right one.
+n47 [24] はいらなくって — はいらなくって is a colloquial form of はいらなくて, giving the reason for 気の毒. With せっかく, "after going to the trouble", it creates the joke: the burglar's absence is treated as the misfortune.
+n48 [28] 出させた — 出させた is causative: the narrator got his mother to write and send the letter to his sister, while he wrote to his brother himself.
+n49 [28] 母から出させた — The causative 出させた means he had his mother send the letter, and から marks her as the one it came from. It shows that he is the one organising the family's communication.
+n50 [29] 腹の中で — 腹の中で means in one's private thoughts, not spoken aloud.
+n51 [30] いよいよという場合 — いよいよという場合 means "when the decisive moment comes". It leaves the event unnamed: here the moment is their father's approaching death.
+n52 [30] いよいよという場合 — いよいよという場合 means 'when the critical moment actually arrives'. It is a tactful way to refer to the father being about to die.
+n53 [33] 自由は利かなかった — 自由が利く means to be able to do as one likes. The negative shows that their circumstances prevented him from calling them early.
+n54 [33] 自由は利かなかった — 自由が利く means having the freedom to act as one likes. The negative with は says that this option was not open to him, given the brother's work and the sister's pregnancy.
+n55 [34] 来たには来た — 来たには来た is a concession: 'they did come, true, but...'. The speaker admits the arrival happened, then states the worry that it came too late.
+n56 [34] 来たには来たが — 来たには来たが repeats the verb around には to concede a fact and then undercut it: "they did come, but ...". The coming itself is granted, but it was in vain.
+n57 [34] 来たには来たが — V-たには V-たが concedes that the action was indeed done, but says it failed to achieve its purpose: 'they did come, but'.
+n58 [37] だけは — だけは singles out the minimum: the doctor cannot give a date, but this much the family must understand.
+n59 [37] だけは承知していて — だけは sets a minimum: whatever else remains uncertain, this one thing must be accepted. 承知していて, with ている, asks them to keep it in mind from now on.
+n60 [39] 周旋で — 周旋 means acting as a go-between to arrange something. The doctor is the one who finds and arranges the nurse.
+n61 [41] とうから — とうから is an older way of saying "since long ago" (compare とっくに). It stresses that his awareness was nothing new, which sharpens the contrast with the next sentence.
+n62 [41] とうから — とうから means 'from long ago, for a good while now'. It is an older expression related to とっくに.
+n63 [42] せまりつつある — つつある is a written form for a change in progress, "be in the process of". It presents death as steadily approaching at that very time, while he remains unaware.
+n64 [42] それでいて — それでいて links two facts that seem to conflict: he knew he was ill, yet did not notice death approaching. It means 'and yet' or 'even so'.
+n65 [42] それでいて — それでいて joins two facts that seem contradictory, 'and yet at the same time': he knew the illness was fatal but did not sense that death was near.
+n66 [43] 今に — 今に means 'before long, one of these days', not 'now'. It shows that he takes his recovery for granted.
+n67 [45] に限る — V-るに限る means 'nothing is better than doing V'. It states a personal conviction as a general rule.
+n68 [45] やっておくに限る — 〜に限る means 'is the best / nothing beats'. Father states it as a firm opinion, so the form expresses a conviction rather than a rule.
+n69 [45] に限る — 〜に限る after a verb means "nothing beats doing", the speaker's firm opinion about the best course. With ておく, "do in advance", it sounds like a cheerful maxim, which is ironic from a dying man.
+n70 [46] 調子を合せて — 調子を合せる means to fall in with someone's tone. She humours him although she does not believe he will recover.
+n71 [46] 調子を合せていた — 調子を合せる means to match someone's tone, to humour them without necessarily agreeing. Together with 仕方なしに it shows that she does not believe the trip will happen.
+n72 [47] 淋しがった — 淋しがる uses がる because it describes another person's feeling as it shows outwardly.
+n73 [47] 淋しがった — The suffix がる turns a feeling adjective into outward behaviour, so it is used for other people's emotions. The son describes loneliness that his father visibly showed.
+n74 [48] 死んだら — たら covers both "if" and "when", so おれが死んだら does not say how certain the death is. The narrator goes on to connect this same phrase with an earlier occasion.
+n75 [50] 繰り返したのは — The pattern 〜のは…であった puts the emphasis on the time: it was on that evening that this happened. It brings the remembered scene into focus.
+n76 [50] のは — The のは...であった structure holds back the time until the end of the sentence, putting the emphasis on that particular evening.
+n77 [51] 蔭へ廻って — 蔭へ廻る means to go round behind someone, that is, to act without the person knowing. K is not told that the women's friendliness was requested.
+n78 [51] 蔭へ廻って — 蔭へ廻る means to act out of the person's sight. K was not to know that their friendliness had been requested.
+n79 [52] 祟っている — 祟る is originally used of a spirit or curse that brings harm, and by extension of past conduct that takes its toll later. It makes K's silent life sound like something haunting him.
+n80 [52] 祟っている — 祟る literally means to curse, as a spirit does. Figuratively it means that something from the past is now bringing harm.
+n81 [52] 祟っている — 祟る originally means to curse or bring misfortune. Here it means the silent life is taking its toll, a word that implies a harmful effect coming from outside.
+n82 [53] としか、私には思われなかった — 〜としか…ない means "cannot think anything but". Splitting it with 私には limits the judgment to the speaker: to me, at least, no other explanation seemed possible.
+n83 [53] としか — としか with a negative means 'could not think anything but'. It expresses a strong conviction.
+n84 [53] としか — 〜としか思われなかった means 'could only think that' or 'seemed nothing but'. The narrator narrows his view to one conclusion, which makes his judgment about K sound firm.
+n85 [54] 取り付き把のない — 取り付き把 is a place to take hold of, so a person without one gives you nothing to start a conversation with. The more common modern expression is 取り付く島もない.
+n86 [54] 取り付き把のない — 取り付き把 (とりつきは) is something to grab on to, here an opening for starting or keeping up contact. She means he is unapproachable.
+n87 [54] 取り付き把のない — 取り付き把 (more commonly 取り付く島) is a handle one can grab; 取り付き把のない means unapproachable. The image of having nothing to hold onto is the point.
+n88 [55] 説明して聞かせる — 〜て聞かせる means to tell something to someone so that they take it in. With わざわざ it suggests how eagerly she makes her point to him.
+n89 [55] 聞かせるのです — のです after 聞かせる presents this as an explanation backing up Okusan's remark, and the non-past form describes it vividly as something she would do.
+n90 [56] 答えるそうです — そうです after a plain form marks hearsay. The speaker did not witness these exchanges but is passing on what Ojosan told him, and he keeps repeating the form in the next sentences.
+n91 [56] 答えるそうです — Plain form + そうです is hearsay: Sensei is reporting what Ojosan told him.
+n92 [58] といったぎり — 〜ぎり after the plain past means 'having said only that, [did nothing more]'. It shows that K ends the exchange at once without further response.
+n93 [58] いったぎり — V-たぎり means that after doing V nothing further happens. He said that one thing and then went silent.
+n94 [58] いったぎり — 〜たぎり (now usually 〜たきり) means "did that and then nothing more". It shows K cutting the conversation dead after a single reply.
+n95 [59] 訳にもゆきません — 〜訳にもゆかない means that circumstances or social duty do not allow something, not that one is unable to do it. He feels he owes the women more than a wry smile.
+n96 [59] 訳にもゆきません — 訳にもゆかない means that circumstances or social obligation do not permit something, even though one physically could.
+n97 [60] 済まなくなります — なければ済まない expresses an obligation one feels toward others: it would not be right to leave things as they were.
+n98 [60] なければ済まなくなります — 〜なければ済まない means that things will not be settled, or one's conscience will not rest, unless one does it. なくなります adds that the situation pushed him into this obligation.
+n99 [61] のも無理はない — 〜のも無理はない means "it is only natural that". The speaker first makes an excuse for K, then concedes that the women's complaint is justified.
+n100 [61] 無理はない — 無理はない means 'it is not unreasonable'. Sensei concedes that the women's complaint is justified.
+n101 [63] 接近させようとした — The volitional + とする means "try to", with the outcome left open. With the causative 接近させる it shows him as the one engineering a closeness that would not come about by itself.
+n102 [63] とか — とか...とか lists sample methods, and どっちでも adds that he used either one according to the situation.
+n103 [65] ふいと — ふいと describes a sudden, unexplained movement, often with a hint of displeasure or indifference. K leaves without a word of excuse.
+n104 [65] ふいと — ふいと describes something done suddenly and without explanation.
+n105 [67] どこが面白い — どこが面白い is a rhetorical question meaning that there is nothing interesting about it.
+n106 [67] どこが面白い — どこが面白い is a rhetorical question: K means that nothing about it is interesting. あんな adds contempt for the kind of talk he is dismissing.
+n107 [70] 軽蔑に価していた — 〜に価する means 'to be worth / to deserve'. It is a literary form; the narrator admits that he may indeed deserve K's contempt.
+n108 [71] 眼の着け所 — 眼の着け所 is what one directs one's attention to, and so one's aims or standards. The next sentences build on this image of eyes set high.
+n109 [71] 眼の着け所 — 眼の着け所 is literally 'the place where one puts one's eyes', meaning what a person aims at or considers important.
+n110 [72] 否みはしません — 否みはしません puts は between the verb stem and する. This contrastive negation, "deny it I do not", concedes the point while signalling that a "but" is coming.
+n111 [72] 否みはしません — 否みはしません is a formal, literary form of 否定しません. The は inside the verb adds a concessive tone, preparing for the 'but' that follows.
+n112 [73] 手もなく — 手もなく here means "plainly" or "nothing other than", not "without hands". 不具 is an old word for physical disability, now considered offensive; it is used figuratively for K's one-sided development.
+n113 [73] 手もなく — 手もなく here means 'simply, nothing other than', not 'without hands'. It states the judgment flatly.
+n114 [74] 何を措いても — 何を措いても means 'leaving everything else aside', that is, before anything else.
+n115 [74] 何を措いても — 何を措いても means 'above all else' or 'whatever else may be'. It sets the priority strongly and is a set expression in literary style.
+n116 [74] 何を措いても — 何を措いても means "setting everything else aside", and 専一 is a formal word for the one thing to concentrate on. The two together stress how absolute this priority was for him.
+n117 [75] 以上は — 以上は means 'as long as, given that'. It makes his becoming great himself the necessary condition.
+n118 [75] なってゆかない以上は — 以上は means "given that" or "so long as", presenting the condition as an established fact from which the conclusion must follow. ゆかない adds the idea of gradual growth: becoming great step by step.

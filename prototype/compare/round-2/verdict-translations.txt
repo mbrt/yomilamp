@@ -1,0 +1,24 @@
+# sentence answer severity(2 = wrong meaning, 1 = awkward or imprecise) reason
+3 B 2 "the two of them": the narrator is one of the two
+4 B 1 "outline" for 大根 (おおね), the root of the matter
+8 A 1 "I, who comfort" in a story told in the past
+11 B 1 "almost at the moment they met" is vague for 出合い頭
+12 B 1 "I followed the wife after her"
+16 C 2 今しがた belongs to the tears, not to remembering; 八の字 is the shape of 八, not a figure eight
+20 A 1 broken tense: "if it is like this, there was no need"
+25 C 1 "had me take them in my hand"
+30 A 1 "wrote in both letters the meaning"
+34 A 2 says that they did come; the Japanese only imagines it
+42 C 1 "the death itself"
+43 C 1 "let's go": the father speaks of his own trip
+50 A 1 "When I left Tokyo, it was on the night of my graduation day"
+53 A 2 しか…ない belongs to 思われなかった, so not "only rust"
+57 B 1 "they offer": it is the daughter
+59 B 1 "I cannot simply keep smiling wryly": broken tense
+60 C 2 気の毒 is pity, not awkwardness; 済まなくなる is not "things would not be settled"
+61 B 1 "no need to force oneself to warm by the fire"
+66 C 1 なかなか is missing
+67 B 1 "chatting such useless nonsense"
+69 B 2 心の中 is the narrator's, not K's
+70 B 1 "worth his contempt"
+75 A 1 "grew" loses 偉く

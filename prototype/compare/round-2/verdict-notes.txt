@@ -1,0 +1,10 @@
+# note severity(2 = wrong, 1 = imprecise, thin = little more than a dictionary entry) reason
+n7 1 "outline" and "basic shape" for 大根 (おおね), the root; the reading is missing
+n55 2 says that the arrival happened; it is an imagined reproach
+n10 thin
+n50 thin
+n60 thin
+n83 thin
+n102 thin
+n104 thin
+n114 thin
