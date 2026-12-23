@@ -66,6 +66,7 @@ const translateButton = (book, online) => {
     document.getElementById('translate-title').textContent = book.title
     document.getElementById('progress').textContent = [`${done.toLocaleString()} of ${total.toLocaleString()} sentences have a translation.`,
       active && 'Claude is translating now.', message, cost && `The last job cost about ${dollars(cost)}.`].filter(Boolean).join(' ')
+    document.getElementById('export-file').href = `/api/books/${book.id}/translations.md`
     dialog.showModal()
     showEstimate()
   }
@@ -144,14 +145,16 @@ const show = async () => {
   }
 }
 
-const upload = (input, path, done) => {
+const upload = (input, path, done) => { // path can be a function, for a path that depends on the open dialog
   input.onchange = async () => {
     const chosen = input.files[0]
     if (!chosen) return
+    const url = typeof path === 'function' ? path() : path
+    dialog.close()
     input.disabled = true
     say(`Importing ${chosen.name}. This can take up to a minute.`)
     try {
-      const r = await fetch(path, { method: 'POST', body: chosen })
+      const r = await fetch(url, { method: 'POST', body: chosen })
       if (!r.ok) throw new Error(await problem(r))
       const result = await r.json()
       await show()
@@ -167,6 +170,9 @@ const upload = (input, path, done) => {
 upload(file, '/api/books', () => 'Added.')
 upload(document.getElementById('list'), '/api/words/import', r =>
   `${r.added} words marked as known.` + (r.skipped ? ` ${r.skipped} lines had no word from the dictionary.` : ''))
+upload(document.getElementById('import-file'), () => `/api/books/${chosen.id}/translations.md`, r =>
+  `${r.saved} translations imported.` + (r.unchanged ? ` ${r.unchanged} were the same as before.` : '')
+  + (r.problems.length ? ` ${r.problems.length} problems. The first is in ${r.problems[0].sentence}: ${r.problems[0].reason}` : ''))
 
 // The browser may show an old copy of this page after "back".
 addEventListener('online', () => show())

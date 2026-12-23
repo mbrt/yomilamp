@@ -144,9 +144,22 @@ def _names(api, job: dict, sentences: list[tuple]) -> tuple[str, float]:
                    "Give the English spelling of each person and place that appears in the story, as a published translation would write it. "
                    "Leave out words that are not names.\n\n" + "\n".join(lines)}])
     found = (_answer(message) or {}).get("names", [])
-    names = {n["japanese"]: n["english"] for n in found if n["japanese"] in count}
+    spelling = {n["japanese"]: n["english"] for n in found if n["japanese"] in count}
     # Outside a batch, a request costs twice as much.
-    return json.dumps(names, ensure_ascii=False), 2 * (cost(job["model"], message.usage.input_tokens, message.usage.output_tokens) or 0)
+    return json.dumps(spelling, ensure_ascii=False), 2 * (cost(job["model"], message.usage.input_tokens, message.usage.output_tokens) or 0)
+
+
+def names(con, book: str) -> dict[str, str]:
+    """{Japanese: English}, from a job or from an imported file."""
+    found = dict(con.execute("SELECT japanese, english FROM name WHERE book = ?", (book,)))
+    if not found:  # a job from before the name table has its own copy
+        old = con.execute("SELECT names FROM job WHERE book = ?", (book,)).fetchone()
+        found = json.loads(old and old[0] or "{}")
+    return found
+
+
+def save_names(con, book: str, found: dict[str, str]) -> None:
+    con.executemany("INSERT OR REPLACE INTO name VALUES (?, ?, ?)", [(book, *n) for n in found.items()])
 
 
 # --- cost ---
@@ -196,10 +209,11 @@ def start(book: str, notes: bool, limit: int | None = None) -> None:
             _save(con, book, state="waiting", message=None)
             wake.set()
             return
-        wanted = _missing(con, book)[:limit]
+        wanted, known = _missing(con, book)[:limit], names(con, book)
+        spelling = json.dumps(known, ensure_ascii=False) if known else old and old[0]
         con.execute("DELETE FROM job WHERE book = ?", (book,))
         con.execute("INSERT INTO job (book, model, notes, state, wanted, names, characters, updated) VALUES (?, ?, ?, 'new', ?, ?, ?, ?)",
-                    (book, MODEL, notes, json.dumps(wanted, ensure_ascii=False), old and old[0], sum(len(r[2]) for r in wanted), _now()))
+                    (book, MODEL, notes, json.dumps(wanted, ensure_ascii=False), spelling, sum(len(r[2]) for r in wanted), _now()))
     wake.set()
 
 
@@ -232,9 +246,10 @@ def _prepare(api, book: str) -> None:
         job, everything = _load(con, book), _sentences(con, book)
         missing = set(_missing(con, book))
     if job["names"] is None:
-        names, names_cost = _names(api, job, everything)
+        found, names_cost = _names(api, job, everything)
         with db.connect() as con:
-            _save(con, book, names=names, names_cost=names_cost)
+            save_names(con, book, json.loads(found))
+            _save(con, book, names=found, names_cost=names_cost)
     wanted = [tuple(r) for r in json.loads(job["wanted"]) if tuple(r) in missing]
     groups = {uuid.uuid4().hex: g for g in _groups(everything, wanted)}
     with db.connect() as con:

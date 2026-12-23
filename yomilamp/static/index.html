@@ -23,6 +23,9 @@
       <p id="estimate" role="status"></p>
       <p class="meta">This sends the text of the book to the Claude API. It usually takes less than an hour, and at most two days. You can read in the meantime.</p>
       <div class="pair"><button value="cancel">Close</button><button value="start" id="start">Translate</button></div>
+      <h3>Translation file</h3>
+      <p class="meta">An import replaces existing translations.</p>
+      <div class="pair"><a class="button plain" id="export-file" download>Export</a><label class="button plain">Import<input id="import-file" type="file" accept=".md,.txt,text/markdown,text/plain"></label></div>
     </form>
   </dialog>
   <section id="words">

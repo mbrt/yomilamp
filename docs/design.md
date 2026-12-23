@@ -123,7 +123,7 @@ app server (Python)
     ├── import: EPUB → annotated EPUB
     ├── SQLite: users, books, positions, dictionary, translations, notes, word status
     ├── files: original and annotated EPUBs
-    └── translation and notes at import → Claude Batch API
+    └── translation and notes → Claude Batch API, or a file from an agent
 ```
 
 ### Import
@@ -200,6 +200,35 @@ The model is a setting, with Opus 5.6 as the default. Before the first full book
 
 The whole text of each book leaves our server. The Batch API stores requests and results for up to 29 days, and the server deletes each batch after it saves the results. Opus 5.6 also requires 30-day data retention. On the library page, the reader can ask for translation and notes, or for translation only, at any time after the upload. Until then, no text leaves the server.
 
+### Translation files
+
+The server also imports translations from a Markdown file, and exports a book in the same format. A person can edit such a file, and an agent can write one. Claude Code can therefore translate a book on a Claude subscription, without the API.
+
+```markdown
+# 草枕
+author: 夏目 漱石
+book: 6d4d4ed5eda3f612
+model: claude-opus-5-6
+
+## Names
+- 那美: Nami
+
+## 3:120
+山路を登りながら、こう考えた。
+> Climbing the mountain path, I thought this.
+- ながら: Shows that the thinking happens during the climb.
+```
+
+`3:120` is the chapter file and the start of the sentence, as in the database. The `book` line is required, and its ID comes from the EPUB file. The Japanese text is optional in an import. If it is there, it must match the book.
+
+- `GET /api/books/{id}/translations.md` returns the whole book. With `?next=100`, it returns the next 100 sentences without a translation, and the sentences around them as comments.
+- `POST` to the same path imports a file. It saves the valid sentences, and lists the others with a reason. A note whose quote is not in the sentence is left out.
+- Imported translations replace existing ones. A sentence without a translation in the file keeps the one it has.
+- The server refuses an import while a job of the Batch API runs for the book.
+- Agents and jobs share the spelling of names. A job asks the model for names only if the book has none.
+
+The skill `translate-book` in `.claude/skills/` is the agent's side. One subagent translates the whole book, 100 sentences at a time, and imports each batch. The server knows what is missing, so the agent can stop and continue, and it loses nothing when Claude Code summarizes a long session. The agent `book-translator` in `.claude/agents/` lets that happen at 100,000 tokens, because every step reads the whole context again. A batch adds about 11,000 tokens.
+
 ### Word tracking
 
 The word status belongs to the user and the dictionary form of the word, not to the book. Marking 読む as known therefore applies to 読んだ in every book. The status is stored apart from the annotated EPUB, and the browser applies it as CSS classes when it shows a page. A change never needs a re-import. Hiding furigana makes the browser lay out the part again. In parts of about 2,000 words, this took 21 to 134 ms in the reader test.
@@ -255,6 +284,8 @@ For more than one reader, run the app behind `tailscale serve` without `YOMILAMP
 | Grammar notes | At import, in the translation request, only where useful | A live button: needs a connection. A note on every sentence: costs more and hides the useful ones. A separate batch: pays for the input twice |
 | Form breakdown | Rules, at import | Model notes: missing from sentences without a note and from books without translation |
 | Translation source | Claude Batch API | Local model: our development machine has no suitable graphics card |
+| Translation files | Markdown | JSON and TOML: need escaping, and were about 20% larger for 330 saved translations. YAML: 159 of 735 texts break without quotes |
+| Translation on a subscription | An agent in Claude Code, which imports a file | Claude Code on the server: needs the CLI and a personal token in the container |
 | Study method | Word status in the app, reviews in Anki | Own review system: Anki already does it |
 | Words never looked up | A guess, separate from known words | Mark them as known: the reader may have guessed the word or read the furigana, and could not review the mistakes |
 | Word splitting | On the server, at import | In the browser: a 70 MB dictionary on the phone |

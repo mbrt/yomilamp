@@ -30,6 +30,11 @@ CREATE TABLE IF NOT EXISTS translation (
     english TEXT NOT NULL, notes TEXT NOT NULL, model TEXT NOT NULL,
     PRIMARY KEY (book, section, start, text)
 ) WITHOUT ROWID;
+-- The English spelling of the names in a book. It survives deleting the book, like the translations.
+CREATE TABLE IF NOT EXISTS name (
+    book TEXT NOT NULL, japanese TEXT NOT NULL, english TEXT NOT NULL,
+    PRIMARY KEY (book, japanese)
+) WITHOUT ROWID;
 -- The last translation job of each book. See translate.py for the states.
 CREATE TABLE IF NOT EXISTS job (
     book TEXT PRIMARY KEY REFERENCES book ON DELETE CASCADE,

@@ -36,6 +36,25 @@ ANTHROPIC_API_KEY=... YOMILAMP_USER=me uv run python -m yomilamp serve
 
 Then select **Translate** under a book. The dialog shows an estimate before anything is sent. `YOMILAMP_MODEL` selects the model. The default is `claude-opus-5-6`, which requires 30-day data retention.
 
+### Translate with a Claude subscription
+
+An agent in Claude Code can translate a book instead of the server. This uses the limits of your Claude plan and needs no API key.
+
+1. Add the book to the library.
+2. In this repository, start Claude Code without `ANTHROPIC_API_KEY`. If the server is on another computer, set its address and its password:
+
+   ```
+   YOMILAMP_URL=https://... YOMILAMP_PASSWORD=... claude
+   ```
+
+3. Enter `/translate-book 草枕`. To try it first, add a number of sentences: `/translate-book 草枕 100`.
+
+The agent imports each 100 sentences when they are done. If it stops, for example at a usage limit, enter the same command again.
+
+### Edit or move translations
+
+Select **Translate** under a book, and then **Export**. The Markdown file has each sentence with its translation and notes. Edit it, and select **Import** in the same dialog. You can also import it on another server that has the same EPUB file. [docs/design.md](docs/design.md#translation-files) describes the format.
+
 ## Deploy it
 
 `Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading.

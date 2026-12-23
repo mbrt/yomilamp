@@ -96,6 +96,8 @@ dialog h2 { margin: 0; font-size: 1.2rem }
 dialog label { display: grid; gap: .2rem; margin-block-start: .8rem; font-size: .9rem }
 dialog select { inline-size: 100% }
 dialog .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem }
+.pair .button { justify-content: center; margin: 0; font-size: 1rem }
+dialog h3 { margin: 1.2rem 0 0; font-size: 1rem }
 #start { background: var(--lamp); color: var(--paper); border-color: transparent }
 #sentence { margin-block-start: .7rem; border-block: 1px solid var(--line) }
 #sentence summary { min-block-size: 44px; line-height: 44px; cursor: pointer }

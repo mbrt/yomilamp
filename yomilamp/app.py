@@ -8,16 +8,17 @@ import os
 import re
 import shutil
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import anki, db, sync, translate
+from . import anki, db, exchange, sync, translate
 from .epub import BadBook
 from .importer import import_book
 
@@ -187,6 +188,38 @@ def get_translations(book_id: str):
     with db.connect() as con:
         text = json.dumps(translate.for_reader(con, book_id), ensure_ascii=False, separators=(",", ":"))
     return Response(gzip.compress(text.encode(), 6), media_type="application/json", headers={"Content-Encoding": "gzip"})
+
+
+@app.get("/api/books/{book_id}/translations.md")
+def export_translations(book_id: str, batch: int | None = Query(None, alias="next", ge=1, le=1000)):
+    """The whole book, or only the next sentences without a translation."""
+    title = find(book_id)["title"]
+    with db.connect() as con:
+        text = exchange.next_batch(con, book_id, batch) if batch else exchange.export(con, book_id)
+    return Response(text, media_type="text/markdown", headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(title, safe='')}.md"})
+
+
+@app.post("/api/books/{book_id}/translations.md")
+async def import_translations(book_id: str, request: Request):
+    find(book_id)
+    data = await read_body(request, 50 << 20)
+
+    def work():
+        with db.connect() as con:
+            result = exchange.load(con, book_id, data.decode("utf-8-sig"))
+        if result["saved"]:
+            # A corrected translation does not change their number, so change the version in another way.
+            with suppress(FileNotFoundError):
+                os.utime(db.book_dir(book_id) / "lexicon.json.gz")
+        return result
+    try:
+        return await run_in_threadpool(work)
+    except translate.Busy:
+        raise HTTPException(409, "Claude is translating this book. Import the file when the translation is done.") from None
+    except UnicodeDecodeError:
+        raise HTTPException(422, "This file is not text in UTF-8.") from None
+    except exchange.BadFile as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @app.get("/api/books/{book_id}/translate")

@@ -513,3 +513,20 @@ def test_password_does_not_get_in_the_way_offline(page, monkeypatch):
     saved(page)
     page.wait_for_selector("#books button.translate:enabled")
     assert page.evaluate("fetch('/api/sync').then(r => r.json())")["words"] == {"読む": "learning"}
+
+
+def test_translation_file_is_exported_and_imported(page):
+    upload(page)
+    page.click(".translate")
+    with page.expect_download() as download:
+        page.click("#export-file")
+    text = open(download.value.path(), encoding="utf-8").read()
+    assert download.value.suggested_filename == "試験.md" and "猫が本を読んだ。\n" in text
+    edited = text.replace("猫が本を読んだ。\n", "猫が本を読んだ。\n> The cat read a book.\n- 読んだ: Past.\n", 1)
+    page.set_input_files("#import-file", {"name": "t.md", "mimeType": "text/markdown", "buffer": edited.encode()})
+    page.wait_for_selector("#status:has-text('1 translations imported.')")
+    assert "translated" in page.inner_text(".translate")
+    enter(page)
+    tap(page, "読よんだ")
+    page.click("#sentence summary")
+    assert page.inner_text("#translation") == "The cat read a book."
