@@ -36,7 +36,7 @@ The first criterion decides whether the project worked. The others can be tested
 | 11 | A word marked as known loses its generated furigana in every book, on every device | Automated browser test |
 | 12 | Word changes made offline reach the server after reconnection, and none is lost | Automated browser test |
 | 13 | At least 27 of 30 sampled translations have no error that changes the meaning | Checked by a person who reads Japanese |
-| 14 | The app port refuses connections that do not come through Tailscale | Connection attempt from the LAN |
+| 14 | Without a fixed reader, the app refuses to listen outside localhost | Automated test |
 | 15 | At least 27 of 30 sampled grammar notes are correct and useful | Checked by a person who reads Japanese |
 | 16 | The form breakdown is correct for every entry in a fixed list of verb and adjective forms | Automated test |
 | 17 | Any part of a book opens in under 1 s | Browser timing on a phone |
@@ -117,8 +117,8 @@ A test page showed two annotated books in foliate-js: *Kusamakura*, and *I Am a 
 ```
 phone or desktop browser (installable web app)
     │  HTTPS, tailnet only
-tailscale serve
-    │  127.0.0.1
+Traefik ingress of the homelab
+    │  HTTP, inside the cluster
 app server (Python)
     ├── import: EPUB → annotated EPUB
     ├── SQLite: users, books, positions, dictionary, translations, notes, word status
@@ -231,10 +231,14 @@ A service worker stores the app. When a file of the app changes, the browser ins
 
 ### Access
 
-- `tailscale serve` provides HTTPS, which browsers require for offline support.
-- The app listens only on localhost. [Tailscale's documentation](https://tailscale.com/docs/features/tailscale-serve) requires this, because otherwise a client could forge the identity headers.
-- `Tailscale-User-Login` identifies the user, so there is no login screen. Tagged devices do not send this header, and the app rejects them.
-- HTTPS [publishes the machine name](https://tailscale.com/docs/how-to/set-up-https-certificates) in a public log. Choose a name that reveals nothing.
+The app runs in the homelab cluster, behind the same ingress as the other apps:
+
+- Traefik provides HTTPS, which browsers require for offline support. It uses the wildcard certificate of the homelab, so the name of the app does not appear in a public log.
+- The DNS name points to the Tailscale address of the server. The app also asks for a password, because everyone who can reach the ingress could otherwise delete books and start paid translations.
+- The browser asks for the password once, with basic auth on `/login`, and the server then sets a cookie. Basic auth on every request would break offline use: a page from the service worker never triggers the prompt, and the browser forgets the password when it closes. If the cookie is missing, downloaded books still open and changes wait in the queue.
+- `YOMILAMP_USER` names the only reader. All devices share the same words and positions.
+
+For more than one reader, run the app behind `tailscale serve` without `YOMILAMP_USER`. The header `Tailscale-User-Login` then identifies each reader. The app listens only on localhost in this case, because [a client could otherwise forge the header](https://tailscale.com/docs/features/tailscale-serve).
 
 ### Dictionary license
 
@@ -259,6 +263,7 @@ A service worker stores the app. When a file of the app changes, the browser ins
 | Formats | EPUB | PDF: its text has no reliable reading order |
 | Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
 | Deployment | One container | Several services |
+| Access | The ingress of the homelab, with one reader | Tailscale in the pod: identifies each reader, but adds a second container and a device to maintain |
 
 ## Risks
 

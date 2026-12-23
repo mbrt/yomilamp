@@ -1,6 +1,8 @@
 """The web server: pages, books, and access."""
+import base64
 import gzip
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -10,7 +12,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -27,9 +29,40 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' blob: 'unsafe-in
        "object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'")
 
 
-def user(request: Request) -> str:
-    """The Tailscale login. Only tailscale serve can reach the app, so nobody else can set the header."""
-    login = request.headers.get("Tailscale-User-Login") or os.environ.get("YOMILAMP_DEV_USER")
+def session() -> str | None:
+    """The cookie that proves the password. A new password makes the old cookies invalid."""
+    password = os.environ.get("YOMILAMP_PASSWORD")
+    return password and hmac.new(password.encode(), b"yomilamp session", "sha256").hexdigest()
+
+
+def knows_password(request: Request) -> bool:
+    """True with the right cookie, or with basic auth and any user name."""
+    if hmac.compare_digest(request.cookies.get("session", "").encode(), session().encode()):
+        return True
+    scheme, _, value = request.headers.get("Authorization", "").partition(" ")
+    try:
+        password = base64.b64decode(value).partition(b":")[2] if scheme.lower() == "basic" else b""
+    except ValueError:
+        return False
+    return hmac.compare_digest(password, os.environ["YOMILAMP_PASSWORD"].encode())
+
+
+def remember(response: Response) -> None:
+    # 400 days is the longest time that browsers allow. Each visit to the library starts it again.
+    response.set_cookie("session", session(), max_age=400 * 86400, secure=True, httponly=True, samesite="strict")
+
+
+def user(request: Request, response: Response) -> str:
+    """The fixed reader, or else the Tailscale login. Without a fixed reader, the app listens only on
+    localhost, so only tailscale serve can set the header."""
+    # The pages and the scripts hold no books, so only the API needs the password.
+    if session() and request.url.path.startswith("/api/"):
+        if not knows_password(request):
+            # No WWW-Authenticate: the browser would ask in the middle of a sync, or not at all in the
+            # service worker. The library page links to /login instead.
+            raise HTTPException(401, "Enter the password on the library page.")
+        remember(response)
+    login = os.environ.get("YOMILAMP_USER") or request.headers.get("Tailscale-User-Login")
     if not login:
         raise HTTPException(403, "Open Yomilamp through Tailscale, from a device that belongs to a user.")
     return login
@@ -205,6 +238,18 @@ def export_words(login: str = Depends(user)):
     with db.connect() as con:
         data = anki.deck(con, login)
     return Response(data, media_type="application/octet-stream", headers={"Content-Disposition": 'attachment; filename="yomilamp.apkg"'})
+
+
+@app.get("/login")
+def log_in(request: Request):
+    """Let the browser ask for the password once. The cookie then replaces it, also in the service worker."""
+    if session() and not knows_password(request):
+        return HTMLResponse('<!DOCTYPE html><title>Yomilamp</title><p>The password is missing or wrong. <a href="/login">Try again</a> or <a href="/">go back</a>.',
+                            401, {"WWW-Authenticate": 'Basic realm="Yomilamp", charset="UTF-8"'})
+    response = RedirectResponse("/", 303)
+    if session():
+        remember(response)
+    return response
 
 
 @app.get("/read/{book_id}")

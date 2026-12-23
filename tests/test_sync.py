@@ -8,7 +8,7 @@ from yomilamp.app import app
 
 @pytest.fixture
 def client(data, monkeypatch):
-    monkeypatch.delenv("YOMILAMP_DEV_USER", raising=False)
+    monkeypatch.delenv("YOMILAMP_USER", raising=False)
     return TestClient(app, headers={"Tailscale-User-Login": "a@example.com"})
 
 

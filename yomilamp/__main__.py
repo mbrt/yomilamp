@@ -1,5 +1,7 @@
 """Commands: serve (the default) and update-dictionary."""
 import argparse
+import logging
+import os
 import sys
 
 import uvicorn
@@ -8,16 +10,28 @@ from . import db, dictionary
 from .importer import refresh_books
 
 
+def demote(record: logging.LogRecord) -> bool:
+    """Log requests without an error at DEBUG. uvicorn logs all requests at INFO."""
+    if record.args[4] < 400:  # the status
+        record.levelno, record.levelname = logging.DEBUG, "DEBUG"
+    return logging.getLogger(record.name).isEnabledFor(record.levelno)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="yomilamp")
     commands = parser.add_subparsers(dest="command")
-    serve = commands.add_parser("serve", help="start the web server on localhost")
+    serve = commands.add_parser("serve", help="start the web server")
+    serve.add_argument("--host", default="127.0.0.1", help="the address to listen on; other than localhost needs YOMILAMP_USER")
     serve.add_argument("--port", type=int, default=8770)
-    commands.add_parser("update-dictionary", help="download JMdict, replace the installed copy, and refresh all books")
+    serve.add_argument("--log-level", choices=["debug", "info", "warning"], default="info", help="debug shows every request, info only those with an error")
+    update = commands.add_parser("update-dictionary", help="download JMdict, replace the installed copy, and refresh all books")
+    update.add_argument("--if-missing", action="store_true", help="do nothing when a dictionary is installed")
     args = parser.parse_args()
 
     if args.command == "update-dictionary":
-        db.DATA.mkdir(parents=True, exist_ok=True)
+        with db.connect() as con:
+            if args.if_missing and con.execute("SELECT 1 FROM jm_entry LIMIT 1").fetchone():
+                return
         dictionary.download(db.DATA / "JMdict_e.gz")
         with db.connect() as con:
             print(f"Installed {dictionary.load(con, db.DATA / 'JMdict_e.gz')} dictionary entries.", flush=True)
@@ -27,8 +41,13 @@ def main():
             failed |= error is not None
         sys.exit(failed)
     else:
-        # Only localhost: a client that connects directly could forge the Tailscale headers.
-        uvicorn.run("yomilamp.app:app", host="127.0.0.1", port=getattr(args, "port", 8770))
+        host = getattr(args, "host", "127.0.0.1")
+        if host != "127.0.0.1" and not os.environ.get("YOMILAMP_USER"):
+            parser.error("Set YOMILAMP_USER to use --host. A client that connects directly could forge the Tailscale login.")
+        if os.environ.get("YOMILAMP_PASSWORD") == "":
+            parser.error("YOMILAMP_PASSWORD is empty. Set a password, or remove the variable to run without one.")
+        logging.getLogger("uvicorn.access").addFilter(demote)
+        uvicorn.run("yomilamp.app:app", host=host, port=getattr(args, "port", 8770), log_level=getattr(args, "log_level", "info"))
 
 
 main()

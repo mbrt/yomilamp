@@ -124,14 +124,16 @@ document.getElementById('none-known').onclick = decide('unknown', n => `Set all 
 
 const show = async () => {
   const [r] = await Promise.all([fetch('/api/books', { signal: AbortSignal.timeout(4000) }).catch(() => null), load()])
-  if (r && !r.ok) return say(await problem(r), true)
-  const online = !!r, books = online ? await r.json() : read('library', [])
+  const locked = r?.status === 401
+  if (r && !r.ok && !locked) return say(await problem(r), true)
+  const online = !!r && !locked, books = online ? await r.json() : read('library', [])
   if (online) write('library', books)
   const kept = await downloads()
   // The last book read comes first.
   books.sort((a, b) => (getPosition(b.id)?.time ?? 0) - (getPosition(a.id)?.time ?? 0))
   list.replaceChildren(...books.map(book => card(book, book.id in kept, online)))
   say(!online ? 'No connection. The books on this device still open.' : books.length ? '' : 'No books yet. Add a DRM-free EPUB.')
+  if (locked) status.replaceChildren(el('a', { className: 'button', href: '/login', textContent: 'Enter the password' }))
   showWords()
   if (!online) return
   // Follow the server: drop deleted books, and replace books that were imported again.

@@ -13,7 +13,7 @@ addEventListener('message', e => { if (e.data === 'activate') skipWaiting() })
 
 addEventListener('fetch', e => {
   const { origin, pathname } = new URL(e.request.url)
-  if (e.request.method !== 'GET' || origin !== location.origin || pathname.startsWith('/api/')) return
+  if (e.request.method !== 'GET' || origin !== location.origin || pathname.startsWith('/api/') || pathname === '/login') return
   const path = pathname.startsWith('/read/') ? '/read.html' : pathname
   e.respondWith(caches.match(path, { cacheName: CACHE }).then(hit => hit ?? fetch(e.request)))
 })

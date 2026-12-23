@@ -1,5 +1,8 @@
 import gzip
 import json
+import os
+import subprocess
+import sys
 import time
 import zipfile
 from pathlib import Path
@@ -168,3 +171,10 @@ def test_refresh_uses_the_new_dictionary_and_keeps_the_rest(data):
     with db.connect() as con:
         assert (sync.state(con, "me"), con.execute("SELECT id, added FROM book").fetchall()) == before
         assert con.execute("SELECT count(*) FROM sentence JOIN translation USING (book, section, start, text)").fetchone() == (1,)
+
+
+def test_if_missing_keeps_an_installed_dictionary(data):
+    env = {**os.environ, "YOMILAMP_DATA": str(data), "http_proxy": "http://127.0.0.1:9"}  # a download would fail
+    command = [sys.executable, "-m", "yomilamp", "update-dictionary"]
+    assert subprocess.run([*command, "--if-missing"], env=env, timeout=60).returncode == 0
+    assert subprocess.run(command, env=env, timeout=60, capture_output=True).returncode != 0

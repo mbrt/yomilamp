@@ -15,12 +15,12 @@ You need [uv](https://docs.astral.sh/uv/).
 2. Start the server:
 
    ```
-   YOMILAMP_DEV_USER=me uv run python -m yomilamp serve
+   YOMILAMP_USER=me uv run python -m yomilamp serve
    ```
 
 3. Open `http://127.0.0.1:8770` and add a DRM-free EPUB.
 
-`YOMILAMP_DEV_USER` replaces the login that Tailscale sends. Set it only on a development machine. With `tailscale serve --bg 8770`, leave it out, and the app accepts only users of the tailnet.
+`YOMILAMP_USER` names the reader. Everyone who can reach the server is this reader, so set `YOMILAMP_PASSWORD` too. The browser asks for it once, accepts any user name, and keeps a cookie. Without a visit for 400 days, or after you change the password, it asks again. Downloaded books open without it. To give each person their own words and positions, leave it out and run `tailscale serve --bg 8770`. The app then uses the login that Tailscale sends.
 
 JMdict's license asks for an update at least monthly. Run `update-dictionary` again from a scheduled job. It also refreshes all books with the new entries, and the server can keep running. Positions, words, and translations stay.
 
@@ -31,10 +31,23 @@ Books and the database are in `data/`. Set `YOMILAMP_DATA` to use another folder
 Translation uses the [Claude API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) and costs money. Create a key in the Claude Console, and start the server with it:
 
 ```
-ANTHROPIC_API_KEY=... YOMILAMP_DEV_USER=me uv run python -m yomilamp serve
+ANTHROPIC_API_KEY=... YOMILAMP_USER=me uv run python -m yomilamp serve
 ```
 
 Then select **Translate** under a book. The dialog shows an estimate before anything is sent. `YOMILAMP_MODEL` selects the model. The default is `claude-opus-5-6`, which requires 30-day data retention.
+
+## Deploy it
+
+`Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading. The Kubernetes manifests are in the `homelab` repository, in `k8s/apps/base/yomilamp`.
+
+To publish an image, push a version tag. GitHub Actions then builds `ghcr.io/mbrt/yomilamp:0.1.0`:
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Then set the same version as `newTag` in the `kustomization.yaml` of the manifests.
 
 ## Test it
 

@@ -28,6 +28,7 @@ button, select, .button {
 .button:has(:focus-visible) { outline: 2px solid var(--lamp); outline-offset: 2px }
 .button input { position: absolute; opacity: 0; inline-size: 1px }
 #status { min-block-size: 1.5em; color: var(--soft) }
+#status a { text-decoration: none }
 #status.error { color: light-dark(#a4210f, #ff9d8c) }
 #books { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 40vw), 1fr)) }
 #books li { position: relative }
