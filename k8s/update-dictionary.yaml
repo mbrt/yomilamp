@@ -1,0 +1,45 @@
+# The JMdict licence asks for an update at least monthly. The server keeps running meanwhile.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: update-dictionary
+  namespace: yomilamp
+spec:
+  schedule: "30 4 1,15 * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          imagePullSecrets:
+            - name: ghcr
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: update-dictionary
+              image: ghcr.io/mbrt/yomilamp
+              args: ["update-dictionary"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data-yomilamp-0
+            - name: tmp
+              emptyDir: {}

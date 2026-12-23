@@ -1,0 +1,63 @@
+name: deploy
+
+on:
+  push:
+    branches: main
+
+# One at a time, so that an older commit never replaces a newer one.
+concurrency:
+  group: deploy
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/mbrt/yomilamp
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install uv==0.14.0
+      - run: uv run --locked python -m pytest -q
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          provenance: false # one version for each image, so that the cleanup counts images
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/mbrt/yomilamp
+          # Commits that do not change the dependencies share their large layer.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: fluxcd/flux2/action@v2.10.2
+      # Flux in the cluster follows this package. Publish it last, when the image exists.
+      - run: |
+          sed -i "s/newTag: .*/newTag: $GITHUB_SHA/" k8s/kustomization.yaml
+          flux push artifact oci://$IMAGE-manifests:latest --path=k8s \
+            --source=https://github.com/mbrt/yomilamp --revision="main@sha1:$GITHUB_SHA"
+      # The cluster runs the newest version. The others are only a reserve.
+      - name: Delete all but the 10 newest versions of each package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          for package in yomilamp yomilamp-manifests; do
+            versions=users/$GITHUB_REPOSITORY_OWNER/packages/container/$package/versions
+            gh api --paginate "$versions" --jq '.[] | "\(.updated_at) \(.id)"' | sort -r | tail -n +11 |
+              while read -r _ id; do gh api -X DELETE "$versions/$id"; done
+          done

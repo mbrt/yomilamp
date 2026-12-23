@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: yomilamp
+  namespace: yomilamp
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: yomilamp
+  serviceName: yomilamp
+  # SQLite and the translation worker allow only one replica.
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: yomilamp
+    spec:
+      terminationGracePeriodSeconds: 30
+      priorityClassName: serving
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: dictionary
+          image: ghcr.io/mbrt/yomilamp
+          args: ["update-dictionary", "--if-missing"]
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts: &app-mounts
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: yomilamp
+          image: ghcr.io/mbrt/yomilamp
+          ports:
+            - containerPort: 8770
+              name: web
+          env:
+            # The only reader. A moved library keeps its positions only under the same name.
+            - name: YOMILAMP_USER
+              value: michele.bertasi@gmail.com
+            - name: YOMILAMP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: login
+                  key: password
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: anthropic
+                  key: api-key
+                  optional: true # only translation needs it
+          securityContext: *locked
+          startupProbe:
+            httpGet: &check
+              path: /manifest.json
+              port: web
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: *check
+            periodSeconds: 30
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: *check
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 512Mi
+          volumeMounts: *app-mounts
+      volumes:
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 10Gi

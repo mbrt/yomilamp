@@ -1,0 +1,14 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: web-internal
+  namespace: yomilamp
+spec:
+  selector:
+    app.kubernetes.io/name: yomilamp
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: web
+      name: web
+      protocol: TCP

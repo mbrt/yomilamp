@@ -1,0 +1,12 @@
+# The workflow publishes this folder to GHCR, and Flux in the homelab cluster applies it.
+# The namespace and the secrets are in the homelab repository.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - stateful.yaml
+  - service.yaml
+  - ingress.yaml
+  - update-dictionary.yaml
+images:
+  - name: ghcr.io/mbrt/yomilamp
+    newTag: set-by-the-workflow

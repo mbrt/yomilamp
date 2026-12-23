@@ -38,16 +38,9 @@ Then select **Translate** under a book. The dialog shows an estimate before anyt
 
 ## Deploy it
 
-`Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading. The Kubernetes manifests are in the `homelab` repository, in `k8s/apps/base/yomilamp`.
+`Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading.
 
-To publish an image, push a version tag. GitHub Actions then builds `ghcr.io/mbrt/yomilamp:0.1.0`:
-
-```
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-Then set the same version as `newTag` in the `kustomization.yaml` of the manifests.
+Each push to `main` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. Flux in the homelab cluster checks for new manifests every 5 minutes and applies them. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push. The namespace, the secrets, and the setup steps are in the `homelab` repository.
 
 ## Test it
 

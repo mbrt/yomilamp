@@ -1,0 +1,45 @@
+# Offline reading works only over HTTPS, so HTTP redirects.
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: https-only
+  namespace: yomilamp
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ingress
+  namespace: yomilamp
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`yomilamp.homelab.mbrt.dev`)
+      kind: Rule
+      middlewares:
+        - name: https-only
+      services:
+        - name: web-internal
+          port: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ingress-https
+  namespace: yomilamp
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`yomilamp.homelab.mbrt.dev`)
+      kind: Rule
+      services:
+        - name: web-internal
+          port: 80
+  tls:
+    secretName: homelab
