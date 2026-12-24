@@ -3,6 +3,7 @@ name: deploy
 on:
   push:
     branches: main
+    paths-ignore: ['books/**']
 
 # One at a time, so that an older commit never replaces a newer one.
 concurrency:

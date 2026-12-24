@@ -12,7 +12,7 @@ from lxml import etree
 from sudachipy import Dictionary, SplitMode
 
 ROOT = Path(__file__).resolve().parent
-BOOKS, OUT = ROOT.parent / "books", ROOT / "out"
+BOOKS, OUT = ROOT.parent / "books/other", ROOT / "out"
 X = "{http://www.w3.org/1999/xhtml}"
 KANJI = r"一-鿿㐀-䶿豈-﫿々〆\U00020000-\U0003ffff"
 BLOCKS = {X + t for t in "p h1 h2 h3 h4 h5 h6 li dt dd blockquote div td th section article body br hr nav ol ul dl table tr figure".split()}

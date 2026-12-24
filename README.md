@@ -18,7 +18,7 @@ You need [uv](https://docs.astral.sh/uv/).
    YOMILAMP_USER=me uv run python -m yomilamp serve
    ```
 
-3. Open `http://127.0.0.1:8770` and add a DRM-free EPUB.
+3. Open `http://127.0.0.1:8770` and add a DRM-free EPUB. [books/public-domain](books/public-domain/README.md) has one to start with.
 
 `YOMILAMP_USER` names the reader. Everyone who can reach the server is this reader, so set `YOMILAMP_PASSWORD` too. The browser asks for it once, accepts any user name, and keeps a cookie. Without a visit for 400 days, or after you change the password, it asks again. Downloaded books open without it. To give each person their own words and positions, leave it out and run `tailscale serve --bg 8770`. The app then uses the login that Tailscale sends.
 
@@ -59,7 +59,7 @@ Select **Translate** under a book, and then **Export**. The Markdown file has ea
 
 `Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading.
 
-Each push to `main` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. Flux in the homelab cluster checks for new manifests every 5 minutes and applies them. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push. The namespace, the secrets, and the setup steps are in the `homelab` repository.
+Each push to `main` that changes more than `books/` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. Flux in the homelab cluster checks for new manifests every 5 minutes and applies them. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push. The namespace, the secrets, and the setup steps are in the `homelab` repository.
 
 ## Test it
 
