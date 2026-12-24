@@ -59,7 +59,7 @@ Select **Translate** under a book, and then **Export**. The Markdown file has ea
 
 `Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading.
 
-Each push to `main` that changes more than `books/` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. Flux in the homelab cluster checks for new manifests every 5 minutes and applies them. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push. The namespace, the secrets, and the setup steps are in the `homelab` repository.
+Each push to `main` that changes more than `books/` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. Flux in the homelab cluster checks for new manifests every 5 minutes and applies them. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push. The namespace, the secrets, and the setup steps are in the `homelab` repository, in `k8s/apps/base/yomilamp`.
 
 ## Test it
 

@@ -18,8 +18,6 @@ spec:
       terminationGracePeriodSeconds: 30
       priorityClassName: serving
       automountServiceAccountToken: false
-      imagePullSecrets:
-        - name: ghcr
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -50,7 +48,7 @@ spec:
           env:
             # The only reader. A moved library keeps its positions only under the same name.
             - name: YOMILAMP_USER
-              value: michele.bertasi@gmail.com
+              value: mbrt
             - name: YOMILAMP_PASSWORD
               valueFrom:
                 secretKeyRef:
