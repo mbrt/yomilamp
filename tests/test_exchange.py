@@ -98,7 +98,7 @@ def test_batches_cover_the_book_with_context(book):
         with db.connect() as con:
             batch = exchange.next_batch(con, book, 10)
         load(book, batch.replace("。\n", "。\n> EN\n"), "")
-    assert f"<!-- {SENTENCES[19]} -->" not in batch  # the last chapter has its own context
+    assert f"<!-- {SENTENCES[19]} -->\n<!-- > EN -->" in batch  # the last chapter starts with the end of the one before
     assert set(saved(book)) == set(SENTENCES)
     with db.connect() as con:
         assert "\n## " not in exchange.next_batch(con, book, 10)

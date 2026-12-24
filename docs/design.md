@@ -221,11 +221,11 @@ model: claude-opus-5-6
 
 `3:120` is the chapter file and the start of the sentence, as in the database. The `book` line is required, and its ID comes from the EPUB file. The Japanese text is optional in an import. If it is there, it must match the book.
 
-- `GET /api/books/{id}/translations.md` returns the whole book. With `?next=100`, it returns the next 100 sentences without a translation, and the sentences around them as comments.
+- `GET /api/books/{id}/translations.md` returns the whole book. With `?next=100`, it returns the next 100 sentences without a translation, and the sentences around them as comments, with their translations.
 - `POST` to the same path imports a file. It saves the valid sentences, and lists the others with a reason. A note whose quote is not in the sentence is left out.
 - Imported translations replace existing ones. A sentence without a translation in the file keeps the one it has.
 - The server refuses an import while a job of the Batch API runs for the book.
-- Agents and jobs share the spelling of names. A job asks the model for names only if the book has none.
+- Agents and jobs share the spelling of names. An agent also lists recurring words there, so that a later session translates them in the same way. A job asks the model for names only if the book has none.
 
 The skill `translate-book` in `.claude/skills/` is the agent's side. One subagent translates the whole book, 100 sentences at a time, and imports each batch. The server knows what is missing, so the agent can stop and continue, and it loses nothing when Claude Code summarizes a long session. The agent `book-translator` in `.claude/agents/` lets that happen at 100,000 tokens, because every step reads the whole context again. A batch adds about 11,000 tokens.
 

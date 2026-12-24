@@ -18,13 +18,13 @@ The server keeps the finished sentences and the names, so nothing is lost if you
 ## Prepare
 
 1. Run `python3 .claude/skills/translate-book/client.py books`. Find the ID of the book. If no book or more than one book fits, stop and say so.
-2. Read `PROMPT` and `NOTES` in `yomilamp/translate.py`. Follow their rules for translations and notes. The names are in the `## Names` list of each batch.
+2. Read `PROMPT` and `NOTES` in `yomilamp/translate.py`. Follow their rules for translations and notes. The names and the recurring words are in the `## Names` list of each batch.
 
 If `client.py` reports an error that you cannot fix, stop and report it. Never change or remove environment variables to get past an error.
 
 ## Repeat for each batch
 
-1. Run `python3 .claude/skills/translate-book/client.py next <book ID> 100`. If you need fewer sentences to reach the number that the user asked for, use that number. The command prints the path of a file. Read all of it. Lines in `<!-- -->` are context: do not translate them.
+1. Run `python3 .claude/skills/translate-book/client.py next <book ID> 100`. If you need fewer sentences to reach the number that the user asked for, use that number. The command prints the path of a file. Read all of it. Lines in `<!-- -->` are context: do not translate them. Those that start with `<!-- >` are earlier translations. Keep their wording and style.
 2. Write your answer to the path that the command prints for it, in this format:
 
    ```
@@ -42,7 +42,8 @@ If `client.py` reports an error that you cannot fix, stop and report it. Never c
    - Copy the number of each sentence exactly. Leave out the Japanese text.
    - Write the translation on one line after `>`.
    - A note is `- `, a quote copied exactly from the sentence, a colon, and the explanation. Most sentences need none.
-   - Under `## Names`, list only names of people and places that are new or that you spell differently now. Leave the heading out if there are none.
+   - Under `## Names`, list new names of people and places. Also list words that come back in the book and need the same translation each time, for example 掛茶屋: teahouse. Leave out common words that change with the context. Later sessions see only this list, so follow it, and change an entry only if it is wrong. Leave the heading out if there is nothing new.
+   - Write a heading that is only a chapter number as a numeral: 三 is `3`.
 3. Run `python3 .claude/skills/translate-book/client.py import <book ID> <path of your answer>`.
 4. If the result lists problems, write only the corrected sentences to a new file next to it, and import that file. If a sentence fails twice, or you cannot translate it, remember its number. If such sentences fill a whole batch, stop.
 

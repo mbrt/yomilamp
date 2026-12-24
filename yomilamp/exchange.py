@@ -60,18 +60,24 @@ def export(con, book: str) -> str:
 
 
 def next_batch(con, book: str, limit: int) -> str:
-    """The next sentences without a translation. The sentences around them are comments."""
+    """The next sentences without a translation. The sentences around them are comments, with their
+    translations, so that the wording stays the same."""
     everything = translate._sentences(con, book)
     wanted = set(translate._missing(con, book)[:limit])
+    english = {(section, start, text): _line(e) for section, start, text, e in con.execute(
+        "SELECT section, start, text, english FROM translation WHERE book = ?", (book,))}
     shown = set()
     for n, item in enumerate(everything):
         if item in wanted:
-            around = range(max(0, n - translate.BEFORE), min(len(everything), n + translate.AFTER + 1))
-            shown.update(i for i in around if everything[i][0] == item[0])
+            shown.update(range(max(0, n - translate.BEFORE), n + 1))  # also from the chapter before
+            shown.update(i for i in range(n, min(len(everything), n + translate.AFTER + 1)) if everything[i][0] == item[0])
     lines = _head(con, book)
     for n in sorted(shown):
         section, start, text = everything[n]
-        lines += ["", f"## {section}:{start}", text] if everything[n] in wanted else ["", f"<!-- {text} -->"]
+        if everything[n] in wanted:
+            lines += ["", f"## {section}:{start}", text]
+        else:
+            lines += ["", f"<!-- {text} -->"] + ([f"<!-- > {english[everything[n]]} -->"] if everything[n] in english else [])
     return "\n".join(lines) + "\n"
 
 
