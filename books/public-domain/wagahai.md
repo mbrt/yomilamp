@@ -12,9 +12,7 @@ model: claude-opus-5-6
 - 三毛: Mike
 - 三毛君: Mike
 - 下女: maid
-- 主人: my master
 - 写生: sketching from life
-- 吾輩: I
 - 夏目漱石: Natsume Soseki
 - 小春: Indian summer
 - 平の宗盛: Taira no Munemori
