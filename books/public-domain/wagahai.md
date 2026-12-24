@@ -7,13 +7,18 @@ model: claude-opus-5-6
 - おさん: Osan
 - ほととぎす: Hototogisu
 - アンドレア・デル・サルト: Andrea del Sarto
+- ギボン: Gibbon
+- セオファーノ: Theophano
 - タカジヤスターゼ: Taka-Diastase
+- ニコラス・ニックルベー: Nicholas Nickleby
+- レオナルド・ダ・ヴィンチ: Leonardo da Vinci
 - ワットマン: Whatman
 - 三毛: Mike
 - 三毛君: Mike
 - 下女: maid
 - 写生: sketching from life
 - 夏目漱石: Natsume Soseki
+- 寒月: Kangetsu
 - 小春: Indian summer
 - 平の宗盛: Taira no Munemori
 - 座敷: parlour
@@ -23,14 +28,21 @@ model: claude-opus-5-6
 - 書斎: study
 - 書生: student
 - 杉垣: cedar hedge
+- 梅公: Ume
 - 椽側: veranda
+- 気焔: big talk
 - 炬燵: kotatsu
 - 白君: Shiro
 - 細君: my master's wife
+- 絵端書: picture postcard
+- 美学者: aesthetician
 - 胃弱: weak stomach
 - 茶園: tea garden
 - 謡: Noh chanting
+- 車屋: rickshaw man's
+- 通人: man of the world
 - 飯櫃: rice tub
+- 黒: Kuro
 
 ## 0:0
 吾輩は猫である
@@ -909,603 +921,893 @@ model: claude-opus-5-6
 
 ## 1:6367
 彼は身動きもしない。
+> He did not so much as stir.
 
 ## 1:6377
 双眸の奥から射るごとき光を吾輩の矮小なる額の上にあつめて、御めえは一体何だと云った。
+> Gathering a piercing light from the depths of his two eyes upon my puny forehead, he said, "And what the devil are you?"
+- 御めえ: Rough Tokyo speech for お前. Kuro regularly turns the sound ai or ae into ee, which marks him at once as a tough from the working-class streets, in contrast to the narrator's pompous 吾輩.
 
 ## 1:6419
 大王にしては少々言葉が卑しいと思ったが何しろその声の底に犬をも挫しぐべき力が籠っているので吾輩は少なからず恐れを抱いた。
+> I thought his language a little vulgar for a great king, but as there was a power in the depths of that voice fit to crush even a dog, I felt no small fear.
+- にしては: "For a great king": measures him against what one would expect of that rank and finds that he does not match it.
 
 ## 1:6479
 しかし挨拶をしないと険呑だと思ったから「吾輩は猫である。
+> However, thinking it would be dangerous not to give a greeting, I said, "I am a cat.
 
 ## 1:6507
 名前はまだない」となるべく平気を装って冷然と答えた。
+> I have no name yet," answering coolly and pretending to be as calm as possible.
+- 平気を装って: 装う is "to dress up as", so the calm is only put on. The next sentence shows what is underneath.
 
 ## 1:6533
 しかしこの時吾輩の心臓はたしかに平時よりも烈しく鼓動しておった。
+> But at that moment my heart was certainly beating more violently than usual.
 
 ## 1:6565
 彼は大に軽蔑せる調子で「何、猫だ？
+> In a tone of great contempt he said, "What, a cat?
 
 ## 1:6583
 猫が聞いてあきれらあ。
+> You, a cat? Don't make me laugh.
+- 聞いてあきれらあ: Xが聞いてあきれる means "to hear that called X is appalling", so he denies that the narrator deserves the word cat. あきれらあ is a rough contraction of あきれるわ.
 
 ## 1:6594
 全てえどこに住んでるんだ」随分傍若無人である。
+> Where the hell do you live, anyway?" He was quite outrageously insolent.
 
 ## 1:6617
 「吾輩はここの教師の家にいるのだ」「どうせそんな事だろうと思った。
+> "I live here, at the teacher's house." "Figured it'd be something like that.
+- どうせ: Shows that he expected nothing better. It turns a simple guess into a sneer at the teacher's house.
 
 ## 1:6650
 いやに瘠せてるじゃねえか」と大王だけに気焔を吹きかける。
+> You're awful skinny, ain't you?" he said, blustering as befits a great king.
+- だけに: "As one would expect of": the big talk fits his position as great king. The narrator is being ironic.
 
 ## 1:6678
 言葉付から察するとどうも良家の猫とも思われない。
+> Judging from the way he spoke, I could not think him a cat of good family.
 
 ## 1:6702
 しかしその膏切って肥満しているところを見ると御馳走を食ってるらしい、豊かに暮しているらしい。
+> But seeing how sleek and fat he was, he seemed to be eating fine food and living in plenty.
 
 ## 1:6748
 吾輩は「そう云う君は一体誰だい」と聞かざるを得なかった。
+> I could not help asking, "And who might you be?"
+- ざるを得なかった: Literary "could not but do". It presents the question as forced on him by the situation, not as a free choice.
 
 ## 1:6776
 「己れあ車屋の黒よ」昂然たるものだ。
+> "Me? I'm Kuro, from the rickshaw man's," he said, proud as could be.
+- 己れあ: A contraction of おれは, spelled as it sounds. The topic particle has melted into the pronoun, which is typical of rough Tokyo speech.
 
 ## 1:6794
 車屋の黒はこの近辺で知らぬ者なき乱暴猫である。
+> The rickshaw man's Kuro is a rowdy cat whom everyone in this neighbourhood knows.
+- 知らぬ者なき: Literary double negative, 知らない者がいない: "there is none who does not know". なき is the classical form of ない before a noun, and it gives Kuro a mock-heroic introduction.
 
 ## 1:6817
 しかし車屋だけに強いばかりでちっとも教育がないからあまり誰も交際しない。
+> But, being a rickshaw man's cat, he is merely strong and has no education at all, so hardly anyone associates with him.
 
 ## 1:6853
 同盟敬遠主義の的になっている奴だ。
+> He is a fellow who has become the target of a league of respectful avoidance.
+- 同盟敬遠主義: A grand invented term, roughly "the principle of allied keeping-at-a-distance". 敬遠 is avoiding someone under a show of respect, and the political sound makes neighbourhood gossip comic.
 
 ## 1:6870
 吾輩は彼の名を聞いて少々尻こそばゆき感じを起すと同時に、一方では少々軽侮の念も生じたのである。
+> On hearing his name I felt a little uneasy, and at the same time a slight contempt arose in me as well.
+- 尻こそばゆき: Literally "ticklish in the behind", that is, awkward and unable to sit still. The classical ending き instead of い dresses up a homely expression.
 
 ## 1:6917
 吾輩はまず彼がどのくらい無学であるかを試してみようと思って左の問答をして見た。
+> I decided first to test just how ignorant he was, and held the following dialogue with him.
 
 ## 1:6957
 「一体車屋と教師とはどっちがえらいだろう」
+> "Which do you suppose is greater, a rickshaw man or a teacher?"
+- えらい: The narrator means "distinguished", but the word is broad enough for Kuro to understand it as "strong". The misunderstanding is the point of the test.
 
 ## 1:6979
 「車屋の方が強いに極っていらあな。
+> "The rickshaw man's stronger, of course.
 
 ## 1:6996
 御めえのうちの主人を見ねえ、まるで骨と皮ばかりだぜ」
+> Look at that master of yours. He's nothing but skin and bones!"
 
 ## 1:7023
 「君も車屋の猫だけに大分強そうだ。
+> "You look pretty strong yourself, as one would expect of a rickshaw man's cat.
 
 ## 1:7040
 車屋にいると御馳走が食えると見えるね」
+> It seems one gets to eat well at a rickshaw man's."
 
 ## 1:7060
 「何におれなんざ、どこの国へ行ったって食い物に不自由はしねえつもりだ。
+> "Hah, a fella like me don't mean to go short of grub, no matter what country he goes to.
+- おれなんざ: A rough contraction of おれなどは. なんざ normally belittles, but here he uses it to hold himself up as an example, with a swagger.
 
 ## 1:7095
 御めえなんかも茶畠ばかりぐるぐる廻っていねえで、ちっと己の後へくっ付いて来て見ねえ。
+> You too, quit going round and round that tea patch all the time and try tagging along behind me for a bit.
 
 ## 1:7137
 一と月とたたねえうちに見違えるように太れるぜ」
+> Before a month's out, you'll be so fat nobody'd know you."
+- たたねえうちに: たたないうちに, "while a month has not yet passed". Japanese uses the negative where English says "before".
 
 ## 1:7161
 「追ってそう願う事にしよう。
+> "I shall ask you for that favour by and by.
+- 追って: "Later, in due course", a formal word from letters and notices. It is a polite way to put Kuro off without refusing.
 
 ## 1:7175
 しかし家は教師の方が車屋より大きいのに住んでいるように思われる」
+> But it seems to me that, as for houses, the teacher lives in a bigger one than the rickshaw man."
 
 ## 1:7208
 「箆棒め、うちなんかいくら大きくたって腹の足しになるもんか」
+> "You damn fool, however big a house is, d'you think it'll fill your belly?"
+- もんか: ものか makes a rhetorical question that strongly denies: "as if it would!" No answer is expected.
 
 ## 1:7240
 彼は大に肝癪に障った様子で、寒竹をそいだような耳をしきりとぴく付かせてあららかに立ち去った。
+> He seemed greatly irritated, and, twitching again and again his ears, which looked like slivers of cut bamboo, he stalked roughly away.
 
 ## 1:7286
 吾輩が車屋の黒と知己になったのはこれからである。
+> It was from this time that I became acquainted with the rickshaw man's Kuro.
 
 ## 1:7312
 その後吾輩は度々黒と邂逅する。
+> After that I encountered Kuro frequently.
+- 邂逅: A lofty literary word for a chance meeting, often a fateful one. Using it for two cats who bump into each other is part of the narrator's pompous humour.
 
 ## 1:7327
 邂逅する毎に彼は車屋相当の気焔を吐く。
+> Every time we encountered each other, he spouted big talk worthy of a rickshaw man's cat.
 
 ## 1:7346
 先に吾輩が耳にしたという不徳事件も実は黒から聞いたのである。
+> The immoral incident that I said earlier had come to my ears was in fact also something I heard from Kuro.
 
 ## 1:7378
 或る日例のごとく吾輩と黒は暖かい茶畠の中で寝転びながらいろいろ雑談をしていると、彼はいつもの自慢話しをさも新しそうに繰り返したあとで、吾輩に向って下のごとく質問した。
+> One day Kuro and I were, as usual, lying about in the warm tea patch and chatting of this and that, when, after repeating his usual boasts as if they were quite new, he turned to me and asked the following question.
+- さも: With そうに, it says that the appearance is put on: he acts as if the stories were new, though they are not.
 
 ## 1:7461
 「御めえは今までに鼠を何匹とった事がある」智識は黒よりも余程発達しているつもりだが腕力と勇気とに至っては到底黒の比較にはならないと覚悟はしていたものの、この問に接したる時は、さすがに極りが善くはなかった。
+> "How many rats have you caught up to now?" I believe my intellect to be far more developed than Kuro's, but I was resigned to the fact that in strength and courage I was no match for him at all; even so, when faced with this question, I did feel rather embarrassed.
+- さすがに: Although he had already accepted that he is weaker, the question was still too much. さすがに marks the point where even that preparation does not help.
 
 ## 1:7563
 けれども事実は事実で詐る訳には行かないから、吾輩は「実はとろうとろうと思ってまだ捕らない」と答えた。
+> Still, a fact is a fact and I could not lie, so I answered, "The truth is, I keep meaning to catch one, but I haven't yet."
+- 訳には行かない: Not a lack of ability but of permission: his principles do not allow him to lie. A plain 詐れない would lose this.
 
 ## 1:7613
 黒は彼の鼻の先からぴんと突張っている長い髭をびりびりと震わせて非常に笑った。
+> Kuro laughed tremendously, making the long whiskers that stuck out stiffly from the tip of his nose quiver.
 
 ## 1:7651
 元来黒は自慢をする丈にどこか足りないところがあって、彼の気焔を感心したように咽喉をころころ鳴らして謹聴していればはなはだ御しやすい猫である。
+> Kuro, for all his boasting, has something lacking in him, and he is a very easy cat to manage, so long as you listen attentively to his big talk, purring in your throat as if impressed.
+- 丈に: "Precisely because": his boasting and his weak spot go together. The kana form is だけに.
 
 ## 1:7721
 吾輩は彼と近付になってから直にこの呼吸を飲み込んだからこの場合にもなまじい己れを弁護してますます形勢をわるくするのも愚である、いっその事彼に自分の手柄話をしゃべらして御茶を濁すに若くはないと思案を定めた。
+> I had grasped this knack soon after I got to know him, so in this case too I thought it would be foolish to defend myself half-heartedly and make my position worse and worse, and decided that the best thing would be simply to let him talk about his own exploits and so gloss the matter over.
+- に若くはない: Literary "nothing equals", so "the best course is to". 若く is an old verb, "to match", which survives mostly in this negative phrase.
 
 ## 1:7823
 そこでおとなしく「君などは年が年であるから大分とったろう」とそそのかして見た。
+> So I meekly egged him on: "At your age, you must have caught a good many."
+- 年が年であるから: The pattern XがXだから means "X being what it is". It hints at his age without saying whether it is high or low, so it can pass as a compliment.
 
 ## 1:7862
 果然彼は墻壁の欠所に吶喊して来た。
+> Sure enough, he came charging with a war cry at the gap in the wall.
+- 墻壁の欠所に吶喊して来た: Heavy Chinese-style military language for "he took the bait". The narrator left an opening, and Kuro storms it like a soldier attacking a fortress.
 
 ## 1:7879
 「たんとでもねえが三四十はとったろう」とは得意気なる彼の答であった。
+> "Not all that many, but I must've got thirty or forty," was his proud answer.
 
 ## 1:7913
 彼はなお語をつづけて「鼠の百や二百は一人でいつでも引き受けるがいたちってえ奴は手に合わねえ。
+> He went on: "A hundred or two hundred rats I'll take on by myself any time, but them weasels are too much for me.
 
 ## 1:7959
 一度いたちに向って酷い目に逢った」「へえなるほど」と相槌を打つ。
+> I had a terrible time with a weasel once." "Really? Is that so?" I chimed in.
+- 相槌を打つ: 相槌 are the small responses that show one is listening. Here they are a tactic to keep Kuro talking.
 
 ## 1:7991
 黒は大きな眼をぱちつかせて云う。
+> Kuro blinked his big eyes and said:
 
 ## 1:8007
 「去年の大掃除の時だ。
+> "It was at the big housecleaning last year.
 
 ## 1:8018
 うちの亭主が石灰の袋を持って椽の下へ這い込んだら御めえ大きないたちの野郎が面喰って飛び出したと思いねえ」「ふん」と感心して見せる。
+> My master crawls in under the veranda with a sack of lime, and, would you believe it, a great big weasel comes shooting out in a panic." "Hm!" I said, making a show of being impressed.
+- と思いねえ: と思いなさい, "just imagine". A storyteller's phrase that draws the listener into the scene. It is not a negative.
 
 ## 1:8083
 「いたちってけども何鼠の少し大きいぐれえのものだ。
+> "A weasel, sure, but it's only a bit bigger than a rat, right?
 
 ## 1:8108
 こん畜生って気で追っかけてとうとう泥溝の中へ追い込んだと思いねえ」「うまくやったね」と喝采してやる。
+> So I think, 'You little beast!' and chase after him, and in the end, picture this, I drive him into the ditch." "Well done!" I applauded.
 
 ## 1:8158
 「ところが御めえいざってえ段になると奴め最後っ屁をこきゃがった。
+> "But then, see, when it came to the crunch, the bastard let off his last-ditch fart.
+- こきゃがった: こきやがった. The ending やがる shows anger and contempt for the one who does the action.
 
 ## 1:8190
 臭えの臭くねえのってそれからってえものはいたちを見ると胸が悪くならあ」彼はここに至ってあたかも去年の臭気を今なお感ずるごとく前足を揚げて鼻の頭を二三遍なで廻わした。
+> Stink? You wouldn't believe how it stank! Ever since then, the sight of a weasel turns my stomach." At this point he raised a forepaw and rubbed the tip of his nose two or three times, as if he could still smell last year's stench even now.
+- 臭えの臭くねえのって: The pattern XのXないのって does not leave the matter open. It means that X was beyond words.
 
 ## 1:8272
 吾輩も少々気の毒な感じがする。
+> I too felt a little sorry for him.
 
 ## 1:8287
 ちっと景気を付けてやろうと思って「しかし鼠なら君に睨まれては百年目だろう。
+> Thinking I would cheer him up a bit, I said, "But when it comes to rats, once you glare at one its time must be up.
+- 百年目: Literally "the hundredth year", an idiom for the moment when one's luck runs out. It is known from revenge plays, where it is said to an enemy who has finally been found.
 
 ## 1:8324
 君はあまり鼠を捕るのが名人で鼠ばかり食うものだからそんなに肥って色つやが善いのだろう」黒の御機嫌をとるためのこの質問は不思議にも反対の結果を呈出した。
+> You are such a master at catching rats, and eat nothing but rats, that that must be why you are so fat and have such a fine gloss." This question, meant to put Kuro in a good mood, strangely produced the opposite result.
 
 ## 1:8399
 彼は喟然として大息していう。
+> He heaved a deep sigh and said:
+- 喟然として大息して: A phrase in the style of the Chinese classics, used for the sighs of sages. It contrasts with the coarse speech that follows.
 
 ## 1:8413
 「考げえるとつまらねえ。
+> "It's a rotten business when you think about it.
 
 ## 1:8425
 いくら稼いで鼠をとったって――一てえ人間ほどふてえ奴は世の中にいねえぜ。
+> However hard I work at catching rats – there ain't nobody in the world with as much nerve as humans.
+- ふてえ: Rough form of 太い, here not "fat" but "shameless", as in 図太い.
 
 ## 1:8461
 人のとった鼠をみんな取り上げやがって交番へ持って行きゃあがる。
+> They grab every last rat I catch and take 'em off to the police box.
+- 人の: 人 here means "someone else", that is, Kuro himself. Speakers use it for themselves when they complain about how others treat them.
 
 ## 1:8492
 交番じゃ誰が捕ったか分らねえからそのたんびに五銭ずつくれるじゃねえか。
+> The police don't know who caught 'em, so they hand over five sen every time, don't they?
+- 五銭ずつくれる: Around 1900, Tokyo paid for dead rats as a measure against the plague, and people handed them in at police boxes. One yen is 100 sen.
 
 ## 1:8527
 うちの亭主なんか己の御蔭でもう壱円五十銭くらい儲けていやがる癖に、碌なものを食わせた事もありゃしねえ。
+> My master's already made about one yen fifty sen thanks to me, and yet he's never once fed me anything decent.
+- 癖に: "And yet", with blame. He finds it unfair that his master profits and gives nothing back; のに would be more neutral.
 
 ## 1:8578
 おい人間てものあ体の善い泥棒だぜ」さすが無学の黒もこのくらいの理窟はわかると見えてすこぶる怒った容子で背中の毛を逆立てている。
+> I tell you, humans are nothing but respectable-looking thieves." Even the ignorant Kuro apparently understands this much logic, for he looked extremely angry and the fur on his back was standing on end.
 
 ## 1:8641
 吾輩は少々気味が悪くなったから善い加減にその場を胡魔化して家へ帰った。
+> I began to feel a little uneasy, so I made some suitable excuse to get away and went home.
 
 ## 1:8676
 この時から吾輩は決して鼠をとるまいと決心した。
+> From this time on I resolved never to catch a rat.
+- とるまい: まい is a literary negative of intention, "I will not". It sounds more solemn than とらない.
 
 ## 1:8699
 しかし黒の子分になって鼠以外の御馳走を猟ってあるく事もしなかった。
+> But neither did I become Kuro's follower and go about hunting for delicacies other than rats.
 
 ## 1:8732
 御馳走を食うよりも寝ていた方が気楽でいい。
+> Rather than eating delicacies, it is more comfortable to be asleep.
 
 ## 1:8753
 教師の家にいると猫も教師のような性質になると見える。
+> It seems that when a cat lives in a teacher's house, it too comes to have a nature like a teacher's.
 
 ## 1:8779
 要心しないと今に胃弱になるかも知れない。
+> If I am not careful, I may get a weak stomach before long.
 
 ## 1:8801
 教師といえば吾輩の主人も近頃に至っては到底水彩画において望のない事を悟ったものと見えて十二月一日の日記にこんな事をかきつけた。
+> Speaking of teachers, my master too seems to have realized recently that he has no hope whatever in watercolours, for he wrote the following in his diary for the first of December.
 
 ## 1:8866
 ○○と云う人に今日の会で始めて出逢った。
+> At today's gathering I met a man called So-and-so for the first time.
 
 ## 1:8886
 あの人は大分放蕩をした人だと云うがなるほど通人らしい風采をしている。
+> They say he has led quite a dissipated life, and indeed he has the air of a man of the world.
+- 通人: Someone who knows the ways of the pleasure quarters, their customs, and their taste. The word is a compliment to his style, not a moral judgment.
 
 ## 1:8920
 こう云う質の人は女に好かれるものだから○○が放蕩をしたと云うよりも放蕩をするべく余儀なくせられたと云うのが適当であろう。
+> Since women like men of this type, it would be more fitting to say that So-and-so was obliged to lead a dissipated life than that he led one.
+- 余儀なくせられた: 余儀なくされた in an older form, "was left no other choice". It is normally used for things like resignation or retreat, so it is funny when it is applied to pleasure.
 
 ## 1:8980
 あの人の妻君は芸者だそうだ、羨ましい事である。
+> They say his wife is a geisha; I envy him.
 
 ## 1:9003
 元来放蕩家を悪くいう人の大部分は放蕩をする資格のないものが多い。
+> Most of those who speak ill of libertines are people who are not qualified to be libertines in the first place.
 
 ## 1:9035
 また放蕩家をもって自任する連中のうちにも、放蕩する資格のないものが多い。
+> And among those who fancy themselves libertines, too, there are many who are not qualified to be so.
+- をもって自任する: A formal phrase, "to regard oneself as". It often suggests, as here, that others would not agree.
 
 ## 1:9071
 これらは余儀なくされないのに無理に進んでやるのである。
+> These people are not obliged to do it, yet they insist on going ahead with it.
 
 ## 1:9098
 あたかも吾輩の水彩画に於けるがごときもので到底卒業する気づかいはない。
+> It is just like me and my watercolours: there is no fear of their ever graduating.
+- 気づかいはない: 気づかい is worry about something bad, so this phrase usually reassures. It is ironic here, because graduating would be the good result.
 
 ## 1:9133
 しかるにも関せず、自分だけは通人だと思って済している。
+> And in spite of that, they alone believe themselves men of the world and are quite complacent.
 
 ## 1:9160
 料理屋の酒を飲んだり待合へ這入るから通人となり得るという論が立つなら、吾輩も一廉の水彩画家になり得る理窟だ。
+> If the argument holds that one can become a man of the world by drinking at restaurants and going to houses of assignation, then it stands to reason that I too can become a watercolour painter of some standing.
+- 待合: Short for 待合茶屋, a house that rented rooms for meetings with geisha. It has nothing to do with the modern 待合室, "waiting room".
 
 ## 1:9214
 吾輩の水彩画のごときはかかない方がましであると同じように、愚昧なる通人よりも山出しの大野暮の方が遥かに上等だ。
+> Just as it would be better not to paint such watercolours as mine at all, an utter boor fresh from the hills is far superior to a foolish man of the world.
+- 大野暮: 野暮 is the opposite of 通: without taste or feeling for the manners of the pleasure quarters. 大 makes it "a complete boor".
 
 ## 1:9272
 通人論はちょっと首肯しかねる。
+> This theory of men of the world is a little hard for me to accept.
+- かねる: "Cannot bring oneself to". It is a reserved, formal way to disagree, and ちょっと softens it further.
 
 ## 1:9287
 また芸者の妻君を羨しいなどというところは教師としては口にすべからざる愚劣の考であるが、自己の水彩画における批評眼だけはたしかなものだ。
+> And envying a man his geisha wife is a foolish idea that a teacher ought never to utter; but his critical eye for his own watercolours, at least, is sound.
+- べからざる: The classical form of べきでない before a noun: "that must not be". The stern tone suits the cat's verdict on his master.
 
 ## 1:9354
 主人はかくのごとく自知の明あるにも関せずその自惚心はなかなか抜けない。
+> Although my master has such clear knowledge of himself, his conceit is very slow to leave him.
 
 ## 1:9389
 中二日置いて十二月四日の日記にこんな事を書いている。
+> Two days later, in his diary for the fourth of December, he wrote this.
+- 中二日置いて: 中 counts only the days in between: the 2nd and the 3rd lie between the entries of the 1st and the 4th.
 
 ## 1:9417
 昨夜は僕が水彩画をかいて到底物にならんと思って、そこらに抛って置いたのを誰かが立派な額にして欄間に懸けてくれた夢を見た。
+> Last night I dreamed that I had painted a watercolour, thought it would never amount to anything, and tossed it aside, and that someone had put it in a splendid frame and hung it over the lintel.
+- 欄間: The space between the lintel of the sliding doors and the ceiling. Framed pictures and calligraphy are hung there in a Japanese room.
 
 ## 1:9477
 さて額になったところを見ると我ながら急に上手になった。
+> Now, when I looked at it in its frame, even I could see that I had suddenly become good.
+- 我ながら: "Even though it is my own": used when one judges one's own work from outside and is surprised by it.
 
 ## 1:9504
 非常に嬉しい。
+> I was extremely happy.
 
 ## 1:9511
 これなら立派なものだと独りで眺め暮らしていると、夜が明けて眼が覚めてやはり元の通り下手である事が朝日と共に明瞭になってしまった。
+> As I went on gazing at it alone, thinking that it was really splendid like this, day broke and I woke up, and with the morning sun it became perfectly clear that I was as bad as ever.
 
 ## 1:9578
 主人は夢の裡まで水彩画の未練を背負ってあるいていると見える。
+> It seems that my master walks about carrying his lingering attachment to watercolours even in his dreams.
+- 未練: The inability to let go of something that one should give up, often a lost love. With 背負って it becomes a load on his back.
 
 ## 1:9608
 これでは水彩画家は無論夫子の所謂通人にもなれない質だ。
+> At this rate he is not of the stuff to become what the good master calls a man of the world, let alone a watercolour painter.
+- 夫子: A respectful word for a teacher or sage, as used for Confucius. The cat uses it mockingly for his master.
 
 ## 1:9637
 主人が水彩画を夢に見た翌日例の金縁眼鏡の美学者が久し振りで主人を訪問した。
+> The day after my master dreamed of the watercolour, the aesthetician with the gold-rimmed glasses called on him for the first time in quite a while.
 
 ## 1:9674
 彼は座につくと劈頭第一に「画はどうかね」と口を切った。
+> As soon as he had sat down, he opened with, "How is the painting going?"
 
 ## 1:9701
 主人は平気な顔をして「君の忠告に従って写生を力めているが、なるほど写生をすると今まで気のつかなかった物の形や、色の精細な変化などがよく分るようだ。
+> With an unconcerned look, my master said, "I'm following your advice and working hard at sketching from life, and I do find that when you sketch from life you come to see clearly the shapes of things and the fine changes of colour that you had never noticed before.
 
 ## 1:9774
 西洋では昔しから写生を主張した結果今日のように発達したものと思われる。
+> I suppose that in the West painting has developed as far as it has today because they have insisted on sketching from life since long ago.
 
 ## 1:9809
 さすがアンドレア・デル・サルトだ」と日記の事はおくびにも出さないで、またアンドレア・デル・サルトに感心する。
+> Andrea del Sarto was a great man indeed," he said, and, without breathing a word about the diary, again expressed his admiration for Andrea del Sarto.
+- おくびにも出さない: おくび is a belch: he does not let out even that much. The idiom means to give no sign at all of something one is hiding.
 
 ## 1:9863
 美学者は笑いながら「実は君、あれは出鱈目だよ」と頭を掻く。
+> The aesthetician laughed, scratched his head, and said, "To tell the truth, that was all nonsense."
+- 頭を掻く: Scratching one's head is the usual gesture of embarrassment in Japan, not of puzzlement.
 
 ## 1:9892
 「何が」と主人はまだ譃わられた事に気がつかない。
+> "What was?" said my master, still not aware that he had been fooled.
 
 ## 1:9916
 「何がって君のしきりに感服しているアンドレア・デル・サルトさ。
+> "What? Why, that Andrea del Sarto you admire so much.
+- 何がって: って picks up the other person's word: "you ask what?" He repeats the question before he answers it, which makes the reveal more teasing.
 
 ## 1:9947
 あれは僕のちょっと捏造した話だ。
+> That was a little story I made up.
 
 ## 1:9963
 君がそんなに真面目に信じようとは思わなかったハハハハ」と大喜悦の体である。
+> I never thought you would believe it so seriously, ha ha ha ha!" He was absolutely delighted.
 
 ## 1:10000
 吾輩は椽側でこの対話を聞いて彼の今日の日記にはいかなる事が記さるるであろうかと予め想像せざるを得なかった。
+> Listening to this dialogue on the veranda, I could not help imagining in advance what sort of thing would be written in his diary for today.
+- 記さるる: The classical attributive form of the passive, for modern 記される. The narrator uses such forms to give small household events a solemn tone.
 
 ## 1:10053
 この美学者はこんな好加減な事を吹き散らして人を担ぐのを唯一の楽にしている男である。
+> This aesthetician is a man whose sole pleasure is to spread such irresponsible nonsense about and take people in.
+- 人を担ぐ: Here 担ぐ is not "carry on the shoulder" but "play a trick on", usually for fun and not for gain.
 
 ## 1:10094
 彼はアンドレア・デル・サルト事件が主人の情線にいかなる響を伝えたかを毫も顧慮せざるもののごとく得意になって下のような事を饒舌った。
+> As if he gave not the slightest thought to how the Andrea del Sarto affair had resounded on my master's heartstrings, he chattered on triumphantly as follows.
+- 顧慮せざるもののごとく: ざる is the classical negative before a noun, and もののごとく means "as if he were one who". The phrase describes the impression that he gives, not a known fact.
 
 ## 1:10159
 「いや時々冗談を言うと人が真に受けるので大に滑稽的美感を挑撥するのは面白い。
+> "You know, now and then I tell a joke and people take it seriously, and it is most amusing to stimulate the comic sense of beauty in that way.
+- 滑稽的美感を挑撥する: Mock-academic jargon. 挑撥 is "provoke, incite", so the aesthetician describes his pranks as if they were experiments in aesthetics.
 
 ## 1:10197
 せんだってある学生にニコラス・ニックルベーがギボンに忠告して彼の一世の大著述なる仏国革命史を仏語で書くのをやめにして英文で出版させたと言ったら、その学生がまた馬鹿に記憶の善い男で、日本文学会の演説会で真面目に僕の話した通りを繰り返したのは滑稽であった。
+> The other day I told a certain student that Nicholas Nickleby had advised Gibbon to give up writing the great work of his life, the History of the French Revolution, in French and had got him to publish it in English; and that student, who has a ridiculously good memory, solemnly repeated it just as I had told it in a speech at a meeting of the Japan Literary Society, which was comical.
+- ニコラス・ニックルベー: The story is nonsense from start to end: Nicholas Nickleby is the hero of a novel by Dickens, and the famous history of the French Revolution is by Carlyle, not by Gibbon.
 
 ## 1:10323
 ところがその時の傍聴者は約百名ばかりであったが、皆熱心にそれを傾聴しておった。
+> And yet there were about a hundred people in the audience then, and every one of them was listening to it with rapt attention.
 
 ## 1:10362
 それからまだ面白い話がある。
+> And there is another amusing story.
 
 ## 1:10376
 せんだって或る文学者のいる席でハリソンの歴史小説セオファーノの話しが出たから僕はあれは歴史小説の中で白眉である。
+> The other day, in the company of a certain man of letters, the talk turned to Harrison's historical novel Theophano, so I remarked that it was the finest of all historical novels.
+- 白眉: Literally "white eyebrows", the best of a group. It comes from a Chinese story about five gifted brothers, of whom the one with white eyebrows was the most gifted.
 
 ## 1:10432
 ことに女主人公が死ぬところは鬼気人を襲うようだと評したら、僕の向うに坐っている知らんと云った事のない先生が、そうそうあすこは実に名文だといった。
+> When I commented that the part where the heroine dies, in particular, seems to send an unearthly chill through one, the gentleman sitting opposite me, who has never been known to say 'I don't know', said, 'Yes, yes, that passage is truly fine writing.'
 
 ## 1:10504
 それで僕はこの男もやはり僕同様この小説を読んでおらないという事を知った」神経胃弱性の主人は眼を丸くして問いかけた。
+> And so I knew that this man, just like me, had not read the novel either." My master, of the nervous weak stomach, opened his eyes wide and asked:
 
 ## 1:10561
 「そんな出鱈目をいってもし相手が読んでいたらどうするつもりだ」あたかも人を欺くのは差支ない、ただ化の皮があらわれた時は困るじゃないかと感じたもののごとくである。
+> "If you talk such nonsense, what do you mean to do if the other person has read it?" It was as if he felt that there was no harm in deceiving people, only that it would be awkward when the mask came off.
+- 化の皮: The disguise of a fox or badger that has taken human form. When it "appears", the trickster is exposed.
 
 ## 1:10641
 美学者は少しも動じない。
+> The aesthetician was not in the least perturbed.
 
 ## 1:10653
 「なにその時ゃ別の本と間違えたとか何とか云うばかりさ」と云ってけらけら笑っている。
+> "Oh, in that case I'd just say that I had mistaken it for another book, or something of the sort," he said, cackling with laughter.
 
 ## 1:10694
 この美学者は金縁の眼鏡は掛けているがその性質が車屋の黒に似たところがある。
+> This aesthetician wears gold-rimmed glasses, but in character he has something in common with the rickshaw man's Kuro.
 
 ## 1:10731
 主人は黙って日の出を輪に吹いて吾輩にはそんな勇気はないと云わんばかりの顔をしている。
+> My master silently blew rings with the smoke of his Hinode cigarette, with a look that as good as said that he had no such courage.
+- 日の出を輪に吹いて: 日の出 is not the sunrise here but a brand of cigarettes. He blows its smoke into rings.
 
 ## 1:10773
 美学者はそれだから画をかいても駄目だという目付で「しかし冗談は冗談だが画というものは実際むずかしいものだよ、レオナルド・ダ・ヴィンチは門下生に寺院の壁のしみを写せと教えた事があるそうだ。
+> With a look in his eyes that said, "That is why you are no good at painting either," the aesthetician went on, "But joking aside, painting really is a difficult thing, you know. They say that Leonardo da Vinci once told his pupils to copy the stains on a church wall.
+- 冗談は冗談だが: The pattern XはXだが grants a point and sets it aside: "a joke is a joke, but". It announces that he is now serious, or claims to be.
 
 ## 1:10866
 なるほど雪隠などに這入って雨の漏る壁を余念なく眺めていると、なかなかうまい模様画が自然に出来ているぜ。
+> And indeed, when you go into a privy, say, and gaze intently at a wall where the rain leaks in, there are some quite splendid designs that have formed of their own accord.
 
 ## 1:10917
 君注意して写生して見給えきっと面白いものが出来るから」「また欺すのだろう」「いえこれだけはたしかだよ。
+> You should pay attention and try sketching them from life; you're sure to get something interesting." "You're deceiving me again, aren't you?" "No, this one at least is true.
 
 ## 1:10968
 実際奇警な語じゃないか、ダ・ヴィンチでもいいそうな事だあね」「なるほど奇警には相違ないな」と主人は半分降参をした。
+> Isn't it really a striking remark? Just the sort of thing da Vinci would say." "It is certainly striking, I admit," said my master, half surrendering.
+- いいそうな事: "The kind of thing he would be likely to say". Read closely, this does not claim that da Vinci said it, so the listener should be suspicious.
 
 ## 1:11025
 しかし彼はまだ雪隠で写生はせぬようだ。
+> However, he does not seem to have done any sketching from life in the privy yet.
 
 ## 1:11046
 車屋の黒はその後跛になった。
+> The rickshaw man's Kuro has since gone lame.
 
 ## 1:11060
 彼の光沢ある毛は漸々色が褪めて抜けて来る。
+> His glossy fur is gradually losing its colour and falling out.
 
 ## 1:11081
 吾輩が琥珀よりも美しいと評した彼の眼には眼脂が一杯たまっている。
+> His eyes, which I described as more beautiful than amber, are full of discharge.
 
 ## 1:11113
 ことに著るしく吾輩の注意を惹いたのは彼の元気の消沈とその体格の悪くなった事である。
+> What especially struck me was how his spirits had sunk and his physique had declined.
 
 ## 1:11154
 吾輩が例の茶園で彼に逢った最後の日、どうだと云って尋ねたら「いたちの最後屁と肴屋の天秤棒には懲々だ」といった。
+> On the last day that I met him in the usual tea garden, I asked him how he was, and he said, "I've had it up to here with weasels' last-ditch farts and the fishmonger's carrying pole."
+- 天秤棒: The pole on which a street seller carried his baskets across the shoulder. Kuro hints that the fishmonger hit him with it, which explains the lame leg.
 
 ## 1:11211
 赤松の間に二三段の紅を綴った紅葉は昔しの夢のごとく散ってつくばいに近く代る代る花弁をこぼした紅白の山茶花も残りなく落ち尽した。
+> The maple leaves that had strung two or three tiers of crimson among the red pines have scattered like a dream of long ago, and the red and white sasanquas that shed their petals by turns near the stone washbasin have also fallen, to the very last.
+- 昔しの夢のごとく: ごとく is the literary ように. This sentence imitates elegant classical prose to mark the end of autumn, in sharp contrast to Kuro's words just before it.
 
 ## 1:11274
 三間半の南向の椽側に冬の日脚が早く傾いて木枯の吹かない日はほとんど稀になってから吾輩の昼寝の時間も狭められたような気がする。
+> The winter sun sinks early on the south-facing veranda, three and a half ken long, and since days without a cold wintry wind have become rare, I feel as if my hours for napping, too, have been cut short.
+- 三間半: One 間 is about 1.8 metres, so the veranda is a little over six metres long.
 
 ## 1:11338
 主人は毎日学校へ行く。
+> My master goes to school every day.
 
 ## 1:11349
 帰ると書斎へ立て籠る。
+> When he comes home, he shuts himself up in his study.
+- 立て籠る: Stronger than "stay in": the word is used for holding out in a castle under siege. It shows the study as his fortress against the world.
 
 ## 1:11360
 人が来ると、教師が厭だ厭だという。
+> When people come, he says that he is sick and tired of being a teacher.
 
 ## 1:11377
 水彩画も滅多にかかない。
+> He seldom paints watercolours any more.
 
 ## 1:11389
 タカジヤスターゼも功能がないといってやめてしまった。
+> He has given up Taka-Diastase as well, saying that it has no effect.
 
 ## 1:11415
 小供は感心に休まないで幼稚園へかよう。
+> The children, admirably, go to kindergarten without missing a day.
 
 ## 1:11434
 帰ると唱歌を歌って、毬をついて、時々吾輩を尻尾でぶら下げる。
+> When they come home they sing songs, bounce a ball, and sometimes dangle me by the tail.
 
 ## 1:11466
 吾輩は御馳走も食わないから別段肥りもしないが、まずまず健康で跛にもならずにその日その日を暮している。
+> As I eat no fine food I do not get particularly fat, but I am healthy enough, and I live from day to day without going lame.
 
 ## 1:11516
 鼠は決して取らない。
+> I never catch rats.
 
 ## 1:11526
 おさんは未だに嫌いである。
+> I still dislike Osan.
 
 ## 1:11539
 名前はまだつけてくれないが、欲をいっても際限がないから生涯この教師の家で無名の猫で終るつもりだ。
+> They have not given me a name yet, but there is no end to what one may want, so I intend to end my life in this teacher's house as a nameless cat.
+- 欲をいっても際限がない: "Even if one voices one's desires, there is no limit". It is a set way to say that one will be content with what one has.
 
 ## 2:0
 二
+> 2
 
 ## 2:3
 吾輩は新年来多少有名になったので、猫ながらちょっと鼻が高く感ぜらるるのはありがたい。
+> Since the New Year I have become more or less famous, and I am grateful that, cat though I am, I can hold my head a little high.
+- 猫ながら: ながら after a noun means "although". The narrator admits that pride is unusual in a cat, and enjoys it all the same.
 
 ## 2:47
 元朝早々主人の許へ一枚の絵端書が来た。
+> Early on New Year's morning a picture postcard came for my master.
 
 ## 2:66
 これは彼の交友某画家からの年始状であるが、上部を赤、下部を深緑りで塗って、その真中に一の動物が蹲踞っているところをパステルで書いてある。
+> It was a New Year's greeting from a certain painter, a friend of his; the upper part was painted red and the lower part deep green, and right in the middle an animal was drawn crouching, in pastel.
 
 ## 2:134
 主人は例の書斎でこの絵を、横から見たり、竪から眺めたりして、うまい色だなという。
+> In his usual study, my master looked at this picture sideways and gazed at it lengthways, and said that the colours were good.
 
 ## 2:174
 すでに一応感服したものだから、もうやめにするかと思うとやはり横から見たり、竪から見たりしている。
+> I thought that, having once expressed his admiration, he would now stop, but he went on looking at it sideways and lengthways.
+- かと思うと: Here it introduces an expectation that turns out wrong: "just when I thought he would stop".
 
 ## 2:222
 からだを拗じ向けたり、手を延ばして年寄が三世相を見るようにしたり、または窓の方へむいて鼻の先まで持って来たりして見ている。
+> He twisted his body round, or held it out at arm's length like an old man consulting a fortune-telling book, or turned to the window and brought it right up to the tip of his nose, looking at it all the while.
+- 三世相: A popular book of divination that tells a person's past, present, and future lives. Old people with weak eyes held it far away to read it.
 
 ## 2:283
 早くやめてくれないと膝が揺れて険呑でたまらない。
+> If he did not stop soon, his knees would keep shaking, and it was terribly dangerous for me.
+- てくれないと: くれる shows that stopping would be a favour to the speaker. Only here do we learn that the cat is sitting on the knees.
 
 ## 2:307
 ようやくの事で動揺があまり劇しくなくなったと思ったら、小さな声で一体何をかいたのだろうと云う。
+> When at last the shaking had become less violent, he said in a low voice, "What on earth is this supposed to be a picture of?"
 
 ## 2:354
 主人は絵端書の色には感服したが、かいてある動物の正体が分らぬので、さっきから苦心をしたものと見える。
+> My master admired the colours of the picture postcard, but he could not make out what the animal drawn on it was, and so, it seems, he had been racking his brains for some time.
 
 ## 2:404
 そんな分らぬ絵端書かと思いながら、寝ていた眼を上品に半ば開いて、落ちつき払って見ると紛れもない、自分の肖像だ。
+> Wondering whether it was really such an incomprehensible postcard, I elegantly half opened my sleeping eyes and looked at it with perfect composure; and it was, beyond any doubt, my own portrait.
 
 ## 2:459
 主人のようにアンドレア・デル・サルトを極め込んだものでもあるまいが、画家だけに形体も色彩もちゃんと整って出来ている。
+> I do not suppose that the artist had set himself up as Andrea del Sarto as my master did, but, being a painter, he had got both form and colour properly in order.
+- を極め込んだ: 極め込む is to act as if one were something, with self-satisfaction. The cat mocks his master's short career as an artist.
 
 ## 2:517
 誰が見たって猫に相違ない。
+> Anyone who looked at it would see that it was a cat.
 
 ## 2:530
 少し眼識のあるものなら、猫の中でも他の猫じゃない吾輩である事が判然とわかるように立派に描いてある。
+> It was so splendidly drawn that anyone with a little discernment could clearly tell that, among cats, it was no other cat but me.
 
 ## 2:579
 このくらい明瞭な事を分らずにかくまで苦心するかと思うと、少し人間が気の毒になる。
+> When I think that he takes such pains without understanding something as plain as this, I feel a little sorry for human beings.
 
 ## 2:619
 出来る事ならその絵が吾輩であると云う事を知らしてやりたい。
+> If it were possible, I should like to let him know that the picture is of me.
 
 ## 2:648
 吾輩であると云う事はよし分らないにしても、せめて猫であるという事だけは分らしてやりたい。
+> Even if he cannot understand that it is me, I should like to make him understand at least that it is a cat.
+- よし: An old adverb, "even if", that works together with ても. It is not the よし of "good" or "all right".
 
 ## 2:692
 しかし人間というものは到底吾輩猫属の言語を解し得るくらいに天の恵に浴しておらん動物であるから、残念ながらそのままにしておいた。
+> But human beings are animals not so blessed by heaven as to be able to understand the language of us of the cat family, so, regrettably, I left it at that.
 
 ## 2:757
 ちょっと読者に断っておきたいが、元来人間が何ぞというと猫々と、事もなげに軽侮の口調をもって吾輩を評価する癖があるははなはだよくない。
+> I should like to point something out to my readers: human beings have a habit of saying "cats, cats" at every turn and appraising us offhandedly in a tone of contempt, and this is not at all good.
+- 何ぞというと: "Whenever there is the slightest occasion". It is an older form of 何かというと and implies that the habit is annoying.
 
 ## 2:823
 人間の糟から牛と馬が出来て、牛と馬の糞から猫が製造されたごとく考えるのは、自分の無智に心付かんで高慢な顔をする教師などにはありがちの事でもあろうが、はたから見てあまり見っともいい者じゃない。
+> To think that cows and horses were made from the dregs of human beings, and that cats were manufactured from the dung of cows and horses, may be common enough among teachers and the like who wear a haughty face, unaware of their own ignorance, but seen from the outside it is not a very pretty sight.
 
 ## 2:918
 いくら猫だって、そう粗末簡便には出来ぬ。
+> Even a cat cannot be made as crudely and simply as that.
 
 ## 2:938
 よそ目には一列一体、平等無差別、どの猫も自家固有の特色などはないようであるが、猫の社会に這入って見るとなかなか複雑なもので十人十色という人間界の語はそのままここにも応用が出来るのである。
+> To an outsider, cats may seem all alike, equal and undifferentiated, with no cat having any characteristics of its own, but once you enter cat society you find it quite complicated, and the human saying "ten men, ten colours" can be applied here too just as it stands.
+- 平等無差別: A Buddhist-sounding phrase about the sameness of all things. Here 差別 means "distinction", not "discrimination".
 
 ## 2:1031
 目付でも、鼻付でも、毛並でも、足並でも、みんな違う。
+> The look of the eyes, the shape of the nose, the coat, the gait: all are different.
 
 ## 2:1057
 髯の張り具合から耳の立ち按排、尻尾の垂れ加減に至るまで同じものは一つもない。
+> From the way the whiskers spread to the set of the ears and the angle at which the tail hangs, no two are the same.
 
 ## 2:1095
 器量、不器量、好き嫌い、粋無粋の数を悉くして千差万別と云っても差支えないくらいである。
+> Handsome and plain, likes and dislikes, refined and unrefined: if you count up every such point, one may safely say that they differ in a thousand and one ways.
 
 ## 2:1138
 そのように判然たる区別が存しているにもかかわらず、人間の眼はただ向上とか何とかいって、空ばかり見ているものだから、吾輩の性質は無論相貌の末を識別する事すら到底出来ぬのは気の毒だ。
+> Although such clear distinctions exist, human beings, with their talk of "elevation" or some such thing, have their eyes only on the sky, and so it is a pity that they are quite unable to distinguish even our outward features, let alone our character.
+- 向上とか何とかいって: とか何とかいって reports other people's words with disdain. The cat takes "self-elevation" literally: people look upward and miss what is at their feet.
 
 ## 2:1227
 同類相求むとは昔しからある語だそうだがその通り、餅屋は餅屋、猫は猫で、猫の事ならやはり猫でなくては分らぬ。
+> "Like seeks like" is, I hear, an old saying, and so it is: for rice cakes, the rice-cake maker, and for cats, a cat; matters concerning cats can after all be understood only by a cat.
+- 餅屋は餅屋: A proverb: each trade is best left to its own expert. The cat adds "and cats to cats" in the same pattern.
 
 ## 2:1280
 いくら人間が発達したってこればかりは駄目である。
+> However much human beings may have developed, this is one thing they cannot do.
 
 ## 2:1304
 いわんや実際をいうと彼等が自ら信じているごとくえらくも何ともないのだからなおさらむずかしい。
+> Still more so because, to tell the truth, they are not nearly as great as they themselves believe, which makes it even harder.
+- いわんや: "All the more so", from the style in which classical Chinese is read in Japanese. It opens an argument in steps, which the next sentence raises further with またいわんや.
 
 ## 2:1350
 またいわんや同情に乏しい吾輩の主人のごときは、相互を残りなく解するというが愛の第一義であるということすら分らない男なのだから仕方がない。
+> And still more so with someone like my master, who is lacking in sympathy: he is a man who does not even understand that to know one another completely is the first principle of love, so there is nothing to be done.
 
 ## 2:1418
 彼は性の悪い牡蠣のごとく書斎に吸い付いて、かつて外界に向って口を開いた事がない。
+> Like an ill-natured oyster he clings to his study and has never once opened his mouth to the outside world.
+- 牡蠣のごとく: An oyster sticks to its rock and keeps its shell shut. The comparison comes back later as a kind of nickname for the master.
 
 ## 2:1458
 それで自分だけはすこぶる達観したような面構をしているのはちょっとおかしい。
+> And it is a little funny that he puts on a face as if he alone were supremely enlightened.
 
 ## 2:1495
 達観しない証拠には現に吾輩の肖像が眼の前にあるのに少しも悟った様子もなく今年は征露の第二年目だから大方熊の画だろうなどと気の知れぬことをいってすましているのでもわかる。
+> The proof that he is not enlightened is that, with my portrait right before his eyes, he showed not the least sign of realizing it, but said something as incomprehensible as "This is the second year of the war against Russia, so it's probably a picture of a bear," and looked quite satisfied.
+- 征露の第二年目: The second year of the Russo-Japanese War, so 1905. The bear stood for Russia, which is how the master reaches his wrong guess.
 
 ## 2:1581
 吾輩が主人の膝の上で眼をねむりながらかく考えていると、やがて下女が第二の絵端書を持って来た。
+> While I was thinking such thoughts with my eyes closed on my master's lap, the maid presently brought in a second picture postcard.
 
 ## 2:1627
 見ると活版で舶来の猫が四五疋ずらりと行列してペンを握ったり書物を開いたり勉強をしている。
+> I looked and saw, in print, four or five foreign cats lined up in a row, studying: some gripping pens, some opening books.
 
 ## 2:1671
 その内の一疋は席を離れて机の角で西洋の猫じゃ猫じゃを躍っている。
+> One of them had left its seat and was dancing a Western version of "It's a Cat, It's a Cat" at the corner of the desk.
+- 猫じゃ猫じゃ: A popular comic song and dance of the time. The picture shows a foreign cat, so the narrator calls it the Western version.
 
 ## 2:1703
 その上に日本の墨で「吾輩は猫である」と黒々とかいて、右の側に書を読むや躍るや猫の春一日という俳句さえ認められてある。
+> Above it was written "I am a cat" in jet-black Japanese ink, and down the right side there was even a haiku: "Reading books, dancing, a cat's whole spring day."
+- 躍るや: The two や are pauses that list the actions side by side in the haiku, "now reading, now dancing". 春一日 then sums them up as one long idle day.
 
 ## 2:1761
 これは主人の旧門下生より来たので誰が見たって一見して意味がわかるはずであるのに、迂濶な主人はまだ悟らないと見えて不思議そうに首を捻って、はてな今年は猫の年かなと独言を言った。
+> This came from a former pupil of my master's, and anyone should have understood its meaning at a glance, but my obtuse master, it seems, still did not realize; he tilted his head in wonder and said to himself, "Hm, is this the Year of the Cat, I wonder?"
+- 猫の年: The twelve animals of the Japanese zodiac do not include a cat, so the master's guess is absurd.
 
 ## 2:1848
 吾輩がこれほど有名になったのを未だ気が着かずにいると見える。
+> He seems not to have noticed yet that I have become as famous as this.
 
 ## 2:1880
 ところへ下女がまた第三の端書を持ってくる。
+> Just then the maid brought in yet a third postcard.
 
 ## 2:1901
 今度は絵端書ではない。
+> This time it was not a picture postcard.
 
 ## 2:1912
 恭賀新年とかいて、傍らに乍恐縮かの猫へも宜しく御伝声奉願上候とある。
+> It said "Happy New Year", and beside this, "I beg to trouble you to convey my kind regards to the cat as well."
+- 乍恐縮: Epistolary style written in Chinese word order: it is read 恐縮ながら, "though I am sorry to trouble you". The very formal 候 style is comic because the greeting is for a cat.
 
 ## 2:1946
 いかに迂遠な主人でもこう明らさまに書いてあれば分るものと見えてようやく気が付いたようにフンと言いながら吾輩の顔を見た。
+> Even my obtuse master, it seems, can understand when it is written as plainly as this, for he looked at my face with a "Hmph", as if he had finally noticed.
 
 ## 2:2005
 その眼付が今までとは違って多少尊敬の意を含んでいるように思われた。
+> The look in his eyes, unlike before, seemed to contain a certain amount of respect.
 
 ## 2:2038
 今まで世間から存在を認められなかった主人が急に一個の新面目を施こしたのも、全く吾輩の御蔭だと思えばこのくらいの眼付は至当だろうと考える。
+> Considering that it was entirely thanks to me that my master, whose existence had until now gone unrecognized by the world, had suddenly gained a new dignity, I think that a look of this kind was only proper.
+- 新面目を施こした: 面目を施す is "to win honour". The cat adds 新, a new face for a man who had none before, and takes all the credit.
 
 ## 2:2108
 おりから門の格子がチリン、チリン、チリリリリンと鳴る。
+> Just then the lattice door at the gate went ting, ting, ting-a-ling-ling.
 
 ## 2:2135
 大方来客であろう、来客なら下女が取次に出る。
+> It is probably a visitor, and if it is a visitor, the maid will go to answer the door.
 
 ## 2:2157
 吾輩は肴屋の梅公がくる時のほかは出ない事に極めているのだから、平気で、もとのごとく主人の膝に坐っておった。
+> I make it a rule not to go out except when Ume from the fishmonger's comes, so I calmly remained seated on my master's lap as before.
+- 梅公: 公 after a shortened name is familiar and a little disrespectful. The cat looks down on the fishmonger's boy, although he goes to meet him for the fish.
 
 ## 2:2210
 すると主人は高利貸にでも飛び込まれたように不安な顔付をして玄関の方を見る。
+> At this my master looked towards the entrance with an uneasy face, as if a moneylender had burst in on him.
 
 ## 2:2247
 何でも年賀の客を受けて酒の相手をするのが厭らしい。
+> It seems that he dislikes receiving New Year callers and keeping them company over sake.
+- 厭らしい: Here this is 厭 plus らしい, "it seems that he dislikes it", and not the adjective いやらしい, "indecent, nasty".
 
 ## 2:2272
 人間もこのくらい偏屈になれば申し分はない。
+> If a human being becomes as cranky as this, nothing is left to be desired.
+- 申し分はない: Normally high praise, "perfect". Used of crankiness, it is ironic.
 
 ## 2:2293
 そんなら早くから外出でもすればよいのにそれほどの勇気も無い。
+> In that case he might simply go out early, but he has not even that much courage.
 
 ## 2:2323
 いよいよ牡蠣の根性をあらわしている。
+> He shows his oyster nature more and more.
 
 ## 2:2341
 しばらくすると下女が来て寒月さんがおいでになりましたという。
+> After a while the maid came and said, "Mr. Kangetsu is here."
 
 ## 2:2371
 この寒月という男はやはり主人の旧門下生であったそうだが、今では学校を卒業して、何でも主人より立派になっているという話しである。
+> This man Kangetsu was, I hear, also a former pupil of my master's, but he has now graduated from school and, so the story goes, has become more distinguished than my master.
 
 ## 2:2434
 この男がどういう訳か、よく主人の所へ遊びに来る。
+> For some reason, this man often comes to visit my master.
 
 ## 2:2458
 来ると自分を恋っている女が有りそうな、無さそうな、世の中が面白そうな、つまらなそうな、凄いような艶っぽいような文句ばかり並べては帰る。
+> When he comes, he strings together nothing but phrases that sound as though there may or may not be a woman in love with him, as though the world is amusing or perhaps dull, phrases that are somehow eerie and somehow amorous, and then he goes home.
+- 有りそうな、無さそうな: Pairs of opposites with そうな imitate Kangetsu's vague way of talking: one never learns whether the woman exists.
 
 ## 2:2525
 主人のようなしなびかけた人間を求めて、わざわざこんな話しをしに来るのからして合点が行かぬが、あの牡蠣的主人がそんな談話を聞いて時々相槌を打つのはなお面白い。
+> That he should seek out a half-withered human being like my master and come all this way to tell him such things is puzzling to begin with, but it is even more amusing that my oyster of a master should listen to such talk and now and then chime in.
+- からして: Picks out the first and most basic point as already strange: "even just the fact that he comes". Worse is to follow.
 
 ## 2:2604
 「しばらく御無沙汰をしました。
+> "I'm sorry not to have called for so long.
 
 ## 2:2619
 実は去年の暮から大に活動しているものですから、出よう出ようと思っても、ついこの方角へ足が向かないので」と羽織の紐をひねくりながら謎見たような事をいう。
+> The fact is, I have been very active since the end of last year, and though I keep meaning to come out, my feet somehow don't turn in this direction," he said, saying something like a riddle as he fiddled with the cord of his haori.
+- つい: Suggests that it just happens, against his better intentions. It makes the excuse sound innocent and at the same time hints at another direction that attracts him more.
 
 ## 2:2694
 「どっちの方角へ足が向くかね」と主人は真面目な顔をして、黒木綿の紋付羽織の袖口を引張る。
@@ -8502,522 +8804,273 @@ T1cosα1=T2cosα2…… (1) T2cosα2=T3cosα3…… (2) ……」「方程式は
 
 ## 5:2917
 この時吾輩は蹲踞まりながら考えた。
-> At this moment, crouching there, I thought.
-- 吾輩: A pompous first-person pronoun associated with politicians, officers and scholars. A nameless cat using it is the running joke of the novel, and plain English 'I' cannot show it.
 
 ## 5:2934
 陰士は勝手から茶の間の方面へ向けて出現するのであろうか、または左へ折れ玄関を通過して書斎へと抜けるであろうか。
-> Would the prowler come out of the kitchen toward the sitting room, or would he turn left, pass through the entrance hall and make his way to the study?
-- 陰士: A mock-dignified word for a burglar: 陰 (shadow, hidden) plus 士 (gentleman, as in 紳士 or 武士). The cat keeps using it instead of 泥棒 to treat the thief with comic respect.
-- 勝手: Here it means the kitchen (as in 勝手口, 'kitchen door'), not 'selfish' or 'as one pleases'.
-- であろうか: The formal written equivalent of だろうか. Balancing two such questions with または makes the cat sound like someone analysing a military problem.
 
 ## 5:2989
 ――足音は襖の音と共に椽側へ出た。
-> ――The footsteps, together with the sound of a sliding door, came out onto the veranda.
-- と共に: A written-style 'together with, at the same time as'. The cat cannot see the man, so the sounds themselves are made to do the moving.
 
 ## 5:3006
 陰士はいよいよ書斎へ這入った。
-> The prowler had now entered the study.
-- いよいよ: Marks that something anticipated has finally reached its decisive stage. It carries the tension of the cat following the man's progress.
 
 ## 5:3021
 それぎり音も沙汰もない。
-> After that there was not a sound or a sign of him.
-- それぎり: An older form of それきり, 'after that, no more'. ぎり/きり marks a limit, so it expects a negative: that was the last that was heard.
-- 音も沙汰もない: A play on the set phrase 音沙汰がない, 'to hear nothing from someone', usually said of a person who has stopped writing. Splitting it with も…も brings back the literal meaning of 音, 'sound'.
 
 ## 5:3035
 吾輩はこの間に早く主人夫婦を起してやりたいものだとようやく気が付いたが、さてどうしたら起きるやら、一向要領を得ん考のみが頭の中に水車の勢で廻転するのみで、何等の分別も出ない。
-> It finally occurred to me that I ought to wake my master and his wife while I had the chance, but as to how I might get them up, only quite pointless ideas went spinning round in my head with the force of a water wheel, and no sensible plan came to me at all.
-- 起してやりたいものだ: たいものだ expresses a heartfelt or considered wish, more reflective than plain たい. てやる presents waking them as a favour done by a superior, so the cat places himself above his owners.
-- 起きるやら: やら after a question word adds helpless uncertainty: 'how on earth they would wake, I had no idea'.
-- 要領を得ん: 要領を得ない means 'to miss the point, be vague'. The ん is a contraction of the negative ぬ, common in older men's speech and used throughout this passage.
-- 何等の分別も出ない: 何等の…も with a negative is a stiff 'no … whatsoever'. 分別 is read ふんべつ here, 'good sense, judgement', not ぶんべつ, 'sorting'.
 
 ## 5:3122
 布団の裾を啣えて振って見たらと思って、二三度やって見たが少しも効用がない。
-> Thinking I might try taking the hem of the quilt in my mouth and shaking it, I did so two or three times, but it had not the slightest effect.
-- 振って見たらと思って: The end of the conditional is left out: たら(どうだろう)と思って, 'thinking, what if I tried …'. The next sentence uses the same pattern, giving the feel of one experiment after another.
 
 ## 5:3159
 冷たい鼻を頬に擦り付けたらと思って、主人の顔の先へ持って行ったら、主人は眠ったまま、手をうんと延ばして、吾輩の鼻づらを否やと云うほど突き飛ばした。
-> Thinking I might rub my cold nose against his cheek, I brought it up to my master's face, whereupon he, still asleep, stretched out his arm and gave my muzzle a tremendous shove.
-- 否やと云うほど: Literally 'to the point of saying no more', the idiom いやというほど. It means 'so hard or so much that one has had enough', and is often used of painful blows.
-- 鼻づら: づら (from 面, 'face') is used of an animal's muzzle and is rather rough. It makes the blow sound more undignified than plain 鼻 would.
 
 ## 5:3232
 鼻は猫にとっても急所である。
-> The nose is a vital spot for a cat too.
-- にとっても: The も matters: 'for a cat as well as for a human'. The cat states his private grievance as if it were a general scientific fact.
 
 ## 5:3246
 痛む事おびただしい。
-> It hurt terribly.
-- 事おびただしい: …こと夥しい is a literary pattern meaning 'to an extreme degree', usually for something unpleasant. The grand wording is comically heavy for a bumped nose.
 
 ## 5:3256
 此度は仕方がないからにゃーにゃーと二返ばかり鳴いて起こそうとしたが、どう云うものかこの時ばかりは咽喉に物が痞えて思うような声が出ない。
-> This time, having no other choice, I tried to wake him by mewing a couple of times, but for some reason, just at this moment, something seemed to stick in my throat and my voice would not come out as I wanted.
-- どう云うものか: A set phrase, 'for some reason or other'. The speaker finds the situation odd and does not expect an answer.
-- この時ばかりは: ばかりは singles out one exception: 'this one time, of all times'. It implies that his voice normally works perfectly well.
 
 ## 5:3323
 やっとの思いで渋りながら低い奴を少々出すと驚いた。
-> When at long last I haltingly got out a small, low one, I had a shock.
-- 低い奴: 奴 can stand in for a thing already mentioned, like 'one' in English. Here it means a low mew, and the tone is casual and offhand.
-- 出すと驚いた: The と marks an unexpected discovery following the action. The sentence stops before saying what the surprise was, and the next sentence supplies it.
 
 ## 5:3348
 肝心の主人は覚める気色もないのに突然陰士の足音がし出した。
-> My master, the one who mattered, showed no sign of waking, yet suddenly the prowler's footsteps started up.
-- 肝心の: 'The very one that matters'. It is typically used, as here, to complain that the essential person or thing is the one that fails.
-- 気色もない: Read けしき here: 'no sign or indication of'. It is an older use, distinct from きしょく as in 気色悪い.
-- し出した: する + 出す, 'to begin suddenly'. Compared with 始める, 出す stresses that the start was abrupt and not controlled by the speaker.
 
 ## 5:3377
 ミチリミチリと椽側を伝って近づいて来る。
-> Creak, creak, he comes nearer along the veranda.
-- ミチリミチリ: Sound mimicry for boards creaking under slow, heavy steps. The り ending makes each creak a separate, finished sound, so you hear him placing one foot at a time.
-- 近づいて来る: The narration switches to the present tense from here for immediacy. 来る places us with the cat, as the target of the approach.
 
 ## 5:3397
 いよいよ来たな、こうなってはもう駄目だと諦らめて、襖と柳行李の間にしばしの間身を忍ばせて動静を窺がう。
-> Here he comes at last, I think, and resigning myself that it is hopeless now, I hide for a while between the sliding door and the wicker trunk and watch what he will do.
-- いよいよ来たな: The な is a remark to oneself on noticing something. With いよいよ it means 'so, he has finally come', as the cat's direct thought.
-- こうなってはもう: ては here introduces a condition with a bad outcome: 'now that it has come to this'. It almost always leads to something like 駄目だ.
-- 動静を窺がう: A stiff expression, 'to observe the movements (of an enemy)', which sounds like a military report. It dignifies what is simply hiding.
 
 ## 5:3450
 陰士の足音は寝室の障子の前へ来てぴたりと已む。
-> The prowler's footsteps come up to the front of the bedroom shoji and stop dead.
-- ぴたりと已む: ぴたりと describes something stopping at once and completely. 已む is an older spelling of 止む, used for things that cease by themselves, so the sound stops rather than the man.
 
 ## 5:3473
 吾輩は息を凝らして、この次は何をするだろうと一生懸命になる。
-> I hold my breath, intent with all my might on what he will do next.
 
 ## 5:3503
 あとで考えたが鼠を捕る時は、こんな気分になれば訳はないのだ、魂が両方の眼から飛び出しそうな勢である。
-> I thought afterwards that if I could only feel like this when catching mice, it would be no trouble at all; such was the intensity that my soul seemed about to leap out of both my eyes.
-- 訳はない: Here the idiom 'it is easy, there is nothing to it', not 'there is no reason' or 'it cannot be'. Earlier in the novel the cat has failed to catch any mice, which is why he makes the comparison.
-- 勢: Read いきおい. With そうな before it, it means 'with such force that … seems about to happen', a vivid way to express degree.
 
 ## 5:3553
 陰士の御蔭で二度とない悟を開いたのは実にありがたい。
-> I am truly grateful that, thanks to the prowler, I attained an enlightenment that will not come twice.
-- 御蔭で: Gives credit for a good result. Thanking a burglar for it is ironic, and the 陰 of 陰士 is close to the かげ in this word.
-- 悟を開いた: 悟りを開く is the Buddhist phrase for attaining enlightenment. The cat applies it to a hint about catching mice.
 
 ## 5:3579
 たちまち障子の桟の三つ目が雨に濡れたように真中だけ色が変る。
-> All at once the third pane of the shoji lattice changes colour just in the middle, as if wetted by rain.
 
 ## 5:3609
 それを透して薄紅なものがだんだん濃く写ったと思うと、紙はいつか破れて、赤い舌がぺろりと見えた。
-> Through it something pale crimson showed, growing gradually deeper, and then before I knew it the paper had torn and a red tongue poked into view.
-- と思うと: Not 'I think': …たと思うと means 'no sooner had … than', with one event following quickly on another. It conveys the watcher being unable to keep up.
-- いつか: Here 'before one notices', like いつの間にか, not 'someday'.
-- ぺろりと: Mimetic word for a tongue flicking out. The man is wetting the paper with his tongue to make a peephole silently, and the word makes the menace slightly comic.
 
 ## 5:3656
 舌はしばしの間に暗い中に消える。
-> The tongue disappears into the darkness in a short while.
 
 ## 5:3672
 入れ代って何だか恐しく光るものが一つ、破れた孔の向側にあらわれる。
-> In its place, something frighteningly bright appears on the other side of the torn hole.
-- 何だか恐しく光るもの: 恐しく is an adverb here: 'terribly, awfully' bright, with a real hint of fear left in it. 何だか shows that the cat cannot yet tell what it is.
 
 ## 5:3705
 疑いもなく陰士の眼である。
-> It is without doubt the prowler's eye.
-- 疑いもなく: A written-style adverbial, 'without any doubt'. With the plain である it closes the build-up of the previous sentences like a formal verdict.
 
 ## 5:3718
 妙な事にはその眼が、部屋の中にある何物をも見ないで、ただ柳行李の後に隠れていた吾輩のみを見つめているように感ぜられた。
-> Strangely enough, I felt as though that eye looked at nothing else in the room, but was staring solely at me, hidden behind the wicker trunk.
-- 妙な事には: Adjective + ことに(は) at the head of a sentence gives the speaker's reaction before the fact itself: 'the strange thing is that …'.
-- のみを: The formal written counterpart of だけ. With ただ before it, it doubles the sense of 'me and only me'.
-- 感ぜられた: From 感ずる, the older form of 感じる, in the spontaneous れる form: 'it felt to me that'. The feeling arises by itself, so the cat does not claim it as fact.
 
 ## 5:3777
 一分にも足らぬ間ではあったが、こう睨まれては寿命が縮まると思ったくらいである。
-> It lasted less than a minute, but I actually thought that being glared at like this would shorten my life.
-- 一分にも足らぬ: 足らぬ is 足りない in its older form (足る + ぬ). にも adds 'not even as much as'.
-- 睨まれては: ては gives a condition the speaker finds unbearable: 'if one is going to be glared at like this'. A neutral と or たら would lose the protest.
 
 ## 5:3816
 もう我慢出来んから行李の影から飛出そうと決心した時、寝室の障子がスーと明いて待ち兼ねた陰士がついに眼前にあらわれた。
-> Just as I made up my mind to spring out from behind the trunk because I could bear it no longer, the bedroom shoji slid smoothly open and the long-awaited prowler at last appeared before my eyes.
-- 待ち兼ねた: ます-stem + かねる means 'to be unable to'; 待ち兼ねる is 'to be unable to wait any longer'. It is normally said of a welcome guest, so it is ironic for a burglar.
-- スーと明いて: スー suggests a smooth, almost soundless slide. The intransitive 明く makes the door seem to open by itself, as the cat sees it from inside.
 
 ## 5:3876
 吾輩は叙述の順序として、不時の珍客なる泥棒陰士その人をこの際諸君に御紹介するの栄誉を有する訳であるが、その前ちょっと卑見を開陳してご高慮を煩わしたい事がある。
-> In the natural order of my narrative, I should now have the honour of introducing to you, gentlemen, this unexpected and rare visitor, the burglar himself; but before that there is a matter on which I should like to set forth my humble view and trouble you for your kind consideration.
-- 御紹介するの栄誉を有する: The style of a formal public speech. する directly followed by の + noun is a pattern taken from Chinese-style prose; modern Japanese would say 紹介する栄誉.
-- 卑見を開陳して: 卑見 is a humble word for one's own opinion, and 開陳 is 'to set forth' views, as in a parliament. The cat is parodying an orator.
-- ご高慮を煩わしたい: 高慮 is an honorific for the listener's thought, and 煩わす is 'to trouble someone for'. The whole means 'please think about this', at the most ceremonious level.
 
 ## 5:3955
 古代の神は全智全能と崇められている。
-> The gods of ancient times are revered as all-knowing and all-powerful.
 
 ## 5:3973
 ことに耶蘇教の神は二十世紀の今日までもこの全智全能の面を被っている。
-> The Christian God in particular wears this mask of omniscience and omnipotence even to this day in the twentieth century.
-- 面を被っている: To wear a mask, with the suggestion of hiding one's true nature. The choice of 被る already signals the cat's doubt, before he makes any argument.
-- 耶蘇教: An old name for Christianity, from the Chinese rendering of 'Jesus'. キリスト教 is the modern word.
 
 ## 5:4007
 しかし俗人の考うる全智全能は、時によると無智無能とも解釈が出来る。
-> However, what ordinary people think of as omniscience and omnipotence can at times also be interpreted as ignorance and incompetence.
-- 考うる: The classical attributive form of 考える (考ふ). Such forms before a noun give the argument the sound of a learned essay.
-- 無智無能: Built to mirror 全智全能, swapping 全 ('all') for 無 ('no'). The neat reversal is what makes the paradox work in Japanese.
 
 ## 5:4040
 こう云うのは明かにパラドックスである。
-> This is clearly a paradox.
 
 ## 5:4059
 しかるにこのパラドックスを道破した者は天地開闢以来吾輩のみであろうと考えると、自分ながら満更な猫でもないと云う虚栄心も出るから、是非共ここにその理由を申し上げて、猫も馬鹿に出来ないと云う事を、高慢なる人間諸君の脳裏に叩き込みたいと考える。
-> And yet, when I consider that I am probably the only one since the creation of heaven and earth to have put this paradox into words, I feel a certain vanity that I am not such a bad cat after all, and so I should very much like to state my reasons here and hammer into the brains of you haughty humans the fact that cats are not to be made light of.
-- しかるに: A stiff written conjunction, 'and yet, nevertheless'. It belongs to formal argument, in keeping with the cat's lecture.
-- 満更な猫でもない: 満更…でもない means 'not altogether bad', and usually hides real satisfaction. The cat is pretending to be modest.
-- 高慢なる: なる is the classical form of な. Next to the polite 諸君, it makes the insult sound like formal oratory.
 
 ## 5:4178
 天地万有は神が作ったそうな、して見れば人間も神の御製作であろう。
-> They say God made everything in the universe; if so, human beings too must be God's handiwork.
-- 作ったそうな: そうな at the end of a sentence is an older form of hearsay そうだ, familiar from folk tales. It makes the creation sound like a story someone told the cat.
-- して見れば: A conjunction, 'if that is so, then'. It draws a conclusion from what was just said; して見ると later in the passage is the same.
-- 御製作: The honorific 御 is for God as the maker. Together with 製作, a word for manufacturing goods, it makes humans sound like a product.
 
 ## 5:4210
 現に聖書とか云うものにはその通りと明記してあるそうだ。
-> In fact, I hear that it is stated just so in something called the Bible.
-- 聖書とか云うもの: とかいう shows that the speaker knows the name only vaguely, or is keeping his distance. Here it is faintly dismissive of a sacred book.
 
 ## 5:4237
 さてこの人間について、人間自身が数千年来の観察を積んで、大に玄妙不思議がると同時に、ますます神の全智全能を承認するように傾いた事実がある。
-> Now, regarding these human beings, there is a fact which, through observations accumulated by humans themselves over several thousand years, has made them marvel greatly and at the same time has inclined them more and more to acknowledge God's omniscience and omnipotence.
-- 不思議がる: がる turns a feeling into outwardly shown behaviour, so it is used of others. The cat is observing humans from outside as a species.
-- と同時に: Literally 'at the same time as', used to join two aspects of one thing. The cat uses it to show that wonder and belief grew together.
 
 ## 5:4306
 それは外でもない、人間もかようにうじゃうじゃいるが同じ顔をしている者は世界中に一人もいない。
-> It is simply this: swarms of humans though there are, no two in the whole world have the same face.
-- それは外でもない: 'It is none other than this': a rhetorical formula that announces the point and makes the listener wait for it.
-- うじゃうじゃ: Mimetic word for a mass of small creatures swarming, typically insects or maggots. Used of people, it shows how they look to the cat.
 
 ## 5:4352
 顔の道具は無論極っている、大さも大概は似たり寄ったりである。
-> The components of the face are of course fixed, and their sizes too are mostly much the same.
-- 顔の道具: 道具 means 'tools', but it was also used for the features of a face. It suits the cat's talk of faces as things assembled from parts.
-- 似たり寄ったり: A set phrase, 'much of a muchness'. The たり…たり pattern is frozen here, and the tone is mildly belittling: no real difference worth mentioning.
 
 ## 5:4382
 換言すれば彼等は皆同じ材料から作り上げられている、同じ材料で出来ているにも関らず一人も同じ結果に出来上っておらん。
-> In other words, they are all made up from the same materials, and in spite of being made from the same materials, not one of them has turned out the same.
-- にも関らず: 'In spite of', stronger and more formal than のに. It stresses the logical contradiction, not the speaker's disappointment.
-- おらん: おらない contracted, here simply equal to いない in 出来上っていない. It gives an older gentleman's tone, and is not humble here.
 
 ## 5:4439
 よくまああれだけの簡単な材料でかくまで異様な顔を思いついた者だと思うと、製造家の伎倆に感服せざるを得ない。
-> When I think how well he did to come up with such odd and varied faces from such simple materials, I cannot help admiring the maker's skill.
-- よくまあ: よく(も)まあ expresses amazement that someone managed to do something. It can be praise or irony, and here it keeps a little of both.
-- かくまで: The literary form of こんなにまで, 'to this extent'.
-- せざるを得ない: 'Cannot help but do': the classical negative ざる plus を得ない. It implies that the facts compel the admiration, whatever the speaker would prefer.
 
 ## 5:4492
 よほど独創的な想像力がないとこんな変化は出来んのである。
-> Such variety could not be produced without a highly original imagination.
-- よほど: 'To a considerable degree', used when judging from evidence. With ないと it means 'unless it were really quite …'.
 
 ## 5:4520
 一代の画工が精力を消耗して変化を求めた顔でも十二三種以外に出る事が出来んのをもって推せば、人間の製造を一手で受負った神の手際は格別な者だと驚嘆せざるを得ない。
-> Judging from the fact that even the faces an artist produces by spending a lifetime's energy in search of variety cannot go beyond twelve or thirteen types, one cannot but marvel that the skill of God, who undertook the manufacture of humans single-handed, is something exceptional.
-- をもって推せば: をもって is a formal 'by means of, on the basis of', and 推す here is 'to infer'. The whole means 'if we judge from the fact that'.
-- 一手で受負った: 一手に(で)引き受ける is 'to take on entirely by oneself', and 請け負う is a contractor's word. God is presented as a builder who won the whole contract.
 
 ## 5:4599
 到底人間社会において目撃し得ざる底の伎倆であるから、これを全能的伎倆と云っても差し支えないだろう。
-> Since it is a skill of a kind that can never be witnessed in human society, there is probably no harm in calling it an almighty skill.
-- 目撃し得ざる底の: し得ざる is the classical 'cannot do' (得る + ざる). 底の, read ていの, is a Chinese-derived expression for 'of the kind that', found only in stiff writing.
-- 差し支えない: 'There is no objection to': it permits a statement without fully endorsing it. The cat is leaving himself room for the counter-argument.
 
 ## 5:4648
 人間はこの点において大に神に恐れ入っているようである、なるほど人間の観察点から云えばもっともな恐れ入り方である。
-> On this point humans seem to be greatly in awe of God, and indeed, from the human point of view, that awe is quite reasonable.
-- 恐れ入って: 恐れ入る covers being overawed and admitting defeat, and is also an everyday polite phrase of thanks or apology. That everyday echo makes the reverence sound slightly comic.
 
 ## 5:4704
 しかし猫の立場から云うと同一の事実がかえって神の無能力を証明しているとも解釈が出来る。
-> From the cat's standpoint, however, the same fact can be interpreted as proving, on the contrary, God's incompetence.
-- かえって: Signals a result opposite to the expected one: 'if anything, the reverse'. It is the hinge of the cat's whole argument and returns several times below.
 
 ## 5:4747
 もし全然無能でなくとも人間以上の能力は決してない者であると断定が出来るだろうと思う。
-> Even if he is not utterly incompetent, I think one can conclude that he has no ability whatever beyond that of humans.
-- もし全然無能でなくとも: なくとも is the literary なくても. 全然 means 'completely' here; in this period it was used freely without a negative, so it modifies 無能: 'completely incompetent'.
 
 ## 5:4789
 神が人間の数だけそれだけ多くの顔を製造したと云うが、当初から胸中に成算があってかほどの変化を示したものか、または猫も杓子も同じ顔に造ろうと思ってやりかけて見たが、とうてい旨く行かなくて出来るのも出来るのも作り損ねてこの乱雑な状態に陥ったものか、分らんではないか。
-> They say God manufactured as many faces as there are people, but did he have a plan in mind from the start and so bring about this much variety, or did he set to work meaning to give every Tom, Dick and Harry the same face, find that it simply would not go well, and botch one after another until he landed in this disorderly state? We cannot tell, can we?
-- 猫も杓子も: An idiom, literally 'cats and ladles alike', meaning 'everybody and anybody', with some contempt. It is amusing from a cat, who uses it here of humans.
-- 出来るのも出来るのも: Repeating noun + も means 'one after another, every single one'. It gives the picture of an endless row of failures.
-- 作り損ねて: ます-stem + 損ねる, 'to fail in doing, to botch'. The attempt was made and came out wrong, unlike できない, which only says it was impossible.
-- 分らんではないか: ではないか is not a real question. It presses the listener to agree: 'surely we cannot know, can we?'
 
 ## 5:4920
 彼等顔面の構造は神の成功の紀念と見らるると同時に失敗の痕迹とも判ぜらるるではないか。
-> Can the structure of their faces not be seen as a monument to God's success and at the same time be judged a trace of his failure?
-- 見らるる: The classical attributive form of 見られる; 判ぜらるる later in the sentence is the same form of 判ぜられる. The matching pair gives the sentence the balance of formal rhetoric.
 
 ## 5:4962
 全能とも云えようが、無能と評したって差し支えはない。
-> One could call it omnipotence, but there is equally no harm in judging it incompetence.
-- 云えようが: 言える + よう + が: 'one may well say …, but'. The volitional form here expresses supposition, and concedes the point only to set the other view beside it.
 
 ## 5:4988
 彼等人間の眼は平面の上に二つ並んでいるので左右を一時に見る事が出来んから事物の半面だけしか視線内に這入らんのは気の毒な次第である。
-> Since the eyes of these humans are set two abreast on a flat surface, they cannot see left and right at once, and it is a pity that only one side of things enters their field of vision.
-- 気の毒な次第である: 次第 as a noun means 'circumstances, state of affairs'. …次第である is a formal way to close a report, so the cat's pity sounds official and condescending.
 
 ## 5:5053
 立場を換えて見ればこのくらい単純な事実は彼等の社会に日夜間断なく起りつつあるのだが、本人逆せ上がって、神に呑まれているから悟りようがない。
-> Seen from another standpoint, facts as simple as this are occurring in their society day and night without a break, but the people concerned are carried away and overawed by God, so they have no way of realizing it.
-- 起りつつある: つつある is a written form for a change or process under way. It is more formal than ている and stresses continuing development.
-- 神に呑まれている: 呑まれる, 'to be swallowed', is used figuratively for being overwhelmed by an opponent or an atmosphere, so that one cannot think straight.
-- 悟りようがない: ます-stem + ようがない: 'there is no way to'. It blames the situation and not lack of effort: in their state they could not possibly notice.
 
 ## 5:5122
 製作の上に変化をあらわすのが困難であるならば、その上に徹頭徹尾の模傚を示すのも同様に困難である。
-> If it is difficult to show variety in what one makes, it is equally difficult to show thoroughgoing imitation in it.
-- 徹頭徹尾: A four-character idiom, 'from head to tail', meaning 'thoroughly'. Used with の it describes a copy that is exact in every detail.
 
 ## 5:5170
 ラファエルに寸分違わぬ聖母の像を二枚かけと注文するのは、全然似寄らぬマドンナを双幅見せろと逼ると同じく、ラファエルにとっては迷惑であろう、否同じ物を二枚かく方がかえって困難かも知れぬ。
-> To order Raphael to paint two pictures of the Holy Mother without a hair's breadth of difference would be as much of a nuisance to him as pressing him to show a pair of Madonnas that are not alike at all; no, painting the same thing twice might actually be the harder.
-- 寸分違わぬ: 寸 and 分 are tiny units of length, so 'not differing by an inch or a fraction'. It is a set phrase for a perfect likeness.
-- 否: Read いな: 'no, rather'. The speaker corrects himself in order to make a stronger claim, a device of speeches and essays.
-- かも知れぬ: The literary form of かもしれない. The cat keeps the claim tentative while clearly believing it.
 
 ## 5:5262
 弘法大師に向って昨日書いた通りの筆法で空海と願いますと云う方がまるで書体を換えてと注文されるよりも苦しいかも分らん。
-> To ask Kōbō Daishi to please write 'Kūkai' with the same brushwork as yesterday may be harder on him than to be asked to change the style completely.
-- 空海と願います: Kūkai is Kōbō Daishi's own name, and he was one of Japan's most celebrated calligraphers. The request is for his signature, twice the same, put in the polite words a customer might use.
 
 ## 5:5320
 人間の用うる国語は全然模傚主義で伝習するものである。
-> The languages humans use are learned entirely on the principle of imitation.
-- 国語: Here 'the language of a country, one's native tongue' in general, not Japanese as a school subject.
 
 ## 5:5346
 彼等人間が母から、乳母から、他人から実用上の言語を習う時には、ただ聞いた通りを繰り返すよりほかに毛頭の野心はないのである。
-> When these humans learn practical language from their mothers, their nurses and other people, they have not the least ambition beyond repeating just what they have heard.
-- よりほかに: With a negative, 'nothing other than'. It narrows the possibilities to one: mere repetition.
-- 毛頭: Literally 'a hair's tip', always used with a negative: 'not in the slightest'. It is stiffer and more emphatic than 少しも.
 
 ## 5:5407
 出来るだけの能力で人真似をするのである。
-> They mimic others to the best of their ability.
-- 人真似: 'Mimicking other people', a homelier and less flattering word than the learned 模傚 used around it. It also calls to mind 猿の人真似, a monkey aping humans.
 
 ## 5:5427
 かように人真似から成立する国語が十年二十年と立つうち、発音に自然と変化を生じてくるのは、彼等に完全なる模傚の能力がないと云う事を証明している。
-> That a language thus formed from mimicry naturally undergoes changes in pronunciation as ten or twenty years go by proves that they do not have the capacity for perfect imitation.
-- 立つうち: うち(に) marks a change that comes about during a period without anyone intending it. It fits with 自然と, 'of itself'.
-- 完全なる: The classical form of 完全な. It is used for emphasis in formal argument.
 
 ## 5:5498
 純粋の模傚はかくのごとく至難なものである。
-> Pure imitation is as extremely difficult as this.
-- かくのごとく: The literary equivalent of このように. It sums up the preceding argument in the manner of a treatise.
 
 ## 5:5519
 従って神が彼等人間を区別の出来ぬよう、悉皆焼印の御かめのごとく作り得たならばますます神の全能を表明し得るもので、同時に今日のごとく勝手次第な顔を天日に曝らさして、目まぐるしきまでに変化を生ぜしめたのはかえってその無能力を推知し得るの具ともなり得るのである。
-> Accordingly, had God been able to make humans indistinguishable, every one of them like an Okame face stamped with a branding iron, it would have demonstrated his omnipotence all the more; and at the same time, his having exposed to the sun such faces as we have today, each just as it pleases, and having produced a variety positively dizzying, can on the contrary serve as a means of inferring his incompetence.
-- 御かめ: Okame is the comic mask of a round-cheeked, flat-nosed woman. An image burned on with a single iron comes out identical every time, hence the comparison.
-- ごとく: The literary form of ように. It appears twice, in 御かめのごとく ('like') and 今日のごとく ('as today'), in keeping with the essay style.
-- 目まぐるしきまでに: までに after an adjective means 'to the point of being'. 目まぐるしき is the classical attributive form of 目まぐるしい.
-- 生ぜしめた: しめる is the literary causative: 生ぜしめる is 生じさせる, 'to cause to arise'. It appears mainly in formal written argument.
 
 ## 5:5649
 吾輩は何の必要があってこんな議論をしたか忘れてしまった。
-> I have forgotten what need I had to make such an argument.
-- 何の必要があって: Question word + があって asks for the grounds of an action: 'having what need'. After pages of solemn logic, the sudden plain admission is the punchline.
 
 ## 5:5677
 本を忘却するのは人間にさえありがちの事であるから猫には当然の事さと大目に見て貰いたい。
-> Losing sight of where one started is something that often happens even among humans, so I would like you to be lenient and regard it as only natural in a cat.
-- 本を忘却する: 本 is read もと: 'the origin, the starting point', not 'book'. 忘却 is a heavy literary word for the ordinary 忘れる of the previous sentence.
-- 人間にさえありがち: がち marks a tendency, usually undesirable. With さえ ('even'), the cat pretends to rank humans above cats while excusing himself.
-- 大目に見て: An idiom, 'to look with big eyes', meaning to overlook a fault. The colloquial 当然の事さ just before it adds a breezy, shrugging tone.
 
 ## 5:5720
 とにかく吾輩は寝室の障子をあけて敷居の上にぬっと現われた泥棒陰士を瞥見した時、以上の感想が自然と胸中に湧き出でたのである。
-> At any rate, when I caught sight of the burglar who had opened the bedroom shoji and appeared all at once on the threshold, the above reflections welled up naturally in my breast.
-- ぬっと: Mimetic word for something large appearing suddenly and silently, close at hand. It gives the figure an eerie, looming quality.
-- 瞥見した: A literary word, 'to catch a glimpse of'. The joke is that the whole long theological argument is supposed to have come from one brief glance.
 
 ## 5:5781
 なぜ湧いた？
-> Why did they well up?
 
 ## 5:5787
 ――なぜと云う質問が出れば、今一応考え直して見なければならん。
-> ――If the question 'why' is raised, I shall have to think it over once more.
-- 今一応: 今 here means 'one more', as in 今一度, so the phrase is 'once more, just to be sure'. It is an old-fashioned equivalent of もう一度.
 
 ## 5:5818
 ――ええと、その訳はこうである。
-> ――Let me see, the reason is this.
-- ええと: A spoken filler used while thinking. Dropped into the lecture, it shows the speaker working out his reason on the spot.
 
 ## 5:5836
 吾輩の眼前に悠然とあらわれた陰士の顔を見るとその顔が――平常神の製作についてその出来栄をあるいは無能の結果ではあるまいかと疑っていたのに、それを一時に打ち消すに足るほどな特徴を有していたからである。
-> When I saw the face of the prowler who had calmly appeared before my eyes, that face――well, I had always suspected, regarding God's handiwork, that its results might be due to incompetence, but this face had features striking enough to sweep that doubt away at a stroke.
-- 悠然と: 'Calm and unhurried', a word for a person of great composure. It contrasts with the furtiveness expected of a burglar.
-- あるいは: Not 'or' here but 'perhaps, possibly', working together with ではあるまいか.
-- ではあるまいか: まい is a negative conjecture, so literally 'would it not be?'. It is the literary version of ではないだろうか and puts forward a suspicion cautiously.
-- 足るほどな: に足る means 'sufficient to, worthy of'. ほどな in place of modern ほどの is an older usage.
 
 ## 5:5935
 特徴とはほかではない。
-> The feature is none other than this.
-- ほかではない: A formula that announces something important without yet saying it, like それは外でもない earlier. It delays the revelation for one more sentence.
 
 ## 5:5946
 彼の眉目がわが親愛なる好男子水島寒月君に瓜二つであると云う事実である。
-> It is the fact that his features are the very image of my dear friend, the handsome Mr. Kangetsu Mizushima.
-- 眉目: 'Eyebrows and eyes', a literary word for the face, used especially of good looks, as in 眉目秀麗.
-- 瓜二つ: 'Like two halves of a melon', the idiom for two people who look exactly alike. It is the direct answer to the claim that no two faces are the same.
-- わが親愛なる: 'My dear', the wording of letters and speeches. The cat speaks of his master's former student as his own friend.
 
 ## 5:5981
 吾輩は無論泥棒に多くの知己は持たぬが、その行為の乱暴なところから平常想像して私かに胸中に描いていた顔はないでもない。
-> I do not, of course, have many acquaintances among burglars, but from the violence of what they do I had, in my ordinary imaginings, privately drawn a sort of face in my mind.
-- 多くの知己は持たぬが: 知己 is a dignified word for a close acquaintance. The は of partial denial hints that he may have a few, which is part of the joke.
-- ないでもない: A double negative, 'it is not that there is none'. It admits something reluctantly or vaguely, weaker than a plain ある.
 
 ## 5:6039
 小鼻の左右に展開した、一銭銅貨くらいの眼をつけた、毬栗頭にきまっていると自分で勝手に極めたのであるが、見ると考えるとは天地の相違、想像は決して逞くするものではない。
-> I had decided for myself that he was sure to have nostrils spread out to left and right, eyes the size of one-sen copper coins and a close-cropped bristly head, but seeing and imagining are as different as heaven and earth; one should never give free rein to the imagination.
-- 毬栗頭: 毬栗 is a chestnut in its spiky burr, so the word pictures closely cropped, bristling hair. It was associated with rough men and students.
-- 自分で勝手に極めた: 勝手に is 'on one's own, without grounds or permission'. The cat admits that the image was purely his own invention.
-- 逞くするものではない: Verb + ものではない states a general lesson: 'one should not'. 想像を逞しくする is a set phrase for letting the imagination run wild.
 
 ## 5:6121
 この陰士は背のすらりとした、色の浅黒い一の字眉の、意気で立派な泥棒である。
-> This prowler is a stylish and splendid burglar, slender and tall, swarthy, with eyebrows in a straight line.
-- 一の字眉: Eyebrows shaped like the character 一, that is, straight and level. It was a mark of a manly, handsome face.
-- 意気: Written with the characters for 'spirit', but here it is 粋 (いき), the Edo ideal of smart, understated style. It is unexpected praise for a burglar.
 
 ## 5:6158
 年は二十六七歳でもあろう、それすら寒月君の写生である。
-> He must be twenty-six or twenty-seven, and even in that he is a copy of Kangetsu.
-- 写生: 'Sketching from life', a term from painting. It was also the slogan of the literary circle around Masaoka Shiki, in whose magazine this novel appeared, and it continues the image of God as an artist.
 
 ## 5:6185
 神もこんな似た顔を二個製造し得る手際があるとすれば、決して無能をもって目する訳には行かぬ。
-> If God has the skill to manufacture two faces as alike as this, he can by no means be regarded as incompetent.
-- 無能をもって目する: AをもってBを目する is a stiff written pattern, 'to regard B as A'. 目する is read もくする.
-- 訳には行かぬ: わけにはいかない says that circumstances or reason do not allow something. Here logic forbids it, so the cat has to withdraw his own theory.
 
 ## 5:6230
 いや実際の事を云うと寒月君自身が気が変になって深夜に飛び出して来たのではあるまいかと、はっと思ったくらいよく似ている。
-> In fact, to tell the truth, the likeness is so great that for a moment I was startled into wondering whether Kangetsu himself had gone out of his mind and come rushing out in the dead of night.
-- はっと: Mimetic word for the jolt of a sudden realization or alarm. It places the thought in a single startled instant.
-- あるまいか: のではあるまいか is the literary のではないだろうか. It voices a suspicion that the speaker half believes.
 
 ## 5:6289
 ただ鼻の下に薄黒く髯の芽生えが植え付けてないのでさては別人だと気が付いた。
-> Only, since there was no dusky sprouting of moustache planted under his nose, I realized that this was a different person.
-- 植え付けてない: 植え付けていない, or 'has not been planted': the word is for seedlings in a field. It keeps up the idea of a face as something assembled by a maker.
-- さては: Marks a sudden inference from evidence: 'so then, it must be that …'. It is the typical word for the moment someone sees through a situation.
 
 ## 5:6326
 寒月君は苦味ばしった好男子で、活動小切手と迷亭から称せられたる、金田富子嬢を優に吸収するに足るほどな念入れの製作物である。
-> Kangetsu is a handsome man of the ruggedly masculine sort, a carefully finished product amply capable of absorbing Miss Tomiko Kaneda, whom Meitei has called a walking cheque.
-- 苦味ばしった: ばしる/ばしった after a noun means 'having an air of'. 苦味ばしった is a fixed compliment for a man with stern, manly good looks.
-- 活動小切手: Meitei's joke about Tomiko, a rich businessman's daughter: a cheque that moves about by itself. The phrase describes her, not Kangetsu.
-- 念入れの: From 念を入れる, 'to take great care'; the modern form is 念入りの. With 製作物, it treats Kangetsu as one of God's better pieces of work.
 
 ## 5:6387
 しかしこの陰士も人相から観察するとその婦人に対する引力上の作用において決して寒月君に一歩も譲らない。
-> However, judging from his looks, this prowler too is in no way a step behind Kangetsu in the action of his attractive force upon that lady.
-- 引力上の作用において: Mock-scientific language: romantic attraction is described as gravitational force. It also suits Kangetsu, who is a physicist.
-- 一歩も譲らない: 'Does not yield a single step', an idiom for being fully a rival's equal. It turns the comparison into a contest.
 
 ## 5:6437
 もし金田の令嬢が寒月君の眼付や口先に迷ったのなら、同等の熱度をもってこの泥棒君にも惚れ込まなくては義理が悪い。
-> If the Kaneda daughter was captivated by Kangetsu's eyes and way of talking, it would be a breach of obligation not to fall for this burglar with an equal degree of heat.
-- 口先: Often negative: words that are only on the lips, glib talk. It slyly suggests what sort of charm won her.
-- 惚れ込まなくては義理が悪い: なくては + a negative judgement: 'it will not do unless she …'. 義理が悪い is 'to fail in one's social duty', which is absurd when applied to falling in love.
 
 ## 5:6492
 義理はとにかく、論理に合わない。
-> Leaving obligation aside, it would not be logical.
-- はとにかく: XはとにかくY sets X aside so as to focus on Y. The cat also puts 義理 and 論理 side by side, two words that share the 理 of 'reason'.
 
 ## 5:6508
 ああ云う才気のある、何でも早分りのする性質だからこのくらいの事は人から聞かんでもきっと分るであろう。
-> Being so quick-witted and of a nature to grasp anything at once, she will surely understand this much without having to be told by others.
-- 聞かんでも: The colloquial 聞かないでも, 'even without hearing'. The ん negative appears here in a spoken-style form.
 
 ## 5:6558
 して見ると寒月君の代りにこの泥棒を差し出しても必ず満身の愛を捧げて琴瑟調和の実を挙げらるるに相違ない。
-> That being so, even if this burglar were offered in Kangetsu's place, she would without doubt devote her whole heart's love to him and achieve true conjugal harmony.
-- 琴瑟調和の実を挙げ: 琴 and 瑟 are two stringed instruments played in tune, a classical Chinese image for a happy marriage. 実を挙げる is 'to produce real results', a phrase suited to official reports.
-- に相違ない: A stiffer written version of に違いない. It presents a wild guess as a firm conclusion.
 
 ## 5:6609
 万一寒月君が迷亭などの説法に動かされて、この千古の良縁が破れるとしても、この陰士が健在であるうちは大丈夫である。
-> Even if by some chance Kangetsu should be swayed by the preaching of Meitei and others, and this match of a thousand years should be broken off, all will be well so long as this prowler is alive and healthy.
-- 万一: 'One in ten thousand': introduces an unlikely and unwelcome possibility, and pairs with としても later in the sentence.
-- 説法: Properly a Buddhist sermon. Used of the frivolous Meitei, it is an ironic word for his unasked-for advice.
-- 健在であるうちは: うちは means 'as long as (the state lasts)', implying that things may change afterwards. 健在 is what one says of a respected elder, not of a thief.
 
 ## 5:6665
 吾輩は未来の事件の発展をここまで予想して、富子嬢のために、やっと安心した。
-> Having foreseen the development of future events thus far, I at last felt easy on Tomiko's behalf.
-- やっと: Implies relief after a period of worry. The cat had no reason to worry at all, and has only now invented the problem and solved it.
 
 ## 5:6702
 この泥棒君が天地の間に存在するのは富子嬢の生活を幸福ならしむる一大要件である。
-> The existence of this burglar between heaven and earth is one great requirement for making Tomiko's life happy.
-- 幸福ならしむる: なら (classical なり) + しむる, the literary causative: 'to cause to be happy', modern 幸福にさせる. The solemn form crowns a ridiculous conclusion.
 
 ## 5:6743
 陰士は小脇になにか抱えている。
-> The prowler is carrying something under his arm.
-- 小脇に: 小 does not mean the armpit is small. 小脇に抱える is a set phrase for holding something lightly tucked under one arm.
 
 ## 5:6758
 見ると先刻主人が書斎へ放り込んだ古毛布である。
-> Looking, I see it is the old blanket that my master threw into the study a while ago.
-- 放り込んだ: 放る + 込む, 'to toss into'. The careless verb shows how little the blanket is worth, and so how poor the thief's haul is.
 
 ## 5:6781
 唐桟の半纏に、御納戸の博多の帯を尻の上にむすんで、生白い脛は膝から下むき出しのまま今や片足を挙げて畳の上へ入れる。
-> In a short coat of striped cotton, with a grey-blue Hakata sash tied over his hips, his pale shins bare from the knee down, he now lifts one foot and puts it in onto the tatami.
-- 唐桟: A fine striped cotton cloth, originally imported and favoured by stylish Edo townsmen. Together with the Hakata sash it shows that this burglar dresses with taste.
-- 御納戸: Short for 御納戸色, a dull greyish blue. It names the colour of the sash, not a storeroom.
-- 今や: 'Now, at this very moment', more dramatic than 今. It sounds like a storyteller at the climax of a scene.
 
 ## 5:6838
 先刻から赤い本に指を噛まれた夢を見ていた、主人はこの時寝返りを堂と打ちながら「寒月だ」と大きな声を出す。
-> My master, who had been dreaming for some time that his finger was being bitten by the red book, at this moment rolls over with a thud and cries out in a loud voice, 'It's Kangetsu!'
-- 堂と: どうと, a sound word for something heavy falling. The characters are used only for their sound.
-- 寒月だ: The timing is the joke: the cat has just noted the burglar's likeness to Kangetsu, and the sleeping master shouts that very name. だ makes it sound like an identification.
 
 ## 5:6890
 陰士は毛布を落して、出した足を急に引き込ます。
-> The prowler drops the blanket and hastily draws back the foot he had put forward.
-- 引き込ます: An older form of 引っ込める, 'to pull back in'. It is the causative-like す form of 引き込む, not the polite ます.
 
 ## 5:6913
 障子の影に細長い向脛が二本立ったまま微かに動くのが見える。
