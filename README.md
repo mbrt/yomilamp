@@ -69,6 +69,8 @@ uv run python -m pytest
 
 The browser tests need Chrome and are skipped without it. No test sends anything to the Claude API.
 
+GitHub Actions runs all tests on each pull request.
+
 ## Licenses
 
 The dictionary is [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), the property of the Electronic Dictionary Research and Development Group, used under [its license](https://www.edrdg.org/edrdg/licence.html). The reader uses [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), from the commit in `yomilamp/static/vendor/foliate-js/VERSION`.

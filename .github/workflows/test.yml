@@ -1,0 +1,16 @@
+name: test
+
+on:
+  pull_request:
+  workflow_call: # deploy.yml runs the same tests before it publishes
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install uv==0.14.0
+      - run: uv run --locked python -m pytest -q
