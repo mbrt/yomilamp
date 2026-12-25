@@ -69,7 +69,7 @@ uv run python -m pytest
 
 The browser tests need Chrome and are skipped without it. No test sends anything to the Claude API.
 
-GitHub Actions runs all tests on each pull request.
+On each pull request, GitHub Actions runs all tests and builds the Docker image without publishing it.
 
 ## Licenses
 
