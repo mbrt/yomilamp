@@ -18,11 +18,7 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - run: pip install uv==0.14.0
-      - run: uv run --locked python -m pytest -q
+    uses: ./.github/workflows/test.yml
 
   publish:
     needs: test
