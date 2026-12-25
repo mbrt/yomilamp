@@ -73,13 +73,17 @@ const translateButton = (book, online) => {
   return button
 }
 
+const covers = new Map() // the covers from this device, so that they do not flicker when the list is drawn again
 const card = (book, here, online) => {
   const place = getPosition(book.id)
-  const cover = book.cover
+  const known = here && covers.get(book.id)
+  const cover = known || (book.cover
     ? el('img', { className: 'cover', alt: '', loading: 'lazy' })
-    : el('div', { className: 'cover', lang: 'ja', textContent: book.title })
-  if (book.cover && here) bookFile(book.id, '/cover').then(r => r.blob()).then(b => { cover.src = URL.createObjectURL(b) })
-  else if (book.cover) cover.src = `/api/books/${book.id}/cover`
+    : el('div', { className: 'cover', lang: 'ja', textContent: book.title }))
+  if (book.cover && here && !known) {
+    covers.set(book.id, cover)
+    bookFile(book.id, '/cover').then(r => r.blob()).then(b => { cover.src = URL.createObjectURL(b) })
+  } else if (book.cover && !here) cover.src = `/api/books/${book.id}/cover`
   const link = el('a', {}, cover,
     el('div', { className: 'title', lang: 'ja', textContent: book.title }),
     el('div', { className: 'meta', lang: 'ja', textContent: book.author }))
@@ -123,20 +127,42 @@ const decide = (status, question) => () => {
 document.getElementById('all-known').onclick = decide('known', n => `Mark all ${n} words as known?`)
 document.getElementById('none-known').onclick = decide('unknown', n => `Set all ${n} words back to unknown?`)
 
-const show = async () => {
-  const [r] = await Promise.all([fetch('/api/books', { signal: AbortSignal.timeout(4000) }).catch(() => null), load()])
-  const locked = r?.status === 401
-  if (r && !r.ok && !locked) return say(await problem(r), true)
-  const online = !!r && !locked, books = online ? await r.json() : read('library', [])
-  if (online) write('library', books)
+// Draw the books, and return the downloaded ones.
+const draw = async (books, online) => {
   const kept = await downloads()
   // The last book read comes first.
   books.sort((a, b) => (getPosition(b.id)?.time ?? 0) - (getPosition(a.id)?.time ?? 0))
   list.replaceChildren(...books.map(book => card(book, book.id in kept, online)))
-  say(!online ? 'No connection. The books on this device still open.' : books.length ? '' : 'No books yet. Add a DRM-free EPUB.')
-  if (locked) status.replaceChildren(el('a', { className: 'button', href: '/login', textContent: 'Enter the password' }))
   showWords()
-  if (!online) return
+  return kept
+}
+
+let connected = false // whether the list shows an answer of the server
+let latest, retry
+
+// Get the books from the server. Until it answers, the list on the page stays.
+const show = async () => {
+  clearTimeout(retry)
+  const attempt = latest = {}
+  const synced = load()
+  const r = await fetch('/api/books', { signal: AbortSignal.timeout(20000) }).catch(() => null)
+  const books = r?.ok ? await r.json().catch(() => null) : null
+  const reason = r && !r.ok && r.status !== 401 && await problem(r)
+  if (books) await synced
+  if (attempt !== latest) return // a newer attempt replaces this one
+  if (!books) {
+    if (connected) await draw(read('library', []), false)
+    connected = false
+    say(reason || 'No connection. The books on this device still open.', !!reason)
+    if (r?.status === 401) status.replaceChildren(el('a', { className: 'button', href: '/login', textContent: 'Enter the password' }))
+    // The browser does not report when only the way to the server comes back, such as a VPN.
+    else if (!document.hidden) retry = setTimeout(show, 15000)
+    return
+  }
+  connected = true
+  write('library', books)
+  const kept = await draw(books, true)
+  say(books.length ? '' : 'No books yet. Add a DRM-free EPUB.')
   // Follow the server: drop deleted books, and replace books that were imported again.
   for (const [id, old] of Object.entries(kept)) {
     const book = books.find(b => b.id === id)
@@ -177,6 +203,11 @@ upload(document.getElementById('import-file'), () => `/api/books/${chosen.id}/tr
 // The browser may show an old copy of this page after "back".
 addEventListener('online', () => show())
 addEventListener('pageshow', e => { if (e.persisted) show() })
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(retry)
+  else if (!connected) show()
+})
 
 applyTheme()
-show().catch(() => say('The server does not answer.', true))
+say('Connecting…')
+draw(read('library', []), false).then(show).catch(() => say('The server does not answer.', true))

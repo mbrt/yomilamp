@@ -258,6 +258,8 @@ The export is an Anki package with one card for each learning word. It reads the
 
 A service worker stores the app. When a file of the app changes, the browser installs the new copy in the background and uses it from the next page on. The browser stores each downloaded book with its dictionary entries, translations, grammar notes, and the user's word statuses. After a new import, the library page replaces the downloaded copy. Changes made offline wait in a queue with their time. When the server is reachable again, the latest change to each word or position wins.
 
+The pages never wait for the server to show what is on the device, because outside the tailnet a request can hang instead of failing. The library shows its saved list and connects in the background. After a failure, it tries again every 15 seconds while it is visible, and when the reader returns to it. A book opens at the position saved on the device. If the server then reports a newer position, the book goes there, unless the reader has already moved. Opening a book does not save a position.
+
 ### Access
 
 The app runs in the homelab cluster, behind the same ingress as the other apps:

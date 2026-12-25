@@ -208,24 +208,51 @@ const firstWord = range => {
   return [...doc.querySelectorAll('[data-o]')].find(e => at.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING && !e.contains(at) && e.dataset.o !== around?.dataset.o)
 }
 
-const onRelocate = ({ detail }) => {
+let automatic = false // the app goes to a place, not the reader
+let moved = false // whether the reader left the place where the book opened
+let still // where the page is, as long as the reader has not moved it
+
+const onRelocate = ({ detail: { reason } }) => {
+  const detail = view.lastLocation, layout = reason === 'anchor' // the same place after a new layout
   if (!Number.isFinite(detail.fraction)) return // the page has no layout yet, so its place is wrong
+  if (automatic || layout) still = view.renderer.start
   const index = view.renderer.getContents()[0]?.index
   const now = `${index}:${detail.location?.current}:${detail.fraction}`
   if (now === place) return // foliate-js also sends this after a tap that does not move the page
   place = now
-  closeSheet()
-  tapped = new Set()
+  if (!layout) {
+    closeSheet()
+    tapped = new Set()
+  }
   watchPage()
-  const [section, start] = lexicon.parts[index] ?? [index, 0]
-  let offset = start
-  const word = detail.range && firstWord(detail.range)
-  if (word) offset = +word.dataset.o
-  const old = getPosition(id)
-  // Opening a book does not move it, so it must not replace a newer position from another device.
-  if (old?.section !== section || old.offset !== offset) setPosition(id, { section, offset, fraction: detail.fraction })
   const chapter = [...$('chapter').options].findLast(o => +o.dataset.index <= index)
   if (chapter) chapter.selected = true
+  // Opening a book does not move it, so it must not replace a newer position from another device.
+  if (automatic || layout) return
+  moved = true
+  const [section, start] = lexicon.parts[index] ?? [index, 0]
+  const word = detail.range && firstWord(detail.range)
+  setPosition(id, { section, offset: word ? +word.dataset.o : start, fraction: detail.fraction })
+}
+
+const open = async position => {
+  const to = position && target(position)
+  automatic = true
+  try {
+    await (to ? view.renderer.goTo(to) : view.renderer.next())
+  } finally {
+    automatic = false
+  }
+}
+
+// The server answered after the book opened: show its words, and go to a newer position from another
+// device, unless the reader has moved, or is moving the page now.
+const follow = async opened => {
+  const stays = moved || view.renderer.start !== still
+  paint(view.renderer.getContents()[0].doc)
+  const newer = getPosition(id)
+  if (stays || !newer || !target(newer) || newer.section === opened?.section && newer.offset === opened.offset) return
+  await open(newer)
 }
 
 // --- settings ---
@@ -277,9 +304,9 @@ const chapters = async book => {
 
 const start = async () => {
   applyTheme()
+  const synced = load()
   const [info, blob, words, sentences] = await Promise.all([get('').then(r => r.json()), get('/book.epub').then(r => r.blob()), get('/lexicon').then(r => r.json()),
-    get('/translations').then(r => r.json()).catch(() => ({})), // a book downloaded by an older version has no such file
-    load(2000)])
+    get('/translations').then(r => r.json()).catch(() => ({}))]) // a book downloaded by an older version has no such file
   lexicon = words
   translations = sentences
   document.title = $('title').textContent = info.title
@@ -293,14 +320,14 @@ const start = async () => {
     doc.addEventListener('click', e => onClick(doc, e))
     doc.addEventListener('keydown', onKey)
   })
-  view.addEventListener('relocate', onRelocate)
+  view.renderer.addEventListener('relocate', onRelocate) // the event of the view has no reason
   view.renderer.setAttribute('max-column-count', '1')
   $('chapter').replaceChildren(...await chapters(book))
   apply()
-  const saved = getPosition(id), to = saved && target(saved)
-  if (to) await view.renderer.goTo(to)
-  else await view.renderer.next()
+  const saved = getPosition(id)
+  await open(saved)
   $('message').hidden = true
+  synced.then(() => follow(saved)).catch(console.error)
 }
 
 addEventListener('keydown', onKey)
