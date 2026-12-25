@@ -86,7 +86,7 @@ def open_book(page):
 
 
 def enter(page):
-    page.click("#books a")
+    page.click("#books a[href]")
     page.wait_for_selector("#message", state="hidden")
     page.wait_for_timeout(300)
 
@@ -160,7 +160,7 @@ FURIGANA = """word => { const d = document.querySelector('foliate-view').rendere
 
 
 def saved(page):
-    wait_until(page, "() => { const o = JSON.parse(localStorage.outbox); return Object.values(o).every(kind => !Object.keys(kind).length) }")
+    wait_until(page, "() => { const o = JSON.parse(localStorage.outbox ?? '{}'); return Object.values(o).every(kind => !Object.keys(kind).length) }")
 
 
 def test_known_word_loses_furigana_everywhere(page):
@@ -314,7 +314,7 @@ def test_downloaded_book_works_without_the_server(page):
     keep(page)
     page.stop_server()
     page.reload()
-    assert "No connection" in page.inner_text("#status")
+    page.wait_for_selector("#status:has-text('No connection')")
     enter(page)
     tap(page, "読よんだ")
     assert "to read" in page.inner_text("#entries")
@@ -328,6 +328,98 @@ def test_downloaded_book_works_without_the_server(page):
     page.wait_for_selector("#books a[href]")
     saved(page)
     assert server_words(page) == {"読む": "known"}
+    stop()
+
+
+def test_downloaded_book_opens_at_once_when_requests_hang(page):
+    """Outside the tailnet, a request gets no answer and does not fail."""
+    upload(page)
+    keep(page)
+    page.reload()  # the service worker now controls the page
+    page.route("**/api/**", lambda route: None)
+    page.reload(wait_until="commit")
+    page.wait_for_selector("#books a[href]", timeout=1000)
+    assert page.inner_text("#status") == "Connecting…" and page.is_disabled(".translate")
+    page.click("#books a[href]", no_wait_after=True)
+    page.wait_for_url("**/read/*", wait_until="commit")
+    page.wait_for_selector("#message", state="hidden", timeout=1000)
+
+
+@pytest.mark.parametrize("moves", [False, True])
+def test_newer_position_that_arrives_late(page, moves):
+    """The book goes there, unless the reader has moved."""
+    turn = "document.querySelector('foliate-view').next()"
+    open_book(page)
+    for _ in range(4):
+        page.evaluate(turn)
+        page.wait_for_timeout(450)
+    saved(page)
+    newest = page.evaluate(WORDS)[0]["o"]
+    other = page.another_device()
+    other.wait_for_selector("#books a[href]")
+    other.evaluate("localStorage.removeItem('state')")
+    held, answers = [], []
+    other.route("**/api/sync", lambda route: route.continue_() if answers else held.append(route))
+    other.goto(page.url)
+    other.wait_for_selector("#message", state="hidden")
+    other.wait_for_timeout(700)
+    first = other.evaluate(WORDS)[0]["o"]
+    assert first < newest and not other.evaluate("localStorage.outbox")  # opening saves no position
+    if moves:
+        other.evaluate(turn)
+        other.wait_for_timeout(200)
+        here = other.evaluate(WORDS)[0]["o"]
+        assert first < here < newest
+    answers.append(True)
+    for route in held:
+        route.continue_()
+    other.wait_for_timeout(700)
+    assert other.evaluate(WORDS)[0]["o"] == (here if moves else newest)
+    if moves:
+        saved(other)
+    places = other.evaluate("fetch('/api/sync').then(r => r.json())")["positions"]
+    assert [p["offset"] for p in places.values()] == [here if moves else newest]
+
+
+def test_word_changed_during_a_sync_keeps_its_status(page):
+    open_book(page)
+    saved(page)
+    held = []
+
+    def hold(route):
+        if route.request.method == "GET":
+            held.append((route, route.fetch()))  # the answer does not have the change below
+        else:
+            route.continue_()
+    page.route("**/api/sync", hold)
+    page.reload()
+    page.wait_for_selector("#message", state="hidden")
+    page.wait_for_timeout(300)
+    tap(page, "読よんだ")
+    page.click("#status button[value=known]")
+    saved(page)
+    route, answer = held[0]
+    route.fulfill(response=answer)
+    page.wait_for_timeout(300)
+    assert not any(page.evaluate(FURIGANA, "読よんだ"))
+    assert page.evaluate("JSON.parse(localStorage.state).words") == {"読む": "known"}
+
+
+@pytest.mark.parametrize("returns", [False, True])
+def test_library_connects_again_on_its_own(page, returns):
+    upload(page)
+    page.evaluate("navigator.serviceWorker.ready.then(() => 0)")
+    page.clock.install()
+    page.stop_server()
+    page.reload()
+    page.wait_for_selector("#status:has-text('No connection')")
+    stop = page.start_server()
+    if returns:
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    else:
+        page.clock.fast_forward(16000)
+    page.wait_for_selector("#books a[href]")
+    assert page.inner_text("#status") == "" and page.is_enabled(".translate")
     stop()
 
 

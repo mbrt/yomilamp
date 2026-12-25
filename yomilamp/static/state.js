@@ -2,9 +2,11 @@
 // copy, and an outbox with the changes that the server has not confirmed yet.
 import { read, write } from './settings.js'
 
-const outbox = () => ({ words: {}, positions: {}, lookups: {}, pages: {}, ...read('outbox', {}) })
+const none = () => ({ words: {}, positions: {}, lookups: {}, pages: {} })
+const outbox = () => ({ ...none(), ...read('outbox', {}) })
 let state = { words: {}, positions: {}, ...read('state', {}) }
-let sending, timer
+let recent = none() // the changes made since the last request for the server's copy, also those already sent
+let sending, refreshing, timer
 
 export const statusOf = lemma => state.words[lemma] ?? 'unknown'
 export const getPosition = book => state.positions[book] ?? null // { section, offset, fraction, time }
@@ -50,6 +52,7 @@ const sendSoon = (delay = 500) => {
 
 const change = edit => {
   const out = outbox()
+  edit(recent)
   edit(out)
   write('outbox', out)
   write('state', state)
@@ -85,9 +88,13 @@ export const forgetPosition = book => change(out => {
 const refresh = async () => {
   try {
     await flush()
+    recent = none()
     const r = await fetch('/api/sync', { signal: AbortSignal.timeout(20000) })
     if (!r.ok) return
-    const fresh = await r.json(), out = outbox()
+    const fresh = await r.json()
+    // The server's copy can be older than a change made or sent in the meantime.
+    const out = outbox()
+    for (const kind of ['words', 'positions', 'lookups']) Object.assign(out[kind], recent[kind])
     for (const [lemma, [status]] of Object.entries(out.words)) fresh.words[lemma] = status
     for (const lemma of Object.keys(out.lookups)) if (fresh.words[lemma] === 'probable') delete fresh.words[lemma]
     Object.assign(fresh.positions, out.positions)
@@ -98,8 +105,9 @@ const refresh = async () => {
   }
 }
 
-// Outside the tailnet, a request can hang instead of failing. Do not make the reader wait for it.
-export const load = (wait = 4000) => Promise.race([refresh(), new Promise(done => setTimeout(done, wait))])
+// Outside the tailnet, a request can hang instead of failing. Show the copy in this browser first,
+// and do not make the reader wait for this.
+export const load = () => refreshing ??= refresh().finally(() => { refreshing = null })
 
 addEventListener('online', () => sendSoon(0))
 addEventListener('pagehide', () => flush().catch(() => {}))
