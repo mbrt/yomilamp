@@ -4,9 +4,8 @@
     client.py next <book ID> <number of sentences>
     client.py import <book ID> <file>
 
-YOMILAMP_URL is the server, by default the one on this computer. YOMILAMP_PASSWORD is its password.
+YOMILAMP_URL is the server, by default the one on this computer.
 """
-import base64
 import json
 import os
 import sys
@@ -19,12 +18,8 @@ FILES = Path(__file__).resolve().parents[3] / "data" / "translate"
 
 
 def call(path: str, data: bytes | None = None) -> bytes:
-    headers = {}
-    password = os.environ.get("YOMILAMP_PASSWORD")
-    if password:
-        headers["Authorization"] = "Basic " + base64.b64encode(f":{password}".encode()).decode()
     try:
-        with urllib.request.urlopen(urllib.request.Request(URL + path, data, headers), timeout=120) as r:
+        with urllib.request.urlopen(urllib.request.Request(URL + path, data), timeout=120) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         body = e.read()
@@ -32,8 +27,7 @@ def call(path: str, data: bytes | None = None) -> bytes:
             reason = json.loads(body)["detail"]
         except (ValueError, KeyError, TypeError):
             reason = e.reason
-        hint = " Set YOMILAMP_PASSWORD to the password of the server." if e.code == 401 else ""
-        sys.exit(f"Error {e.code}: {reason}{hint}")
+        sys.exit(f"Error {e.code}: {reason}")
     except OSError as e:
         sys.exit(f"{URL} does not answer: {e}. Start the server, or set YOMILAMP_URL.")
 

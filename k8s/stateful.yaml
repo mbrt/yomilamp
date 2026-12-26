@@ -41,18 +41,11 @@ spec:
       containers:
         - name: yomilamp
           image: ghcr.io/mbrt/yomilamp
+          args: ["serve", "--host", "0.0.0.0", "--behind-proxy"] # the cluster must admit only the proxy
           ports:
             - containerPort: 8770
               name: web
           env:
-            # The only reader. A moved library keeps its positions only under the same name.
-            - name: YOMILAMP_USER
-              value: mbrt
-            - name: YOMILAMP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: login
-                  key: password
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:

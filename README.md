@@ -20,7 +20,7 @@ You need [uv](https://docs.astral.sh/uv/).
 
 3. Open `http://127.0.0.1:8770` and add a DRM-free EPUB. [books/public-domain](books/public-domain/README.md) has one to start with.
 
-`YOMILAMP_USER` names the reader. Everyone who can reach the server is this reader, so set `YOMILAMP_PASSWORD` too. The browser asks for it once, accepts any user name, and keeps a cookie. Without a visit for 400 days, or after you change the password, it asks again. Downloaded books open without it. To give each person their own words and positions, leave it out and run `tailscale serve --bg 8770`. The app then uses the login that Tailscale sends.
+`YOMILAMP_USER` names the reader. Everyone who can reach the server is this reader. To give each person their own words and positions, leave it out and run `tailscale serve --bg 8770`. The app then uses the login that Tailscale sends.
 
 JMdict's license asks for an update at least monthly. Run `update-dictionary` again from a scheduled job. It also refreshes all books with the new entries, and the server can keep running. Positions, words, and translations stay.
 
@@ -41,10 +41,10 @@ Then select **Translate** under a book. The dialog shows an estimate before anyt
 An agent in Claude Code can translate a book instead of the server. This uses the limits of your Claude plan and needs no API key.
 
 1. Add the book to the library.
-2. In this repository, start Claude Code without `ANTHROPIC_API_KEY`. If the server is on another computer, set its address and its password:
+2. In this repository, start Claude Code without `ANTHROPIC_API_KEY`. If the server is on another computer, set its address, and use a device that Tailscale lets open it:
 
    ```
-   YOMILAMP_URL=https://... YOMILAMP_PASSWORD=... claude
+   YOMILAMP_URL=https://... claude
    ```
 
 3. Enter `/translate-book 草枕`. To try it first, add a number of sentences: `/translate-book 草枕 100`.
@@ -57,9 +57,9 @@ Select **Translate** under a book, and then **Export**. The Markdown file has ea
 
 ## Deploy it
 
-`Dockerfile` builds the server. The container needs `YOMILAMP_USER`, `YOMILAMP_PASSWORD`, and a volume at `/data`. Put it behind a proxy with HTTPS, which browsers require for offline reading.
+`Dockerfile` builds the server. The container needs a volume at `/data` and a proxy with HTTPS, which browsers require for offline reading. If the proxy sets `Tailscale-User-Login`, start the server with `serve --host 0.0.0.0 --behind-proxy`, and let only the proxy connect to it. Any other client could forge the header. Without such a proxy, set `YOMILAMP_USER`.
 
-Each push to `main` that changes more than `books/` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. The manifests contain no ingress, namespace, or secrets. The configuration of your cluster adds those, and Flux can apply the rest. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push.
+Each push to `main` that changes more than `books/` runs the tests and then publishes two packages to GHCR: the image, and the manifests in `k8s/` that use it. The manifests contain no ingress, namespace, or secrets. The configuration of your cluster adds those, and Flux can apply the rest. The manifests start the server with `--behind-proxy`, so your cluster also needs a `NetworkPolicy` that admits only the proxy. The workflow keeps the 10 newest versions of each package. To go back to an earlier version, revert the commit and push.
 
 ## Test it
 

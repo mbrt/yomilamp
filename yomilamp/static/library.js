@@ -147,16 +147,15 @@ const show = async () => {
   const synced = load()
   const r = await fetch('/api/books', { signal: AbortSignal.timeout(20000) }).catch(() => null)
   const books = r?.ok ? await r.json().catch(() => null) : null
-  const reason = r && !r.ok && r.status !== 401 && await problem(r)
+  const reason = r && !r.ok && await problem(r)
   if (books) await synced
   if (attempt !== latest) return // a newer attempt replaces this one
   if (!books) {
     if (connected) await draw(read('library', []), false)
     connected = false
     say(reason || 'No connection. The books on this device still open.', !!reason)
-    if (r?.status === 401) status.replaceChildren(el('a', { className: 'button', href: '/login', textContent: 'Enter the password' }))
     // The browser does not report when only the way to the server comes back, such as a VPN.
-    else if (!document.hidden) retry = setTimeout(show, 15000)
+    if (!document.hidden) retry = setTimeout(show, 15000)
     return
   }
   connected = true

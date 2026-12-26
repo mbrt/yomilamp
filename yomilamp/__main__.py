@@ -21,7 +21,8 @@ def main():
     parser = argparse.ArgumentParser(prog="yomilamp")
     commands = parser.add_subparsers(dest="command")
     serve = commands.add_parser("serve", help="start the web server")
-    serve.add_argument("--host", default="127.0.0.1", help="the address to listen on; other than localhost needs YOMILAMP_USER")
+    serve.add_argument("--host", default="127.0.0.1", help="the address to listen on; other than localhost needs YOMILAMP_USER or --behind-proxy")
+    serve.add_argument("--behind-proxy", action="store_true", help="trust the Tailscale-User-Login header; only the proxy that sets it may reach the server")
     serve.add_argument("--port", type=int, default=8770)
     serve.add_argument("--log-level", choices=["debug", "info", "warning"], default="info", help="debug shows every request, info only those with an error")
     update = commands.add_parser("update-dictionary", help="download JMdict, replace the installed copy, and refresh all books")
@@ -42,10 +43,8 @@ def main():
         sys.exit(failed)
     else:
         host = getattr(args, "host", "127.0.0.1")
-        if host != "127.0.0.1" and not os.environ.get("YOMILAMP_USER"):
-            parser.error("Set YOMILAMP_USER to use --host. A client that connects directly could forge the Tailscale login.")
-        if os.environ.get("YOMILAMP_PASSWORD") == "":
-            parser.error("YOMILAMP_PASSWORD is empty. Set a password, or remove the variable to run without one.")
+        if host != "127.0.0.1" and not args.behind_proxy and not os.environ.get("YOMILAMP_USER"):
+            parser.error("Set YOMILAMP_USER or --behind-proxy to use --host. A client that connects directly could forge the Tailscale login.")
         logging.getLogger("uvicorn.access").addFilter(demote)
         uvicorn.run("yomilamp.app:app", host=host, port=getattr(args, "port", 8770), log_level=getattr(args, "log_level", "info"))
 

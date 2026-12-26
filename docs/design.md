@@ -265,11 +265,12 @@ The pages never wait for the server to show what is on the device, because outsi
 The app runs in a Kubernetes cluster, behind the same ingress as the other apps:
 
 - Traefik provides HTTPS, which browsers require for offline support. It uses the wildcard certificate of the cluster, so the name of the app does not appear in a public log.
-- The DNS name points to the Tailscale address of the server. The app also asks for a password, because everyone who can reach the ingress could otherwise delete books and start paid translations.
-- The browser asks for the password once, with basic auth on `/login`, and the server then sets a cookie. Basic auth on every request would break offline use: a page from the service worker never triggers the prompt, and the browser forgets the password when it closes. If the cookie is missing, downloaded books still open and changes wait in the queue.
-- `YOMILAMP_USER` names the only reader. All devices share the same words and positions.
+- Only Tailscale clients can reach the app. Traefik asks an authentication service in the cluster about each request, and the grants in the tailnet policy decide who may open the app. Everyone with a grant can also delete books and start paid translations.
+- Traefik passes the login to the app in the header `Tailscale-User-Login`. Each reader has their own words and positions, and all readers share the books.
+- A client that connects directly could forge the header, so the cluster must have a `NetworkPolicy` that admits only Traefik. The server refuses to listen on other addresses than localhost without `--behind-proxy` or `YOMILAMP_USER`.
+- Nobody enters a password. A login page would break offline use, because a page from the service worker cannot show it. If the check refuses a request, downloaded books still open and changes wait in the queue.
 
-For more than one reader, run the app behind `tailscale serve` without `YOMILAMP_USER`. The header `Tailscale-User-Login` then identifies each reader. The app listens only on localhost in this case, because [a client could otherwise forge the header](https://tailscale.com/docs/features/tailscale-serve).
+Without a cluster, `tailscale serve` can set the same header. `YOMILAMP_USER` instead names one reader for all requests.
 
 ### Dictionary license
 
@@ -296,7 +297,7 @@ For more than one reader, run the app behind `tailscale serve` without `YOMILAMP
 | Formats | EPUB | PDF: its text has no reliable reading order |
 | Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
 | Deployment | One container | Several services |
-| Access | The ingress of the cluster, with one reader | Tailscale in the pod: identifies each reader, but adds a second container and a device to maintain |
+| Access | The ingress of the cluster, which identifies each reader with Tailscale | Tailscale in the pod: adds a second container and a device to maintain. A password: one more secret, and it does not tell readers apart |
 
 ## Risks
 
