@@ -16,7 +16,6 @@ spec:
         app.kubernetes.io/name: yomilamp
     spec:
       terminationGracePeriodSeconds: 30
-      priorityClassName: serving
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true

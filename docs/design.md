@@ -117,7 +117,7 @@ A test page showed two annotated books in foliate-js: *Kusamakura*, and *I Am a 
 ```
 phone or desktop browser (installable web app)
     │  HTTPS, tailnet only
-Traefik ingress of the homelab
+Traefik ingress of the cluster
     │  HTTP, inside the cluster
 app server (Python)
     ├── import: EPUB → annotated EPUB
@@ -262,9 +262,9 @@ The pages never wait for the server to show what is on the device, because outsi
 
 ### Access
 
-The app runs in the homelab cluster, behind the same ingress as the other apps:
+The app runs in a Kubernetes cluster, behind the same ingress as the other apps:
 
-- Traefik provides HTTPS, which browsers require for offline support. It uses the wildcard certificate of the homelab, so the name of the app does not appear in a public log.
+- Traefik provides HTTPS, which browsers require for offline support. It uses the wildcard certificate of the cluster, so the name of the app does not appear in a public log.
 - The DNS name points to the Tailscale address of the server. The app also asks for a password, because everyone who can reach the ingress could otherwise delete books and start paid translations.
 - The browser asks for the password once, with basic auth on `/login`, and the server then sets a cookie. Basic auth on every request would break offline use: a page from the service worker never triggers the prompt, and the browser forgets the password when it closes. If the cookie is missing, downloaded books still open and changes wait in the queue.
 - `YOMILAMP_USER` names the only reader. All devices share the same words and positions.
@@ -296,7 +296,7 @@ For more than one reader, run the app behind `tailscale serve` without `YOMILAMP
 | Formats | EPUB | PDF: its text has no reliable reading order |
 | Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
 | Deployment | One container | Several services |
-| Access | The ingress of the homelab, with one reader | Tailscale in the pod: identifies each reader, but adds a second container and a device to maintain |
+| Access | The ingress of the cluster, with one reader | Tailscale in the pod: identifies each reader, but adds a second container and a device to maintain |
 
 ## Risks
 
