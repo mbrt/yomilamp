@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 
 import httpx
 import pytest
@@ -20,6 +21,28 @@ ME = {"Tailscale-User-Login": "reader@example.com"}
 def client(data, monkeypatch):
     monkeypatch.delenv("YOMILAMP_USER", raising=False)
     return TestClient(app, headers=ME)
+
+
+@contextmanager
+def run_server(env, *arguments):
+    """Run the real command until the block ends. The log is in the data folder."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    with open(f"{env['YOMILAMP_DATA']}/log", "w") as log:
+        server = subprocess.Popen([sys.executable, "-m", "yomilamp", "serve", "--port", str(port), *arguments], env=env, stdout=log, stderr=log)
+        try:
+            for _ in range(100):
+                try:
+                    httpx.get(f"{url}/manifest.json").raise_for_status()
+                    break
+                except httpx.ConnectError:
+                    time.sleep(.1)
+            yield url
+        finally:
+            server.terminate()
+            server.wait(20)
 
 
 def test_upload_read_and_delete(client):
@@ -74,55 +97,25 @@ def test_fixed_reader_wins_over_the_header(client, monkeypatch):
     assert not client.get("/api/sync").json()["words"]
 
 
-def test_only_a_fixed_reader_can_leave_localhost(tmp_path):
+def test_only_a_fixed_reader_or_a_proxy_can_leave_localhost(tmp_path):
     env = {k: v for k, v in os.environ.items() if k != "YOMILAMP_USER"} | {"YOMILAMP_DATA": str(tmp_path)}
     r = subprocess.run([sys.executable, "-m", "yomilamp", "serve", "--host", "0.0.0.0"], env=env, timeout=30, capture_output=True, text=True)
-    assert r.returncode == 2 and "YOMILAMP_USER" in r.stderr
+    assert r.returncode == 2 and "YOMILAMP_USER" in r.stderr and "--behind-proxy" in r.stderr
 
 
-def test_password(data, monkeypatch):
-    monkeypatch.setenv("YOMILAMP_USER", "me")
-    monkeypatch.setenv("YOMILAMP_PASSWORD", "pässword")
-    client = TestClient(app, base_url="https://testserver", follow_redirects=False)
-    r = client.get("/api/books")
-    assert r.status_code == 401 and "WWW-Authenticate" not in r.headers
-    assert client.post("/api/sync", json={}).status_code == 401
-    assert client.get("/").status_code == client.get("/sw.js").status_code == client.get("/read/0123456789abcdef").status_code == 200
-    for wrong in ({}, {"Authorization": "Basic !"}, {"Authorization": "Bearer x"}, {"Cookie": "session=x"}):
-        r = client.get("/login", headers=wrong)
-        assert r.status_code == 401 and r.headers["WWW-Authenticate"].startswith("Basic") and "set-cookie" not in r.headers
-    assert client.get("/login", auth=("", "wrong")).status_code == 401
-    r = client.get("/login", auth=("anyone", "pässword"))
-    assert r.status_code == 303 and all(flag in r.headers["set-cookie"] for flag in ("Secure", "HttpOnly", "SameSite=strict"))
-    assert "set-cookie" in client.get("/api/books").headers  # the cookie is enough, and its time starts again
-    monkeypatch.setenv("YOMILAMP_PASSWORD", "new")
-    assert client.get("/api/books").status_code == 401
-
-
-def test_an_empty_password_is_refused(tmp_path):
-    env = {**os.environ, "YOMILAMP_DATA": str(tmp_path), "YOMILAMP_PASSWORD": ""}
-    r = subprocess.run([sys.executable, "-m", "yomilamp", "serve"], env=env, timeout=30, capture_output=True, text=True)
-    assert r.returncode == 2 and "YOMILAMP_PASSWORD" in r.stderr
+def test_a_proxy_names_the_reader(tmp_path):
+    env = {k: v for k, v in os.environ.items() if k != "YOMILAMP_USER"} | {"YOMILAMP_DATA": str(tmp_path)}
+    with run_server(env, "--host", "0.0.0.0", "--behind-proxy") as url:
+        assert httpx.get(f"{url}/api/sync").status_code == 403
+        assert httpx.get(f"{url}/api/sync", headers=ME).status_code == 200
 
 
 @pytest.mark.parametrize("level", ["info", "debug"])
 def test_only_debug_logs_requests_without_an_error(tmp_path, level):
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
     env = {**os.environ, "YOMILAMP_DATA": str(tmp_path), "YOMILAMP_USER": "me"}
-    command = [sys.executable, "-m", "yomilamp", "serve", "--port", str(port), "--log-level", level]
-    server = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    try:
-        for _ in range(100):
-            try:
-                httpx.get(f"http://127.0.0.1:{port}/api/books").raise_for_status()
-                break
-            except httpx.ConnectError:
-                time.sleep(.1)
-        httpx.get(f"http://127.0.0.1:{port}/missing")
-    finally:
-        server.terminate()
-        log = server.communicate(timeout=20)[0]
+    with run_server(env, "--log-level", level) as url:
+        httpx.get(f"{url}/api/books").raise_for_status()
+        httpx.get(f"{url}/missing")
+    log = (tmp_path / "log").read_text()
     assert '/missing HTTP/1.1" 404' in log
     assert ('/api/books HTTP/1.1" 200' in log) == (level == "debug")

@@ -571,7 +571,7 @@ def test_text_size_is_easy_to_change_and_stays(page):
     assert page.evaluate(size) == 16
 
 
-def test_password_does_not_get_in_the_way_offline(page, monkeypatch):
+def test_refused_access_does_not_get_in_the_way_offline(page, monkeypatch):
     open_book(page)
     saved(page)
     page.goto(page.url.split("/read/")[0])
@@ -579,29 +579,17 @@ def test_password_does_not_get_in_the_way_offline(page, monkeypatch):
     page.wait_for_selector("button.download:has-text('✓')")
     wait_until(page, "() => !!navigator.serviceWorker.controller || (navigator.serviceWorker.ready.then(() => location.reload()), false)")
 
-    # Now this browser has no cookie, as when the password changes.
-    monkeypatch.setenv("YOMILAMP_PASSWORD", "secret")
+    monkeypatch.delenv("YOMILAMP_USER")  # no header names the reader either
     page.reload()
-    page.wait_for_selector("#status a[href='/login']")
+    page.wait_for_selector("#status:has-text('Open Yomilamp through Tailscale')")
     enter(page)  # the downloaded book still opens
     tap(page, "読よんだ")
     page.click("#status button[value=learning]")
     page.wait_for_timeout(700)
     assert "読む" in page.evaluate("localStorage.outbox")
 
-    # The browser answers the prompt of /login. After that, the cookie alone is enough.
-    home = page.url.split("/read/")[0]
-    asked = page.context.browser.new_context(http_credentials={"username": "any", "password": "secret"})
-    other = asked.new_page()
-    other.goto(home)
-    other.evaluate("navigator.serviceWorker.ready.then(() => 0)")
-    other.reload()  # the service worker now controls the page, and must let /login through
-    assert other.evaluate("!!navigator.serviceWorker.controller")
-    other.click("#status a[href='/login']")
-    other.wait_for_selector("#books li")
-    assert not other.query_selector("#status a")
-    page.context.add_cookies(asked.cookies())
-    page.goto(home)
+    monkeypatch.setenv("YOMILAMP_USER", "reader@example.com")
+    page.goto(page.url.split("/read/")[0])
     saved(page)
     page.wait_for_selector("#books button.translate:enabled")
     assert page.evaluate("fetch('/api/sync').then(r => r.json())")["words"] == {"読む": "learning"}

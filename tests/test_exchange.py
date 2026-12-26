@@ -24,7 +24,6 @@ def book(data):
 @pytest.fixture
 def client(book, monkeypatch):
     monkeypatch.setenv("YOMILAMP_USER", "me")
-    monkeypatch.delenv("YOMILAMP_PASSWORD", raising=False)
     return TestClient(app)
 
 
