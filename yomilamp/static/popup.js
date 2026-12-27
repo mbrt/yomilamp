@@ -12,9 +12,69 @@ const POS = {
 const label = p => POS[p] ?? (p.startsWith('v1') ? 'ichidan verb' : p.startsWith('v5') ? 'godan verb' : /^v[24nr]/.test(p) ? 'classical verb' : p)
 const MISC = { arch: 'archaic', col: 'colloquial', hum: 'humble', hon: 'honorific', pol: 'polite', derog: 'derogatory', sl: 'slang', vulg: 'vulgar', obs: 'obsolete', dated: 'dated', yoji: 'four-character idiom', id: 'idiom', 'on-mim': 'onomatopoeia', rare: 'rare', male: 'male speech', fem: 'female speech', chn: "children's language", form: 'formal', litf: 'literary' }
 
+// --- kanji ---
+
+let kanji = {}
+const link = (text, href, props) => el('a', text, { href, target: '_blank', rel: 'noreferrer', ...props })
+
+const showView = name => {
+  for (const id of ['about-word', 'status', 'word-credit']) $(id).hidden = name !== 'word'
+  for (const id of ['about-kanji', 'kanji-credit']) $(id).hidden = name !== 'kanji'
+}
+
+// The text, with a button on each kanji that has a page.
+const tappable = text => [...text].map(c => kanji[c] ? el('button', c, { className: 'kanji', onclick: () => showKanji([c]) }) : c)
+
+const story = ([text, author, votes]) => {
+  const p = el('p', null, { className: 'note story', lang: 'en' })
+  // Only these two tags are markup. Everything else is text that somebody wrote.
+  p.append(...text.split(/(<em>.*?<\/em>|<strong>.*?<\/strong>)/).map(part => {
+    const [, tag, inside] = part.match(/^<(em|strong)>(.*)<\/\1>$/) ?? []
+    return tag ? el(tag, inside) : part
+  }))
+  const by = el('small', 'by ')
+  by.append(link(author, `https://kanji.koohii.com/profile/${encodeURIComponent(author)}`), votes ? ` · ${votes} ${votes === 1 ? 'vote' : 'votes'}` : '')
+  p.append(by)
+  return p
+}
+
+// trail has the kanji that the reader went through. The last one is shown.
+const showKanji = trail => {
+  const c = trail.at(-1), k = kanji[c], up = trail.slice(0, -1)
+  const top = el('div', null, { className: 'trail' })
+  const back = el('button', `‹ ${up.at(-1) ?? $('word').textContent}`, { className: 'back', lang: 'ja', onclick: () => {
+    if (up.length) return showKanji(up)
+    showView('word')
+    $('about-word').querySelector('.kanji')?.focus({ preventScroll: true })
+  } })
+  back.setAttribute('aria-label', `Back to ${up.at(-1) ?? $('word').textContent}`)
+  top.append(back)
+  if (k.strokes) top.append(el('span', `${k.strokes} ${k.strokes === 1 ? 'stroke' : 'strokes'}`, { className: 'pos' }))
+
+  const head = el('div', null, { className: 'glyph' }), facts = el('div'), readings = el('dl')
+  for (const kind of ['on', 'kun']) if (k[kind]?.length) readings.append(el('dt', kind), el('dd', k[kind].join('・'), { lang: 'ja' }))
+  facts.append(el('strong', (k.m ?? [k.name ?? 'No meaning of its own']).join(', ')), readings)
+  head.append(el('h2', c, { lang: 'ja' }), facts)
+
+  const parts = el('div', null, { className: 'parts' })
+  parts.append(...(k.parts ?? []).map(p => {
+    const button = el(kanji[p] ? 'button' : 'span', null, kanji[p] ? { onclick: () => showKanji([...trail, p]) } : {})
+    button.append(el('b', p, { lang: 'ja' }), kanji[p]?.name ?? '')
+    return button
+  }))
+
+  $('about-kanji').replaceChildren(top, head, ...(k.parts ? [parts] : []), ...(k.stories ?? []).map(story),
+    ...(k.stories ? [link('More stories at Kanji Koohii', `https://kanji.koohii.com/study/kanji/${c}`, { className: 'more' })] : []))
+  showView('kanji')
+  $('about-kanji').scrollTop = 0
+  back.focus({ preventScroll: true })
+}
+
 const entry = e => {
   const div = el('div', null, { className: 'entry' })
-  div.append(el('h3', e.k.length ? `${e.k.slice(0, 3).join('・')}【${e.r.slice(0, 3).join('・')}】` : e.r.slice(0, 3).join('・'), { lang: 'ja' }))
+  const heading = el('h3', null, { lang: 'ja' })
+  heading.append(...(e.k.length ? tappable(`${e.k.slice(0, 3).join('・')}【${e.r.slice(0, 3).join('・')}】`) : [e.r.slice(0, 3).join('・')]))
+  div.append(heading)
   let list, last
   const senses = more => (more ? e.s : e.s.slice(0, 4)).forEach((s, i) => {
     const pos = [...new Set(s.p.map(label))].join(', ')
@@ -35,8 +95,10 @@ const entry = e => {
 }
 
 // onSelect(from, to, ids) runs when the reader picks a longer or shorter match.
-export const showWord = (word, entries, onSelect) => {
-  $('word').textContent = word.s
+export const showWord = (word, { entries, kanji: known = {} }, onSelect) => {
+  kanji = known
+  showView('word')
+  $('word').replaceChildren(...tappable(word.s))
   $('reading').textContent = word.r === word.s ? '' : word.r
   $('kind').textContent = word.p + (word.f.length ? `, from ${word.l}` : '')
   $('steps').replaceChildren(...word.f.map(([form, meaning]) => {
@@ -48,7 +110,7 @@ export const showWord = (word, entries, onSelect) => {
     const [from, to, ids] = word.m[n]
     ;[...$('choices').children].forEach((b, i) => b.setAttribute('aria-pressed', i === n))
     $('entries').replaceChildren(...ids.map(i => entry(entries[i])))
-    $('sheet').querySelector('.body').scrollTop = 0
+    $('about-word').scrollTop = 0
     onSelect(from, to, ids)
   }
   $('choices').replaceChildren(...(word.m.length > 1 ? word.m.map(([, , ids], n) => {

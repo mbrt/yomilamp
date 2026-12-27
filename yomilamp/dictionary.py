@@ -17,9 +17,9 @@ URL = "http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz"
 KANJI, KANA, KANA_OF_KANJI = 0, 1, 2  # kinds of form; the last is a reading of a word usually in kanji
 
 
-def download(target: Path) -> None:
+def download(url: str, target: Path) -> None:
     part = target.with_suffix(".part")
-    with urllib.request.urlopen(URL, timeout=60) as r, part.open("wb") as f:
+    with urllib.request.urlopen(url, timeout=60) as r, part.open("wb") as f:
         while chunk := r.read(1 << 20):
             f.write(chunk)
     part.replace(target)

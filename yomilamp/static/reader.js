@@ -80,16 +80,16 @@ const openWord = (doc, el) => {
   bars.forEach(b => { b.hidden = true })
   sheet.hidden = false
   sheet.classList.remove('top')
-  showWord(lexicon.words[el.dataset.w], lexicon.entries, (from, to, entries) => {
+  showWord(lexicon.words[el.dataset.w], lexicon, (from, to, entries) => {
     mark(doc, start + from, start + to)
     context = { book: id, section, begin: start + from, end: start + to, entries }
   })
   sentence = translations[section]?.find(([from, to]) => from <= start && start < to)
   showSentence(sentence, lexicon.words[el.dataset.w], start)
   markSentence()
-  // The sheet never covers the tapped line.
+  // The sheet never covers the tapped line, also when a kanji makes it higher. CSS limits it to 48% of the screen.
   const box = el.getBoundingClientRect(), frame = doc.defaultView.frameElement.getBoundingClientRect()
-  sheet.classList.toggle('top', frame.top + box.bottom > innerHeight - sheet.offsetHeight - 8)
+  sheet.classList.toggle('top', frame.top + box.bottom > innerHeight * .52 - 8)
 }
 
 const onEmptyClick = () => {

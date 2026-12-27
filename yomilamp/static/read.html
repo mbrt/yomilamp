@@ -20,7 +20,7 @@
   <button id="page-known" class="wide">Mark the rest of this page as known</button>
 </div>
 <section id="sheet" aria-label="Word" hidden>
-  <div class="body">
+  <div class="body" id="about-word">
     <h2 lang="ja"><span id="word"></span><small id="reading"></small></h2>
     <div class="pos" id="kind"></div>
     <ol id="steps"></ol>
@@ -33,7 +33,9 @@
     <div id="entries"></div>
   </div>
   <div id="status" role="group" aria-label="Word status"><span id="lemma" lang="ja"></span><button value="unknown">Unknown</button><button value="learning">Learning</button><button value="known">Known</button></div>
-  <p class="credit">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noreferrer">JMdict</a> by <a href="https://www.edrdg.org/" target="_blank" rel="noreferrer">EDRDG</a>, <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></p>
+  <p class="credit" id="word-credit">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noreferrer">JMdict</a> by <a href="https://www.edrdg.org/" target="_blank" rel="noreferrer">EDRDG</a>, <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></p>
+  <div class="body" id="about-kanji" hidden></div>
+  <p class="credit" id="kanji-credit" hidden><a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noreferrer">KANJIDIC2</a> by EDRDG, <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · Parts: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> · Stories: <a href="https://kanji.koohii.com/" target="_blank" rel="noreferrer">Kanji Koohii</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0</a></p>
 </section>
 <p id="toast" role="status" hidden><span></span><button>Undo</button></p>
 <script type="module" src="/reader.js"></script>
