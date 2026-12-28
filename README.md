@@ -6,7 +6,7 @@ Yomilamp is a web app for reading Japanese EPUB books. Tap a word to see its rea
 
 You need [uv](https://docs.astral.sh/uv/).
 
-1. Install the dictionary. This downloads about 10 MB:
+1. Install the dictionaries of words and kanji. This downloads about 12 MB:
 
    ```
    uv run python -m yomilamp update-dictionary
@@ -73,4 +73,4 @@ On each pull request, GitHub Actions runs all tests and builds the Docker image 
 
 ## Licenses
 
-The dictionary is [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), the property of the Electronic Dictionary Research and Development Group, used under [its license](https://www.edrdg.org/edrdg/licence.html). The reader uses [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), from the commit in `yomilamp/static/vendor/foliate-js/VERSION`.
+The dictionary is [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), the property of the Electronic Dictionary Research and Development Group, used under [its license](https://www.edrdg.org/edrdg/licence.html). So is KANJIDIC2, which has the kanji. The parts of the kanji and the stories in [yomilamp/kanji](yomilamp/kanji/README.md) have their own licenses, and the stories do not allow commercial use. The reader uses [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), from the commit in `yomilamp/static/vendor/foliate-js/VERSION`.

@@ -19,6 +19,11 @@ ENTRIES = [
     (10, ["開く"], ["ひらく"], "v5k", "to open, to unfold", False),
     (11, [], ["が"], "prt", "subject marker", True),
 ]
+KANJI = {
+    "読": {"m": ["read"], "name": "read", "on": ["ドク", "トク"], "kun": ["よ.む"], "strokes": 14},
+    "売": {"m": ["sell"], "name": "sell", "on": ["バイ"], "kun": ["う.る"], "strokes": 7},
+    "士": {"m": ["gentleman", "samurai"], "name": "samurai", "on": ["シ"], "kun": ["さむらい"], "strokes": 3},
+}
 
 
 @pytest.fixture
@@ -32,6 +37,8 @@ def data(tmp_path, monkeypatch):
             con.execute("INSERT INTO jm_entry VALUES (?, ?)", (id_, json.dumps(entry, ensure_ascii=False)))
             forms = [(k, 0) for k in kebs] + [(r, 1 if uk or not kebs else 2) for r in rebs]
             con.executemany("INSERT INTO jm_form VALUES (?, ?, ?)", [(f, id_, k) for f, k in forms])
+        for literal, data in KANJI.items():
+            con.execute("INSERT INTO kanji VALUES (?, ?)", (literal, json.dumps(data, ensure_ascii=False)))
     return tmp_path
 
 

@@ -50,6 +50,7 @@ The targets in 2, 5, 7, 13, 15, and 17 are proposals. A test page has measured 2
 - **Library.** Upload an EPUB from the phone or the desktop. See covers, progress, and the last book read.
 - **Reader.** Horizontal text, pages or scrolling, font size, margins, and a dark theme.
 - **Word lookup.** Tap a word to see its reading, dictionary form, part of speech, and English meanings.
+- **Kanji details.** Tap a kanji in the popup to see its meaning, readings, parts, and stories that help to remember it. Each part opens in the same way.
 - **Form breakdown.** For an inflected word, the popup lists the steps from the dictionary form, for example 読む → causative-passive → ている → past.
 - **Furigana.** Four settings: unknown words only (the default), all kanji, only what the book prints, or none.
 - **Sentence translation.** From the word popup, show the saved translation of the sentence.
@@ -67,7 +68,8 @@ The targets in 2, 5, 7, 13, 15, and 17 are proposals. A test page has measured 2
 - Review of saved words inside the app, because Anki does this already
 - Vertical text, as a display setting
 - Text to speech
-- Pitch accent, kanji details, and names dictionaries
+- Pitch accent and names dictionaries
+- Stroke order, other words with the same kanji, and own stories
 - Formats other than EPUB
 - Full-text search
 
@@ -139,6 +141,7 @@ Import has two stages. The book is readable after the first, and translations an
 5. It works out the form breakdown of each inflected word, from the Sudachi output and a table of verb and adjective endings.
 6. It splits chapters into parts of at most about 2,000 words, between paragraphs. It splits a longer paragraph at the end of a sentence, and the rest continues without an indent.
 7. It stores the JMdict entries for the words in the book, and for the longer and shorter selections around each word. The reader can then change a selection offline.
+8. It stores the details of each kanji in these words and entries, of the parts of each kanji, and of the parts of those.
 
 Lookup prefers the longest run of words that is in JMdict, so that set phrases such as 気が付く get their own entry.
 
@@ -161,6 +164,16 @@ The reader also resets the side margins that the book sets. In vertical text, a 
 The reader highlights the tapped word with the [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API). A CSS class on the word makes Chrome lay out the whole part again.
 
 The popup is a sheet at the bottom of the screen. It does not cover the tapped line, and a thumb can reach it.
+
+### Kanji details
+
+A tap on a kanji in the popup replaces the word with the kanji, and the back button returns one step. The data comes from three sources:
+
+- [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) has the meanings, readings, and stroke counts. `update-dictionary` updates it together with JMdict.
+- [KanjiVG](https://kanjivg.tagaini.net/) has the parts. It nests them, so 読 has the part 売, and 売 has the part 士.
+- [Kanji Koohii](https://kanji.koohii.com/) has stories that its members wrote for Heisig's *Remembering the Kanji*. The popup shows the two with the most votes. It covers 2,991 kanji, and others show no story.
+
+The parts and the stories are files in `yomilamp/kanji/`, so they cannot disappear, and a server does not download them. The stories are CC BY-NC-SA 3.0, so the app must not be used commercially while it includes them. Each story links to its author, and each kanji to its page on Kanji Koohii. Keywords and texts from Heisig's book are not included, because they are not free.
 
 ### Translation and grammar notes
 
@@ -295,6 +308,8 @@ Without a cluster, `tailscale serve` can set the same header. `YOMILAMP_USER` in
 | Starting point | New app | Fork of ッツ: its storage is built around the browser |
 | Text direction | Horizontal only | Vertical: the usual layout of printed novels, but harder to display with furigana on a phone, and not needed for reading or lookup |
 | Formats | EPUB | PDF: its text has no reliable reading order |
+| Kanji stories | Kanji Koohii, as a file in the repository | Anki decks: most copy Heisig's book. Stories from a model: no votes from learners. A download at each installation: the source may disappear |
+| Parts of a kanji | KanjiVG | KRADFILE: a flat list, so parts have no parts |
 | Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
 | Deployment | One container | Several services |
 | Access | The ingress of the cluster, which identifies each reader with Tailscale | Tailscale in the pod: adds a second container and a device to maintain. A password: one more secret, and it does not tell readers apart |

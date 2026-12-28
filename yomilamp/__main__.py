@@ -6,7 +6,7 @@ import sys
 
 import uvicorn
 
-from . import db, dictionary
+from . import db, dictionary, kanji
 from .importer import refresh_books
 
 
@@ -25,17 +25,19 @@ def main():
     serve.add_argument("--behind-proxy", action="store_true", help="trust the Tailscale-User-Login header; only the proxy that sets it may reach the server")
     serve.add_argument("--port", type=int, default=8770)
     serve.add_argument("--log-level", choices=["debug", "info", "warning"], default="info", help="debug shows every request, info only those with an error")
-    update = commands.add_parser("update-dictionary", help="download JMdict, replace the installed copy, and refresh all books")
+    update = commands.add_parser("update-dictionary", help="download JMdict and KANJIDIC2, replace the installed copies, and refresh all books")
     update.add_argument("--if-missing", action="store_true", help="do nothing when a dictionary is installed")
     args = parser.parse_args()
 
     if args.command == "update-dictionary":
         with db.connect() as con:
-            if args.if_missing and con.execute("SELECT 1 FROM jm_entry LIMIT 1").fetchone():
+            if args.if_missing and all(con.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() for table in ("jm_entry", "kanji")):
                 return
-        dictionary.download(db.DATA / "JMdict_e.gz")
+        dictionary.download(dictionary.URL, db.DATA / "JMdict_e.gz")
+        dictionary.download(kanji.URL, db.DATA / "kanjidic2.xml.gz")
         with db.connect() as con:
             print(f"Installed {dictionary.load(con, db.DATA / 'JMdict_e.gz')} dictionary entries.", flush=True)
+            print(f"Installed {kanji.load(con, db.DATA / 'kanjidic2.xml.gz')} kanji.", flush=True)
         failed = False
         for title, error in refresh_books():
             print(f"Failed: {title}: {error}" if error else f"Refreshed: {title}", flush=True)

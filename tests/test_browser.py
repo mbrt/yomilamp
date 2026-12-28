@@ -331,6 +331,39 @@ def test_downloaded_book_works_without_the_server(page):
     stop()
 
 
+def test_reader_explores_a_kanji_without_the_server(page):
+    upload(page)
+    keep(page)
+    page.stop_server()
+    page.reload()
+    page.wait_for_selector("#status:has-text('No connection')")
+    enter(page)
+    word = tap(page, "読よんだ")
+    page.click("#entries .kanji:has-text('読')")
+    shown = page.inner_text("#about-kanji")
+    assert "14 strokes" in shown and "ドク" in shown and "most" not in page.inner_text(".glyph")
+    assert not page.is_visible("#about-word") and not page.is_visible("#status")
+    story = page.query_selector(".story")
+    assert story.query_selector("em") and "<em>" not in story.inner_text()
+    assert story.query_selector("a").get_attribute("href") == "https://kanji.koohii.com/profile/taikura"
+    assert page.get_attribute(".more", "href") == "https://kanji.koohii.com/study/kanji/読"
+    assert "KANJIDIC2" in page.inner_text("#kanji-credit") and "CC BY-NC-SA" in page.inner_text("#kanji-credit")
+    box = page.query_selector("#sheet").bounding_box()
+    assert not box["y"] <= word["y"] <= box["y"] + box["height"]
+    page.click(".parts button:has-text('sell')")
+    page.click(".parts button:has-text('samurai')")
+    assert page.inner_text(".glyph h2") == "士"
+    page.click(".back")
+    assert page.inner_text(".glyph h2") == "売"
+    page.click(".back")
+    page.click(".back")
+    assert page.is_visible("#about-word") and page.is_visible("#status") and not page.is_visible("#about-kanji")
+    page.click("#word .kanji")
+    page.keyboard.press("Escape")
+    tap(page, "猫ねこ")
+    assert page.is_visible("#about-word") and not page.is_visible("#about-kanji")
+
+
 def test_downloaded_book_opens_at_once_when_requests_hang(page):
     """Outside the tailnet, a request gets no answer and does not fail."""
     upload(page)

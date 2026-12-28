@@ -4,7 +4,7 @@ import hashlib
 import json
 import shutil
 
-from . import db
+from . import db, kanji
 from .annotate import Annotator
 from .dictionary import Dictionary
 from .epub import BadBook, Epub
@@ -35,11 +35,13 @@ def import_book(data: bytes) -> str:
             sentences += [(book_id, n, a, b, text) for a, b, text in chapter.sentences]
             characters += chapter.length
         epub.replace(parts)
+        entries = {i: dictionary.entry(i) for i in sorted(annotator.entries)}
         lexicon = {
             "parts": index,
             "words": [{"s": s, "r": r, "l": lemma, "p": POS.get(pos, ""), "f": steps, "m": matches}
                       for s, r, lemma, pos, steps, matches in annotator.records],
-            "entries": {i: dictionary.entry(i) for i in sorted(annotator.entries)},
+            "entries": entries,
+            "kanji": kanji.explain(con, "".join([r[0] for r in annotator.records] + [k for e in entries.values() for k in e["k"]])),
         }
 
         target = db.book_dir(book_id)
