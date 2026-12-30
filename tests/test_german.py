@@ -53,10 +53,21 @@ def test_no_separated_verb(data, text):
     ("Du mußt gehen.", "mußt", "müssen", ["must"]),
     ("Er war im Haus.", "im", "im", ["form of in dem"]),
     ("Die vergoldeten Türen.", "vergoldeten", "vergolden", ["to gild"]),
-    ("Er stand vor den Haustüren.", "Haustüren", "Haustüren", ["house", "door"]),
+    ("Er stand vor den Haustüren.", "Haustüren", "Haustür", ["house", "door"]),
+    ("Die Papiere sind alt.", "Papiere", "Papiere", ["documents", "paper"]),
 ])
 def test_lookup(data, text, surface, lemma, meanings):
     assert word(f"<p>{text}</p>", surface) == (surface, lemma, meanings)
+
+
+@pytest.mark.parametrize("text,step", [
+    ("Die Haustüren sind alt.", ["Haus + Tür", "compound: die, plural Haustüren"]),
+    ("Die Hauspapiere sind alt.", ["Haus + Papier", "compound: das, plural Hauspapiere"]),
+    ("Das Tür-Haus ist alt.", ["Tür + Haus", "compound: das, plural Tür-Häuser"]),
+])
+def test_compound_has_the_article_of_its_last_part(data, text, step):
+    lexicon, _ = load(importer.import_book(make_epub({"a": f"<p>{text}</p>"}, language="de")))
+    assert [w["f"] for w in lexicon["words"] if w["f"]] == [[step]]
 
 
 def test_entry_has_what_a_learner_needs(data):
@@ -146,7 +157,7 @@ def test_cards(book):
         deck = zipfile.ZipFile(io.BytesIO(anki.deck(con, "me")))
     assert (verb["Word"], verb["Reading"], verb["Translation"]) == ("anrufen", "ruft an, rief an, angerufen", "The man called.")
     assert "Der Mann <b>rief</b> seine" in verb["Sentence"]
-    assert (compound["Word"], compound["Reading"]) == ("Haustür", "")
+    assert (compound["Word"], compound["Reading"]) == ("Haustür", "die, plural Haustüren")
     assert all(x in compound["Meaning"] for x in ('<div lang="de">Haus</div>', "house", '<div lang="de">Tür</div>', "door"))
     assert noun["Reading"] == "das, plural Häuser" and "house" in noun["Meaning"]
     assert cat["Word"] == "猫" and cat["Reading"] == "ねこ"
@@ -162,7 +173,7 @@ def test_dictionary_update_keeps_the_ids_of_entries(data):
         old = dict(con.execute("SELECT data, id FROM wk_entry"))
         items = list(wiktionary.parse(data / "german.jsonl.gz"))
         new = json.dumps({"k": ["Aal"], "r": [], "s": [{"p": ["noun"], "m": [], "g": ["eel"]}], "h": ""})
-        wiktionary.load(con, [(new, "Aal", "noun", set(), []), *items], least=1)
+        wiktionary.load(con, [(new, "Aal", "noun", set(), [], True), *items], least=1)
         assert dict(con.execute("SELECT data, id FROM wk_entry")).items() > old.items()
         assert all(i < 2 ** 53 for i in old.values())  # JavaScript has no exact numbers above this
 
@@ -181,6 +192,6 @@ def test_database_of_an_older_version(tmp_path, monkeypatch):
 
 def test_damaged_dictionary_keeps_the_old_one(data):
     with pytest.raises(ValueError, match="damaged"), db.connect() as con:
-        wiktionary.load(con, [(json.dumps({"k": ["x"]}), "x", "noun", set(), [])])
+        wiktionary.load(con, [(json.dumps({"k": ["x"]}), "x", "noun", set(), [], True)])
     with db.connect() as con:
         assert con.execute("SELECT count(*) FROM wk_form WHERE form = 'Haus'").fetchone() == (1,)

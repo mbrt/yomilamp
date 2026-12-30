@@ -7,6 +7,7 @@ import genanki
 
 from . import wiktionary
 from .dictionary import Dictionary
+from .german import compound_forms
 
 CSS = """.card { font: 20px/1.6 system-ui, sans-serif; text-align: center; max-width: 34rem; margin: auto }
 .word { font-size: 2.2rem } .sentence { font-size: 1.3rem } .sentence b { color: #b07400 }
@@ -58,8 +59,8 @@ def cards(con, user: str) -> list[dict]:
             sentence = f"{html.escape(text[:a])}<b>{html.escape(text[a:b])}</b>{html.escape(text[b:])}"
         result.append({
             "lemma": lemma, "Word": html.escape(word), "Sentence": sentence, "Source": html.escape(title or ""),
-            # The article and the plural of a German noun, or the main forms of a verb. A compound has only the entries of its halves.
-            "Reading": html.escape(entries[0]["h"] if entries and entries[0]["k"][0] == word else "") if german
+            # The article and the plural of a German noun, or the main forms of a verb.
+            "Reading": html.escape(entries[0]["h"] if entries and entries[0]["k"][0] == word else compound_forms(word, entries)) if german
             else html.escape("・".join(dict.fromkeys(e["r"][0] for e in entries[:3]))),
             "Meaning": _meaning(entries), "Translation": html.escape(english or ""),
             "Note": "".join(f"<p><b lang=\"{'de' if german else 'ja'}\">{html.escape(q)}</b> {html.escape(n)}</p>" for q, n in json.loads(notes or "[]")),

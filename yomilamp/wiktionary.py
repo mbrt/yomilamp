@@ -45,9 +45,10 @@ def _separated(form: str, word: str) -> bool:
 
 
 def parse(path: Path):
-    """Yield (JSON for the popup, word, part of speech, forms, base words) for each entry.
+    """Yield (JSON for the popup, word, part of speech, forms, base words, has a meaning of its own) for each entry.
 
-    An entry with base words has no meaning of its own: it says that the word is a form of them.
+    An entry with base words says that the word is a form of them. It can also have a meaning of its own:
+    Papiere is the plural of Papier, and it means documents.
     """
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
@@ -55,10 +56,12 @@ def parse(path: Path):
             word, pos = e.get("word"), e.get("pos")
             if not word or pos in SKIP_POS:
                 continue
-            own, others, bases = [], [], []
+            own, others, bases, plural_of = [], [], [], []
             for s in e.get("senses", []):
                 of = (s.get("form_of") or []) + (s.get("alt_of") or [])
                 bases += [b["word"] for b in of]
+                if pos == "noun" and "plural" in s.get("tags", []):
+                    plural_of += [b["word"] for b in s.get("form_of") or []]
                 if s.get("glosses"):
                     (others if of else own).append({"p": [pos], "m": [t for t in s.get("tags", []) if t in MISC], "g": [s["glosses"][-1]]})
             if not own and not others:
@@ -66,7 +69,7 @@ def parse(path: Path):
             forms = {f["form"] for f in e.get("forms", []) if not SKIP_FORMS & set(f.get("tags", []))}
             forms = {f for f in forms if " " not in f or pos == "verb" and _separated(f, word)}
             data = {"k": [word], "r": [], "s": own or others, "h": _head(word, pos, e)}
-            yield json.dumps(data, ensure_ascii=False), word, pos, forms, [] if own else bases
+            yield json.dumps(data, ensure_ascii=False), word, pos, forms, plural_of if own else bases, bool(own)
 
 
 def load(db, items, least: int = 50_000) -> int:
@@ -83,20 +86,20 @@ def load(db, items, least: int = 50_000) -> int:
         ids.setdefault((word, pos), []).append(id_)
         db.executemany("INSERT INTO new_form VALUES (?, ?)", [(f, id_) for f in forms | {word}])
 
-    for data, word, pos, forms, bases in items:
-        if bases:
-            later.append((data, word, pos, forms, bases))
-        else:
+    for data, word, pos, forms, bases, own in items:
+        if own or not bases:
             add(data, word, pos, forms)
+        if bases:
+            later.append((data, word, pos, forms, bases, own))
     base_of = {}
-    for _, word, pos, _, bases in later:
+    for _, word, pos, _, bases, _ in later:
         base_of.setdefault((word, pos), []).extend(bases)
-    for data, word, pos, forms, bases in later:
+    for data, word, pos, forms, bases, own in later:
         # vergoldeten is a form of vergoldet, which is a form of vergolden.
         targets = {i for base in bases for b in (base, *base_of.get((base, pos), ())) for i in ids.get((b, pos), ())}
         if targets:
             db.executemany("INSERT INTO new_form VALUES (?, ?)", [(word, i) for i in targets])
-        else:
+        elif not own:
             add(data, word, pos, forms)  # such as im, a form of "in dem"
     if len(entries) < least:
         raise ValueError(f"Wiktionary has only {len(entries)} German entries. The download is probably damaged.")

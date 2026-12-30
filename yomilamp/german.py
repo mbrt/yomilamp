@@ -88,6 +88,21 @@ def names(texts, dictionary) -> tuple[Counter, dict[str, str]]:
     return count, example
 
 
+def compound_forms(lemma: str, entries: list[dict]) -> str:
+    """The article and the plural of a compound, from the entries of its last part: das, plural Fensterbleche.
+
+    If the last part has several genders, the result has all of them.
+    """
+    found = {}
+    for e in entries:
+        last = e["k"][0]
+        if e["s"][0]["p"][0] == "noun" and e["h"] and lemma != last and lemma.lower().endswith(last.lower()):
+            first, tail = lemma[:-len(last)], lemma[-len(last):]
+            article, plural, form = e["h"].partition("plural ")
+            found.setdefault(article.strip(", "), article + plural + (first + (form if tail[0].isupper() else form.lower()) if form else ""))
+    return " or ".join(found.values())
+
+
 class GermanAnnotator(Annotator):
     line_break = " "
 
@@ -188,14 +203,15 @@ class GermanAnnotator(Annotator):
         good = [i for i in ids if scored[i][0] == scored[ids[0]][0]]
         return good[:6]
 
-    def _split(self, form: str, tag: str) -> tuple[list[int], list[int]] | None:
-        """The entries of the two halves of a compound. The second half is as long as possible."""
+    def _split(self, form: str, tag: str) -> tuple[str, list[int], list[int]] | None:
+        """The first half of a compound as it is written, and the entries of both halves. The second half is as long as possible."""
         form = form.replace("\u00ad", "")
         for at in range(3, len(form) - 2):
             head, tail = form[:at].rstrip("-"), form[at:].lstrip("-")
             if len(tail) < 3 or len(head) < 3:
                 continue
             tails = self._entries(tail.capitalize() if form[0].isupper() else tail, tag)
+            tails.sort(key=lambda i: tag[0] == "N" and not self.dictionary.entry(i)["h"])  # Freund before Freunde
             if not tails or tag[0] in "NVA" and self.dictionary.pos(tails[0]) not in ("noun", "verb", "adj", "adv"):
                 continue
             for link in LINKS:
@@ -205,7 +221,7 @@ class GermanAnnotator(Annotator):
                 heads = [i for s in (stem.capitalize(), stem.lower()) for i in self.dictionary.find(s)
                          if self.dictionary.pos(i) in ("noun", "verb", "adj", "adv", "prep")]
                 if heads:
-                    return list(dict.fromkeys(heads))[:2], tails[:2]
+                    return form[:len(form) - len(tail)], list(dict.fromkeys(heads))[:2], tails[:2]
         return None
 
     def _record(self, run, n, text):
@@ -240,9 +256,9 @@ class GermanAnnotator(Annotator):
             pos = self.dictionary.pos(ids[0])
             return form, base(ids), KINDS.get(pos, pos), (), ids
         if halves := self._split(form, tag):
-            heads, tails = halves
+            first, heads, tails = halves
             pos, last = self.dictionary.pos(tails[0]), base(tails)
-            cut = len(form) - len(last) if form.lower().endswith(last.lower()) else None
-            lemma = form[:cut] + last.lower() if cut else form
-            return form, lemma, KINDS.get(pos, pos), ((f"{base(heads)} + {last}", "compound"),), heads + tails
+            lemma = first + (last if first.endswith("-") else last.lower())
+            forms = compound_forms(lemma, [self.dictionary.entry(i) for i in tails]) if pos == "noun" else ""
+            return form, lemma, KINDS.get(pos, pos), ((f"{base(heads)} + {last}", f"compound: {forms}" if forms else "compound"),), heads + tails
         return form, form, "name" if tag == "NE" else "", (), []

@@ -53,6 +53,8 @@ GERMAN = [
     {"word": "Haus", "pos": "noun", "senses": [{"glosses": ["house"]}], "forms": [{"form": "Häuser", "tags": ["plural"]}, {"form": "de-ndecl", "tags": ["inflection-template"]}],
      "head_templates": [{"expansion": "Haus n (strong, genitive Hauses, plural Häuser)"}]},
     {"word": "Tür", "pos": "noun", "senses": [{"glosses": ["door"]}], "forms": [{"form": "Türen", "tags": ["plural"]}], "head_templates": [{"expansion": "Tür f (genitive Tür)"}]},
+    {"word": "Papier", "pos": "noun", "senses": [{"glosses": ["paper"]}], "forms": [{"form": "Papiere", "tags": ["plural"]}], "head_templates": [{"expansion": "Papier n (strong)"}]},
+    {"word": "Papiere", "pos": "noun", "senses": [{"glosses": ["documents"]}, {"glosses": ["plural of Papier"], "tags": ["form-of", "plural"], "form_of": [{"word": "Papier"}]}]},
     {"word": "Mutter", "pos": "noun", "senses": [{"glosses": ["mother"]}]},
     {"word": "hinunter", "pos": "adv", "senses": [{"glosses": ["down"]}]},
 ]
