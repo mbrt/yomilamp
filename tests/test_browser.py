@@ -1,4 +1,5 @@
 """The reader in Chrome, at the size of a small phone. Skipped when Chrome is not installed."""
+import base64
 import shutil
 import socket
 import threading
@@ -463,6 +464,54 @@ def test_book_that_is_not_downloaded_is_disabled_without_the_server(page):
     page.reload()
     page.wait_for_selector("#books li.away")
     assert not page.query_selector("#books a[href]") and page.is_disabled(".download")
+
+
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+SHOWN = "document.querySelector('#books img.cover')?.naturalWidth > 0"
+KEPT_COVERS = "caches.open('books').then(c => c.keys()).then(k => k.filter(r => r.url.endsWith('/cover')).length)"
+
+
+def upload_with_cover(page):
+    page.set_input_files("#file", {"name": "book.epub", "mimeType": "application/epub+zip",
+                                   "buffer": make_epub({"a": "<p>猫が本を読んだ。</p>"}, cover=PNG)})
+    wait_until(page, SHOWN)
+    page.evaluate("navigator.serviceWorker.ready.then(() => 0)")
+
+
+@pytest.mark.parametrize("downloaded_before", [False, True])
+def test_cover_works_without_the_server(page, downloaded_before):
+    upload_with_cover(page)
+    if downloaded_before:
+        keep(page)
+        page.once("dialog", lambda d: d.accept())
+        page.click(".download")
+        page.wait_for_selector(".download:text-is('Download')")
+    page.stop_server()
+    page.reload()
+    page.wait_for_selector("#status:has-text('No connection')")
+    page.wait_for_selector("#books li.away")
+    wait_until(page, SHOWN)
+
+
+def test_missing_cover_shows_the_title_until_the_server_returns(page):
+    upload_with_cover(page)
+    page.evaluate("caches.delete('books')")
+    page.stop_server()
+    page.reload()
+    page.wait_for_selector("#books div.cover:has-text('試験')")
+    stop = page.start_server()
+    page.reload()
+    wait_until(page, SHOWN)
+    stop()
+
+
+def test_cover_of_a_deleted_book_is_dropped(page):
+    upload_with_cover(page)
+    assert page.evaluate(KEPT_COVERS) == 1
+    page.once("dialog", lambda d: d.accept())
+    page.click(".delete")
+    page.wait_for_selector("#books li", state="detached")
+    wait_until(page, f"{KEPT_COVERS}.then(n => n === 0)")
 
 
 def test_download_follows_the_server(page):

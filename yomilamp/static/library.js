@@ -1,4 +1,4 @@
-import { bookFile, canDownload, download, downloads, removeDownload } from './offline.js'
+import { bookCover, canDownload, download, downloads, keepCovers, removeDownload } from './offline.js'
 import { applyTheme, read, write } from './settings.js'
 import { forgetPosition, getPosition, load, setWords, wordsWith } from './state.js'
 
@@ -73,17 +73,22 @@ const translateButton = (book, online) => {
   return button
 }
 
-const covers = new Map() // the covers from this device, so that they do not flicker when the list is drawn again
+const covers = new Map() // the loaded covers, so that they do not flicker when the list is drawn again
+const coverOf = (book, online) => {
+  if (covers.has(book.id)) return covers.get(book.id)
+  const title = el('div', { className: 'cover', lang: book.language ?? 'ja', textContent: book.title })
+  if (!book.cover) return title
+  const image = el('img', { className: 'cover', alt: '' })
+  bookCover(book.id, online).catch(() => null).then(blob => {
+    if (!blob) return image.replaceWith(title)
+    image.src = URL.createObjectURL(blob)
+    covers.set(book.id, image)
+  })
+  return image
+}
+
 const card = (book, here, online) => {
-  const place = getPosition(book.id)
-  const known = here && covers.get(book.id)
-  const cover = known || (book.cover
-    ? el('img', { className: 'cover', alt: '', loading: 'lazy' })
-    : el('div', { className: 'cover', lang: book.language ?? 'ja', textContent: book.title }))
-  if (book.cover && here && !known) {
-    covers.set(book.id, cover)
-    bookFile(book.id, '/cover').then(r => r.blob()).then(b => { cover.src = URL.createObjectURL(b) })
-  } else if (book.cover && !here) cover.src = `/api/books/${book.id}/cover`
+  const place = getPosition(book.id), cover = coverOf(book, online)
   const link = el('a', {}, cover,
     el('div', { className: 'title', lang: book.language ?? 'ja', textContent: book.title }),
     el('div', { className: 'meta', lang: book.language ?? 'ja', textContent: book.author }))
@@ -162,6 +167,7 @@ const show = async () => {
   write('library', books)
   const kept = await draw(books, true)
   say(books.length ? '' : 'No books yet. Add a DRM-free EPUB.')
+  await keepCovers(books.map(b => b.id)).catch(console.error)
   // Follow the server: drop deleted books, and replace books that were imported again.
   for (const [id, old] of Object.entries(kept)) {
     const book = books.find(b => b.id === id)

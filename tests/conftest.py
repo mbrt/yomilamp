@@ -79,7 +79,7 @@ def data(tmp_path, monkeypatch):
     return tmp_path
 
 
-def make_epub(chapters: dict[str, str], extra: dict[str, bytes] | None = None, language: str = "") -> bytes:
+def make_epub(chapters: dict[str, str], extra: dict[str, bytes] | None = None, language: str = "", cover: bytes = b"") -> bytes:
     """A small EPUB 3 with a table of contents. Keys are file names, values are body markup."""
     page = ('<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" '
             'xmlns:epub="http://www.idpf.org/2007/ops"><head><title>t</title></head><body>%s</body></html>')
@@ -91,10 +91,12 @@ def make_epub(chapters: dict[str, str], extra: dict[str, bytes] | None = None, l
                                   '<rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
         "OPS/book.opf": '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
                         '<dc:title>試験</dc:title><dc:creator>作者</dc:creator>' + (f'<dc:language>{language}</dc:language>' if language else '') + '</metadata><manifest>'
-                        f'<item id="nav" properties="nav" href="nav.xhtml" media-type="application/xhtml+xml"/>{items}</manifest>'
+                        f'<item id="nav" properties="nav" href="nav.xhtml" media-type="application/xhtml+xml"/>{items}'
+                        + ('<item id="cover" properties="cover-image" href="cover.png" media-type="image/png"/>' if cover else '') + '</manifest>'
                         f'<spine page-progression-direction="rtl">{refs}</spine></package>',
         "OPS/nav.xhtml": page % f'<nav epub:type="toc"><ol>{toc}</ol></nav>',
         **{f"OPS/{n}.xhtml": page % body for n, body in chapters.items()},
+        **({"OPS/cover.png": cover} if cover else {}),
         **(extra or {}),
     }
     out = io.BytesIO()
