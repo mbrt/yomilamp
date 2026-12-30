@@ -79,14 +79,14 @@ const card = (book, here, online) => {
   const known = here && covers.get(book.id)
   const cover = known || (book.cover
     ? el('img', { className: 'cover', alt: '', loading: 'lazy' })
-    : el('div', { className: 'cover', lang: 'ja', textContent: book.title }))
+    : el('div', { className: 'cover', lang: book.language ?? 'ja', textContent: book.title }))
   if (book.cover && here && !known) {
     covers.set(book.id, cover)
     bookFile(book.id, '/cover').then(r => r.blob()).then(b => { cover.src = URL.createObjectURL(b) })
   } else if (book.cover && !here) cover.src = `/api/books/${book.id}/cover`
   const link = el('a', {}, cover,
-    el('div', { className: 'title', lang: 'ja', textContent: book.title }),
-    el('div', { className: 'meta', lang: 'ja', textContent: book.author }))
+    el('div', { className: 'title', lang: book.language ?? 'ja', textContent: book.title }),
+    el('div', { className: 'meta', lang: book.language ?? 'ja', textContent: book.author }))
   if (here || online) link.href = `/read/${book.id}`
   if (place) {
     const percent = Math.round(place.fraction * 100)
@@ -102,14 +102,14 @@ const card = (book, here, online) => {
     show()
   } })
   remove.setAttribute('aria-label', `Delete ${book.title}`)
-  return el('li', { className: here || online ? '' : 'away' }, link, remove, translateButton(book, online), ...(canDownload ? [downloadButton(book, here, online)] : []))
+  return el('li', { className: here || online ? '' : 'away' }, link, remove, ...(book.language === 'de' ? [] : [translateButton(book, online)]), ...(canDownload ? [downloadButton(book, here, online)] : []))
 }
 
 const guesses = document.getElementById('guesses')
 const showWords = () => {
   const [known, learning, probable] = ['known', 'learning', 'probable'].map(wordsWith)
   document.getElementById('count').textContent = `${known.length.toLocaleString()} known, ${learning.length.toLocaleString()} learning.`
-  document.getElementById('export').hidden = !learning.length
+  document.getElementById('export').hidden = learning.every(lemma => lemma.startsWith('de:')) // the export has no German words yet
   guesses.hidden = !probable.length
   guesses.querySelector('summary').textContent = `${probable.length.toLocaleString()} probably known`
   guesses.querySelector('ul').replaceChildren(...probable.map(lemma => {

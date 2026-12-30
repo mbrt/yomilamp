@@ -97,6 +97,12 @@ def text_runs(body: etree._Element) -> list[Run]:
 
 
 class Annotator:
+    """Japanese. german.py changes what is different in German."""
+    line_break = ""  # what a line break inside a sentence stands for
+    kinds = {"動詞": "verb", "形容詞": "adjective", "形状詞": "na-adjective", "名詞": "noun", "代名詞": "pronoun", "副詞": "adverb",
+             "助詞": "particle", "助動詞": "auxiliary", "接続詞": "conjunction", "連体詞": "prenominal", "感動詞": "interjection",
+             "接頭辞": "prefix", "接尾辞": "suffix", "記号": "symbol"}
+
     def __init__(self, dictionary, tokenizer: Tokenizer | None = None, part_words: int = PART_WORDS):
         self.dictionary = dictionary
         self.tokenizer = tokenizer or Tokenizer()
@@ -113,7 +119,7 @@ class Annotator:
         runs = self._read(body)
         if self._split_long_blocks(runs):
             runs = self._read(body)
-        found = [(a + r.start, b + r.start, re.sub(r"\s*\n\s*", "", r.text[a:b])) for r in runs for a, b in r.sentences]
+        found = [(a + r.start, b + r.start, re.sub(r"\s*\n\s*", self.line_break, r.text[a:b])) for r in runs for a, b in r.sentences]
         length = runs[-1].start + len(runs[-1].text) if runs else 0
         groups = self._parts(runs)
         for r in runs:
@@ -208,7 +214,11 @@ class Annotator:
         cuts = [[] for _ in segments]
         for n, word in enumerate(run.words):
             record = str(self._record(run, n, text))
+            offset, last = word.start, None
             for m in word.morphs:
+                if last and m.start != last.end:  # the prefix of a separated German verb
+                    offset = m.start
+                last = m
                 k = bisect_right(starts, m.start) - 1
                 while k < len(segments) and starts[k] < m.end:
                     a, b = max(m.start - starts[k], 0), min(m.end - starts[k], len(segments[k].text))
@@ -217,15 +227,15 @@ class Annotator:
                         kana = furigana(m.surface, m.reading) if whole else None
                         old = cuts[k][-1] if cuts[k] else None
                         piece = kana or [(segments[k].text[a:b], None)]
-                        if old and old[2] == record and old[3] == base + word.start and old[1] == a:
+                        if old and old[2] == record and old[3] == base + offset and old[1] == a:
                             old[1] = b
                             old[4].extend(piece)
                         else:
-                            cuts[k].append([a, b, record, base + word.start, piece])
+                            cuts[k].append([a, b, record, base + offset, piece, base + word.start])
                     k += 1
         for segment, cs in zip(segments, cuts):
             if cs:
-                wrap(segment, cs)
+                wrap(segment, sorted(cs, key=lambda c: c[0]))
 
     def _record(self, run: Run, n: int, text: str) -> int:
         word = run.words[n]
@@ -326,8 +336,10 @@ def furigana(surface: str, reading: str) -> list[tuple[str, str | None]] | None:
 
 def wrap(segment: Segment, cuts: list[list]) -> None:
     text, spans = segment.text, []
-    for i, (a, b, record, offset, pieces) in enumerate(cuts):
+    for i, (a, b, record, offset, pieces, start) in enumerate(cuts):
         span = etree.Element(X + "span", {"data-w": record, "data-o": str(offset)})
+        if start != offset:
+            span.set("data-v", str(start))  # where the verb is that this prefix belongs to
         last = None
         for t, kana in pieces:
             if kana:

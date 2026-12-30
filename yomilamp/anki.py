@@ -31,9 +31,10 @@ def _meaning(entries: list[dict]) -> str:
 
 def cards(con, user: str) -> list[dict]:
     dictionary = Dictionary(con)
+    # German words need a deck of their own, with the entries of Wiktionary.
     rows = con.execute("""SELECT w.lemma, entries, title, s.text, start, begin, end, english, notes FROM word w
         LEFT JOIN saved s USING (user, lemma) LEFT JOIN translation t USING (book, section, start, text)
-        WHERE w.user = ? AND w.status = 'learning' ORDER BY w.time, w.lemma""", (user,)).fetchall()
+        WHERE w.user = ? AND w.status = 'learning' AND w.lemma NOT LIKE 'de:%' ORDER BY w.time, w.lemma""", (user,)).fetchall()
     result = []
     for lemma, ids, title, text, start, begin, end, english, notes in rows:
         ids = json.loads(ids or "[]") or [i for i, _ in sorted(dictionary.find(lemma), key=lambda f: f[1])]

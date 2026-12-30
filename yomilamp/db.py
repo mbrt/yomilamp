@@ -13,9 +13,16 @@ CREATE TABLE IF NOT EXISTS jm_form (
     PRIMARY KEY (form, entry)
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS kanji (literal TEXT PRIMARY KEY, data TEXT NOT NULL) WITHOUT ROWID;
+-- German, from Wiktionary.
+CREATE TABLE IF NOT EXISTS wk_entry (id INTEGER PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wk_form (
+    form TEXT NOT NULL, entry INTEGER NOT NULL,
+    PRIMARY KEY (form, entry)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS book (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
-    cover_type TEXT, characters INTEGER NOT NULL, added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    cover_type TEXT, characters INTEGER NOT NULL, added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    language TEXT NOT NULL DEFAULT 'ja'
 );
 -- section is the index of the chapter file in the original spine. start and end count
 -- characters in its text without furigana, so they do not depend on how a book is split.
@@ -45,6 +52,7 @@ CREATE TABLE IF NOT EXISTS job (
     input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
     names_cost REAL NOT NULL DEFAULT 0 -- dollars, paid once for each book
 );
+-- The lemma of a German word starts with "de:", in all tables below.
 -- time is when the reader made the change, in milliseconds. The latest change wins.
 CREATE TABLE IF NOT EXISTS position (
     user TEXT NOT NULL, book TEXT NOT NULL REFERENCES book ON DELETE CASCADE,
@@ -78,6 +86,16 @@ CREATE TABLE IF NOT EXISTS lookup (
 """
 
 
+def _upgrade(db) -> None:
+    """Add the columns that a database from an older version does not have."""
+    if not any(column[1] == "language" for column in db.execute("PRAGMA table_info(book)")):
+        try:
+            db.execute("ALTER TABLE book ADD COLUMN language TEXT NOT NULL DEFAULT 'ja'")
+        except sqlite3.OperationalError as e:
+            if "duplicate column" not in str(e):  # another process was faster
+                raise
+
+
 @contextmanager
 def connect():
     """Open the database. Commit on success, roll back on error."""
@@ -87,6 +105,7 @@ def connect():
         db.execute("PRAGMA journal_mode = WAL")
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA)
+        _upgrade(db)
         with db:
             yield db
     finally:

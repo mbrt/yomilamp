@@ -4,25 +4,22 @@ import hashlib
 import json
 import shutil
 
-from . import db, kanji
+from . import db, kanji, wiktionary
 from .annotate import Annotator
 from .dictionary import Dictionary
 from .epub import BadBook, Epub
-
-POS = {"動詞": "verb", "形容詞": "adjective", "形状詞": "na-adjective", "名詞": "noun", "代名詞": "pronoun", "副詞": "adverb",
-       "助詞": "particle", "助動詞": "auxiliary", "接続詞": "conjunction", "連体詞": "prenominal", "感動詞": "interjection",
-       "接頭辞": "prefix", "接尾辞": "suffix", "記号": "symbol"}
-
+from .german import GermanAnnotator
 
 def import_book(data: bytes) -> str:
     """Store the book and return its ID. The same file always gets the same ID."""
     book_id = hashlib.sha256(data).hexdigest()[:16]
     epub = Epub(data)
     with db.connect() as con:
-        if not con.execute("SELECT 1 FROM jm_entry LIMIT 1").fetchone():
+        german = epub.language == "de"
+        if not con.execute(f"SELECT 1 FROM {'wk_entry' if german else 'jm_entry'} LIMIT 1").fetchone():
             raise BadBook("The dictionary is not installed. Run: uv run python -m yomilamp update-dictionary")
-        dictionary = Dictionary(con)
-        annotator = Annotator(dictionary)
+        dictionary = wiktionary.Dictionary(con) if german else Dictionary(con)
+        annotator = GermanAnnotator(dictionary) if german else Annotator(dictionary)
         parts, index, sentences, characters = [], [], [], 0
         for n, section in enumerate(epub.sections):
             if section.root is None or epub.is_nav(n):
@@ -38,11 +35,13 @@ def import_book(data: bytes) -> str:
         entries = {i: dictionary.entry(i) for i in sorted(annotator.entries)}
         lexicon = {
             "parts": index,
-            "words": [{"s": s, "r": r, "l": lemma, "p": POS.get(pos, ""), "f": steps, "m": matches}
+            "words": [{"s": s, "r": r, "l": lemma, "p": annotator.kinds.get(pos, ""), "f": steps, "m": matches}
                       for s, r, lemma, pos, steps, matches in annotator.records],
             "entries": entries,
             "kanji": kanji.explain(con, "".join([r[0] for r in annotator.records] + [k for e in entries.values() for k in e["k"]])),
         }
+        if german:
+            lexicon["language"] = "de"
 
         target = db.book_dir(book_id)
         work = target.with_name(book_id + ".new")
@@ -56,10 +55,11 @@ def import_book(data: bytes) -> str:
         if cover:
             (work / "cover").write_bytes(cover[1])
 
-        con.execute("""INSERT INTO book (id, title, author, cover_type, characters) VALUES (?, ?, ?, ?, ?)
+        con.execute("""INSERT INTO book (id, title, author, cover_type, characters, language) VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO UPDATE SET title = excluded.title, author = excluded.author,
-            cover_type = excluded.cover_type, characters = excluded.characters""",
-                    (book_id, epub.title, epub.author, cover and cover[0], characters))
+            cover_type = excluded.cover_type, characters = excluded.characters,
+            language = excluded.language""",
+                    (book_id, epub.title, epub.author, cover and cover[0], characters, "de" if german else "ja"))
         con.execute("DELETE FROM sentence WHERE book = ?", (book_id,))
         con.executemany("INSERT INTO sentence VALUES (?, ?, ?, ?, ?)", sentences)
         shutil.rmtree(target, ignore_errors=True)

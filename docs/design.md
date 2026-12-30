@@ -2,7 +2,7 @@
 
 Status: main decisions agreed. All build steps work in Chrome with phone emulation, 2026-12-22. Step 4 has run only against a stand-in for the Claude API. They still need a test on a real phone and with a modern novel.
 
-Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
+Yomilamp is a web app for reading ebooks in Japanese, and also in [German](#german). This document is about Japanese where it does not say otherwise. The name joins 読み (*yomi*, "reading") and "lamp".
 
 ## Goal
 
@@ -175,6 +175,25 @@ A tap on a kanji in the popup replaces the word with the kanji, and the back but
 
 The parts and the stories are files in `yomilamp/kanji/`, so they cannot disappear, and a server does not download them. The stories are CC BY-NC-SA 3.0, so the app must not be used commercially while it includes them. Each story links to its author, and each kanji to its page on Kanji Koohii. Keywords and texts from Heisig's book are not included, because they are not free.
 
+### German
+
+The language in the metadata of the EPUB selects the import. German books use `german.py`, and all other books count as Japanese. The splitting into parts, the sync, and the offline copy are the same for both.
+
+- **Words.** spaCy's small German model splits the text and tags each word. We do not use its base forms, because some are wrong, such as *mitkommsen* for *mitkommst*. The base forms come from the dictionary.
+- **Dictionary.** The entries come from the English Wiktionary. The popup shows the article and the plural of a noun, and the main forms of a verb. If a word has no entry, lookup tries older spellings (*mußt*), then endings, and then the two halves of a compound.
+- **Separated verbs.** In *Er rief seine Mutter an*, the words *rief* and *an* are one word with two spans, and a tap on either opens *anrufen*. Wiktionary lists such pairs. If it does not list a pair, and the prefix joins with almost any verb, the popup shows the entries of both. The second span has the start of the verb in `data-v`.
+- **Word status.** The key of a German word starts with `de:`, so that it can never be the key of a Japanese word. A known word looks like an unknown one, because German has no furigana. The page action and the guesses are therefore not available.
+
+| Measurement | *Der Prozess* | *Die Verwandlung* |
+| --- | --- | --- |
+| Content words with an entry, without names | 99.5% | 99.5% |
+| Separated verbs that open as the right verb, of 30 random ones | 28 | 29 |
+| Time to import | 12 s | 3 s |
+
+A person has not checked these results. Claude judged the samples of verbs, and nobody has counted the separated verbs that the import misses. The import of a German book needs about 450 MB of memory.
+
+Translation, grammar notes, and the Anki deck do not work for German yet. The server refuses to translate a German book, because the prompts are for Japanese.
+
 ### Translation and grammar notes
 
 The server sends the book in groups of about 30 consecutive sentences, each with its ID. Each group also carries the text before and after it, and a list of names with fixed English spellings, so that names stay the same throughout the book. The server makes this list once for each book: Sudachi finds the names that occur at least three times, and one request outside the batch asks the model for their spelling.
@@ -310,6 +329,7 @@ Without a cluster, `tailscale serve` can set the same header. `YOMILAMP_USER` in
 | Formats | EPUB | PDF: its text has no reliable reading order |
 | Kanji stories | Kanji Koohii, as a file in the repository | Anki decks: most copy Heisig's book. Stories from a model: no votes from learners. A download at each installation: the source may disappear |
 | Parts of a kanji | KanjiVG | KRADFILE: a flat list, so parts have no parts |
+| German | The same app, with one language for each book | A second app: sync, offline reading, and deployment twice. Plugins for languages: too much for two |
 | Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
 | Deployment | One container | Several services |
 | Access | The ingress of the cluster, which identifies each reader with Tailscale | Tailscale in the pod: adds a second container and a device to maintain. A password: one more secret, and it does not tell readers apart |
