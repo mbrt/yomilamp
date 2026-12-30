@@ -13,7 +13,7 @@
     > Climbing the mountain path, I thought this.
     - ながら: Shows that the thinking happens during the climb.
 
-3:120 is the section and the start of the sentence, as in the sentence table. The Japanese text is
+3:120 is the section and the start of the sentence, as in the sentence table. The text of the book is
 optional in an import, and must be right if it is there. A line that starts with <!-- is ignored.
 """
 import json
@@ -48,7 +48,7 @@ def _head(con, book: str) -> list[str]:
 
 
 def export(con, book: str) -> str:
-    """The whole book. A sentence without a translation has only its Japanese text."""
+    """The whole book. A sentence without a translation has only its own text."""
     lines = _head(con, book)
     for section, start, text, english, notes in con.execute("""SELECT section, start, s.text, english, notes FROM sentence s
             LEFT JOIN translation t USING (book, section, start, text) WHERE s.book = ? ORDER BY section, start""", (book,)):
@@ -100,7 +100,7 @@ def _note(line: str, text: str) -> list[str] | None:
     """[quote, note]. The quote can contain a colon too, so it ends where the rest is not in the sentence."""
     for colon in re.finditer(r":\s+", line):
         quote, note = line[:colon.start()].strip(), line[colon.end():].strip()
-        if quote and note and quote in text:
+        if quote and note and translate.find_quote(quote, text) >= 0:
             return [quote, note]
     return None
 
@@ -148,7 +148,7 @@ def load(con, book: str, text: str) -> dict:
                 if line.startswith("- ") and colon and japanese.strip() and english.strip():
                     names[japanese.strip()] = english.strip()
                 else:
-                    problems.append({"sentence": key, "reason": f"This line is not “- Japanese: English”: {line}"})
+                    problems.append({"sentence": key, "reason": f"This line is not “- name in the book: English”: {line}"})
             continue
         if key not in sentences or times[key] > 1:
             reason = "It is in the file more than once." if key in sentences else "The book has no sentence with this number."

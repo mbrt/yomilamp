@@ -204,8 +204,7 @@ class Order(BaseModel):
 
 @app.post("/api/books/{book_id}/translate", status_code=202)
 def start_translation(book_id: str, order: Order):
-    if find(book_id)["language"] != "ja":  # the prompts are for Japanese
-        raise HTTPException(422, "Yomilamp can translate only Japanese books so far.")
+    find(book_id)
     try:
         translate.start(book_id, order.notes, order.limit)
     except translate.Busy:

@@ -1,12 +1,14 @@
+import io
 import json
 import sqlite3
+import zipfile
 
 import pytest
+from claude_stub import Stub
 from conftest import make_epub
-from fastapi.testclient import TestClient
 from test_import import load
 
-from yomilamp import anki, db, importer, sync
+from yomilamp import anki, db, importer, sync, translate, wiktionary
 from yomilamp.epub import X, parse_xml
 from yomilamp.german import sentences
 
@@ -80,21 +82,89 @@ def test_line_break_in_a_sentence_is_a_space(data):
         assert con.execute("SELECT text FROM sentence WHERE book = ?", (book,)).fetchone() == ("Er rief seine Mutter an.",)
 
 
-def test_no_paid_translation_with_a_japanese_prompt(data, monkeypatch):
-    from yomilamp.app import app
-    monkeypatch.setenv("YOMILAMP_USER", "me")
-    book = importer.import_book(make_epub({"a": "<p>Er ging.</p>"}, language="de"))
-    client = TestClient(app)
-    assert client.get("/api/books").json()[0]["language"] == "de"
-    assert client.post(f"/api/books/{book}/translate", json={"notes": True}).status_code == 422
-    with db.connect() as con:
-        assert con.execute("SELECT count(*) FROM job").fetchone() == (0,)
+SENTENCE = "Der Mann rief seine Mutter gestern an."
 
 
-def test_learning_words_stay_out_of_the_japanese_deck(data):
+@pytest.fixture
+def book(data):
+    # The page number in brackets needs no translation, and the license is not part of the book.
+    return importer.import_book(make_epub({"a": f"<p>{SENTENCE} {'Leni ging. ' * 40}</p><p>[51]</p>",
+                                           "b": '<div id="pg-footer"><p>This is a license.</p></div>'}, language="de"))
+
+
+def test_translation_uses_the_german_prompt(book):
+    stub = Stub()
+    stub.answer = lambda n, text: {"id": n, "translation": "EN", "notes": [{"quote": "rief", "note": "a"}] if n == 1 else []}
+    translate.start(book, True)
+    translate.advance(stub.client(), book)
+    [asked], requests = stub.names, stub.batches["msgbatch_1"]
+    assert "Leni (40 times)" in asked["messages"][0]["content"] and "Mutter" not in asked["messages"][0]["content"].split("\n\n")[1].split(", for example")[0]
+    assert len(requests) == 2  # 30 and 11
+    system = requests[0]["params"]["system"]
+    assert "the German book" in system and "CEFR level B1" in system and "Japanese" not in system and "JLPT" not in system and '"Leni"' in system
     with db.connect() as con:
-        sync.save(con, "me", sync.Changes(words=[{"lemma": "de:Haus", "status": "learning", "time": 1}, {"lemma": "猫", "status": "learning", "time": 1}]))
-        assert [c["lemma"] for c in anki.cards(con, "me")] == ["猫"]
+        assert con.execute("SELECT count(*) FROM translation WHERE book = ?", (book,)).fetchone() == (41,)
+        assert not translate._missing(con, book)
+        [first, *_] = translate.for_reader(con, book)[0]
+    assert first == [0, len(SENTENCE), "EN", [["rief", "a", 9]]]
+
+
+def test_a_quote_is_a_whole_word():
+    assert translate.find_quote("an", SENTENCE) == SENTENCE.rindex("an")
+    assert translate.find_quote("an", "Der Mann ging.") == -1
+    assert translate.find_quote("本", "猫が本を読んだ。") == 2
+    assert translate.find_quote("Tシャツ", "赤いTシャツを着た。") == 2
+
+
+def test_first_estimate_depends_on_the_language(book):
+    japanese = importer.import_book(make_epub({"a": "<p>猫が本を読んだ。</p>"}))
+    with db.connect() as con:
+        def dollars(b):
+            e = translate.estimate(con, b, True)
+            return e["low"] / sum(len(r[2]) for r in translate._missing(con, b))
+        assert dollars(book) < dollars(japanese)
+        # A measured Japanese job says nothing about German.
+        con.execute("""INSERT INTO job (book, model, notes, state, wanted, updated, characters, input_tokens, output_tokens)
+            VALUES (?, ?, 1, 'done', '[]', 1, 10, 10, 10)""", (japanese, translate.MODEL))
+        assert translate.estimate(con, japanese, True)["measured"] and not translate.estimate(con, book, True)["measured"]
+
+
+def learn(con, lemma, time, book=None, entries=()):
+    context = {"book": book, "section": 0, "begin": 9, "end": 13, "entries": list(entries)} if book else None
+    sync.save(con, "me", sync.Changes(words=[{"lemma": lemma, "status": "learning", "time": time, "context": context}]))
+
+
+def test_cards(book):
+    with db.connect() as con:
+        dictionary = wiktionary.Dictionary(con)
+        learn(con, "de:anrufen", 1, book, dictionary.find("anrufen"))
+        learn(con, "de:Haustür", 2, book, [*dictionary.find("Haus"), *dictionary.find("Tür")])
+        learn(con, "de:Haus", 3)
+        learn(con, "猫", 4)
+        con.execute("INSERT INTO translation VALUES (?, 0, 0, ?, 'The man called.', '[]', 'm')", (book, SENTENCE))
+        verb, compound, noun, cat = anki.cards(con, "me")
+        deck = zipfile.ZipFile(io.BytesIO(anki.deck(con, "me")))
+    assert (verb["Word"], verb["Reading"], verb["Translation"]) == ("anrufen", "ruft an, rief an, angerufen", "The man called.")
+    assert "Der Mann <b>rief</b> seine" in verb["Sentence"]
+    assert (compound["Word"], compound["Reading"]) == ("Haustür", "")
+    assert all(x in compound["Meaning"] for x in ('<div lang="de">Haus</div>', "house", '<div lang="de">Tür</div>', "door"))
+    assert noun["Reading"] == "das, plural Häuser" and "house" in noun["Meaning"]
+    assert cat["Word"] == "猫" and cat["Reading"] == "ねこ"
+    path = db.DATA / "cards.db"
+    path.write_bytes(deck.read("collection.anki2"))
+    collection = sqlite3.connect(path)
+    decks = {d["name"]: int(i) for i, d in json.loads(collection.execute("SELECT decks FROM col").fetchone()[0]).items()}
+    assert dict(collection.execute("SELECT did, count(*) FROM cards GROUP BY did")) == {decks["Yomilamp"]: 1, decks["Yomilamp German"]: 3}
+
+
+def test_dictionary_update_keeps_the_ids_of_entries(data):
+    with db.connect() as con:
+        old = dict(con.execute("SELECT data, id FROM wk_entry"))
+        items = list(wiktionary.parse(data / "german.jsonl.gz"))
+        new = json.dumps({"k": ["Aal"], "r": [], "s": [{"p": ["noun"], "m": [], "g": ["eel"]}], "h": ""})
+        wiktionary.load(con, [(new, "Aal", "noun", set(), []), *items], least=1)
+        assert dict(con.execute("SELECT data, id FROM wk_entry")).items() > old.items()
+        assert all(i < 2 ** 53 for i in old.values())  # JavaScript has no exact numbers above this
 
 
 def test_database_of_an_older_version(tmp_path, monkeypatch):
@@ -110,7 +180,6 @@ def test_database_of_an_older_version(tmp_path, monkeypatch):
 
 
 def test_damaged_dictionary_keeps_the_old_one(data):
-    from yomilamp import wiktionary
     with pytest.raises(ValueError, match="damaged"), db.connect() as con:
         wiktionary.load(con, [(json.dumps({"k": ["x"]}), "x", "noun", set(), [])])
     with db.connect() as con:

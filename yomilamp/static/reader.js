@@ -89,7 +89,6 @@ const openWord = (doc, el) => {
   })
   sentence = translations[section]?.find(([from, to]) => from <= start && start < to)
   showSentence(sentence, lexicon.words[el.dataset.w], start)
-  $('sentence').hidden = german && !sentence?.[2] // the library page cannot translate German books yet
   markSentence()
   // The sheet never covers the tapped line, also when a kanji makes it higher. CSS limits it to 48% of the screen.
   const box = el.getBoundingClientRect(), frame = doc.defaultView.frameElement.getBoundingClientRect()

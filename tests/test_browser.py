@@ -649,7 +649,7 @@ def test_german_book(page):
     text = "<p>Er rief seine Mutter gestern an. Die Häuser waren alt.</p>"
     page.locator("#file").set_input_files({"name": "b.epub", "mimeType": "application/epub+zip", "buffer": make_epub({"a": text}, language="de")})
     page.locator("#books li a").wait_for()
-    assert not page.locator(".translate").count()
+    page.locator(".translate").wait_for()
     page.locator("#books li a").click()
     wait_until(page, "() => document.getElementById('message').hidden")
     at = {w["text"]: w for w in page.evaluate(WORDS)}
@@ -661,7 +661,8 @@ def test_german_book(page):
         assert page.locator("#lemma").text_content() == "anrufen"
         marked = page.evaluate("""() => [...document.querySelector('foliate-view').renderer.getContents()[0].doc.defaultView.CSS.highlights.get('yl-word')].map(String)""")
         assert marked == ["rief", "an"]
-    assert not page.locator("#sentence").is_visible()
+    page.locator("#sentence summary").click()
+    assert "not translated yet" in page.locator("#translation").text_content()
     assert "ruft an, rief an, angerufen" in page.locator("#entries").text_content()
     assert page.locator("#german-credit").is_visible() and not page.locator("#word-credit").is_visible()
     page.locator("#status button[value=learning]").click()
@@ -669,3 +670,13 @@ def test_german_book(page):
     page.touchscreen.tap(at["Häuser"]["x"], at["Häuser"]["y"])
     wait_until(page, "() => document.getElementById('word').textContent === 'Häuser'")
     assert "das, plural Häuser" in page.locator("#entries").text_content()
+    from yomilamp import db
+    book = page.url.split("/")[-1]
+    with db.connect() as con:
+        con.execute("INSERT INTO translation SELECT book, section, start, text, 'He called.', '[[\"rief\", \"a note\"]]', 'm' FROM sentence WHERE book = ? AND start = 0", (book,))
+    page.reload()
+    wait_until(page, "() => document.getElementById('message').hidden")
+    at = {w["text"]: w for w in page.evaluate(WORDS)}
+    page.touchscreen.tap(at["an"]["x"], at["an"]["y"])  # the note quotes only the verb
+    page.locator("#sheet").wait_for()
+    assert page.locator("#sentence summary").first.text_content() == "Translation, and a note on this word"

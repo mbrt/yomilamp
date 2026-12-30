@@ -192,7 +192,18 @@ The language in the metadata of the EPUB selects the import. German books use `g
 
 A person has not checked these results. Claude judged the samples of verbs, and nobody has counted the separated verbs that the import misses. The import of a German book needs about 450 MB of memory.
 
-Translation, grammar notes, and the Anki deck do not work for German yet. The server refuses to translate a German book, because the prompts are for Japanese.
+Translation works as in the next section, with these differences:
+
+- The notes are for a reader at about CEFR level B1. They explain Konjunktiv, modal particles, and long participle phrases, and skip cases and basic tenses.
+- A request has up to 4,500 characters instead of 1,500, because German sentences are longer.
+- A quote must be whole words, so that *an* does not match inside *Mann*. The note on a separated verb quotes only the verb, and a tap on either half shows it.
+- A possible name is a word that spaCy tags as a name, or a noun that has no dictionary entry.
+- The first estimate assumes fewer tokens for each character. For *Der Prozess* with notes, it is $4 to $11 with Opus 5.6. No job has measured it yet.
+- The import leaves out the English license that Project Gutenberg adds to its books.
+
+The Anki export has a deck for each language. A German card shows the article and the plural of a noun, or the main forms of a verb. For a separated verb, the sentence marks only the verb and not its prefix.
+
+The ID of a Wiktionary entry comes from the word and its part of speech, so a saved word keeps its entry after an update of the dictionary.
 
 ### Translation and grammar notes
 
@@ -284,7 +295,7 @@ The server computes the guess from the stored sightings, so new limits apply at 
 
 When the reader marks a word as learning, the server saves the sentence, the title of the book, and the dictionary entries that the popup showed. The sentence is a copy, so it survives when the book is deleted. If the reader marks the word again in another place, the new sentence replaces the old one. If the popup showed a set phrase, the card shows the phrase.
 
-The export is an Anki package with one card for each learning word. It reads the translation and the notes at the time of the export, so a translation that arrives later is included. A word keeps its ID in every export. Anki then updates the card and keeps its reviews. We checked this with the import code of Anki 25.09.2.
+The export is an Anki package with one card for each learning word, in a deck for each language. It reads the translation and the notes at the time of the export, so a translation that arrives later is included. A word keeps its ID in every export. Anki then updates the card and keeps its reviews. We checked this with the import code of Anki 25.09.2.
 
 ### Offline and sync
 

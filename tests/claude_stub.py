@@ -30,6 +30,8 @@ class Stub:
     def respond(self, method, path, body):
         if path == "/v1/messages":
             self.names.append(body)
+            if "German book" in body["messages"][0]["content"]:
+                return httpx2.Response(200, json=self.message({"names": [{"english": "Leni", "german": "Leni"}]}))
             return httpx2.Response(200, json=self.message({"names": [{"english": "Kaneda", "japanese": "金田"}, {"english": "x", "japanese": "無関係"}]}))
         if path == "/v1/messages/batches" and method == "POST":
             key = f"msgbatch_{len(self.batches) + 1}"

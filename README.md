@@ -1,6 +1,6 @@
 # Yomilamp
 
-Yomilamp is a web app for reading EPUB books in Japanese or German. Tap a word to see its reading, its form, and its meaning. [docs/design.md](docs/design.md) explains the design and the build order. The app also tracks the words that you know, translates books with grammar notes, works offline, and exports the words that you are learning to Anki. For German books, it cannot translate or export to Anki yet.
+Yomilamp is a web app for reading EPUB books in Japanese or German. Tap a word to see its reading, its form, and its meaning. [docs/design.md](docs/design.md) explains the design and the build order. The app also tracks the words that you know, translates books with grammar notes, works offline, and exports the words that you are learning to Anki.
 
 ## Run it
 

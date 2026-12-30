@@ -102,14 +102,14 @@ const card = (book, here, online) => {
     show()
   } })
   remove.setAttribute('aria-label', `Delete ${book.title}`)
-  return el('li', { className: here || online ? '' : 'away' }, link, remove, ...(book.language === 'de' ? [] : [translateButton(book, online)]), ...(canDownload ? [downloadButton(book, here, online)] : []))
+  return el('li', { className: here || online ? '' : 'away' }, link, remove, translateButton(book, online), ...(canDownload ? [downloadButton(book, here, online)] : []))
 }
 
 const guesses = document.getElementById('guesses')
 const showWords = () => {
   const [known, learning, probable] = ['known', 'learning', 'probable'].map(wordsWith)
   document.getElementById('count').textContent = `${known.length.toLocaleString()} known, ${learning.length.toLocaleString()} learning.`
-  document.getElementById('export').hidden = learning.every(lemma => lemma.startsWith('de:')) // the export has no German words yet
+  document.getElementById('export').hidden = !learning.length
   guesses.hidden = !probable.length
   guesses.querySelector('summary').textContent = `${probable.length.toLocaleString()} probably known`
   guesses.querySelector('ul').replaceChildren(...probable.map(lemma => {

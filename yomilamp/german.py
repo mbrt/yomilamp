@@ -1,7 +1,8 @@
 """German: words, sentences, separated verbs, and compounds."""
 import re
+from collections import Counter
 
-from .annotate import Annotator
+from .annotate import Annotator, text_runs
 from .forms import Morph, Word
 
 # Tags of the STTS tag set that spaCy uses, and the parts of speech in Wiktionary that fit them, the best first.
@@ -73,6 +74,20 @@ def is_verb(m: Morph) -> bool:
     return m.pos[0] in ("VVFIN", "VVIMP", "VAFIN", "VMFIN")
 
 
+def names(texts, dictionary) -> tuple[Counter, dict[str, str]]:
+    """How often each possible name occurs, and a sentence with it."""
+    count, example, morphs = Counter(), {}, Tagger().morphs
+    for text in texts:
+        for m in morphs(text):
+            # The tagger takes many names for nouns, but the dictionary does not have those.
+            if is_word(m) and m.surface[0].isupper() and (m.pos[0] == "NE" or m.pos[0] == "NN" and not dictionary.find(m.surface)):
+                count[m.surface] += 1
+                example.setdefault(m.surface, text)
+    for name in [n for n in count if n.endswith("s") and n[:-1] in count]:  # Gregors
+        count[name[:-1]] += count.pop(name)
+    return count, example
+
+
 class GermanAnnotator(Annotator):
     line_break = " "
 
@@ -84,7 +99,6 @@ class GermanAnnotator(Annotator):
         get = staticmethod(lambda kind, _: kind)
 
     def _read(self, body):
-        from .annotate import text_runs
         runs = text_runs(body)
         for r in runs:
             morphs = self.tokenizer.morphs(r.text)
@@ -92,6 +106,8 @@ class GermanAnnotator(Annotator):
             r.sentences = sentences(r.text, nouns.__contains__)
             r.pieces = sum(map(is_word, morphs))
             r.words = self._words(morphs, r.sentences)
+            if any(el.get("id") in ("pg-header", "pg-footer") for el in (r.block, *r.block.iterancestors())):
+                r.words, r.sentences = [], []  # the English license of Project Gutenberg
         return runs
 
     def _words(self, morphs: list[Morph], ends: list[tuple[int, int]]) -> list[Word]:

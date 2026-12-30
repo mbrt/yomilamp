@@ -3,6 +3,7 @@
 Wiktextract makes the file from Wiktionary, whose text is under CC BY-SA 4.0: https://kaikki.org/dictionary/German/
 """
 import gzip
+import hashlib
 import json
 import re
 from functools import lru_cache
@@ -75,7 +76,9 @@ def load(db, items, least: int = 50_000) -> int:
     entries, ids, later = [], {}, []
 
     def add(data, word, pos, forms):
-        id_ = len(entries) + 1
+        # Saved words keep the ID of an entry, so an update of the dictionary must not change it.
+        key = f"{word} {pos} {len(ids.get((word, pos), []))}"
+        id_ = int.from_bytes(hashlib.sha256(key.encode()).digest()[:6])  # small enough for JavaScript
         entries.append((id_, data))
         ids.setdefault((word, pos), []).append(id_)
         db.executemany("INSERT INTO new_form VALUES (?, ?)", [(f, id_) for f in forms | {word}])
@@ -118,6 +121,11 @@ class Dictionary:
 
     def _entry(self, id_: int) -> dict:
         return json.loads(self.db.execute("SELECT data FROM wk_entry WHERE id = ?", (id_,)).fetchone()[0])
+
+    def find_entry(self, id_: int) -> dict | None:
+        """An entry that a newer dictionary may have removed."""
+        row = self.db.execute("SELECT data FROM wk_entry WHERE id = ?", (id_,)).fetchone()
+        return json.loads(row[0]) if row else None
 
     def pos(self, id_: int) -> str:
         return self.entry(id_)["s"][0]["p"][0]

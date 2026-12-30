@@ -40,7 +40,7 @@ def main() -> None:
     match sys.argv[1:]:
         case ["books"]:
             for b in json.loads(call("/api/books")):
-                print(f"{b['id']}  {b['title']}  {b['author']}  {b['translation']['done']} of {b['translation']['total']} sentences translated")
+                print(f"{b['id']}  {b['title']}  {b['author']}  {b.get('language', 'ja')}  {b['translation']['done']} of {b['translation']['total']} sentences translated")
         case ["next", book, number] if number.isdigit():
             text = call(f"/api/books/{book}/translations.md?next={number}").decode()
             wanted = [line[3:] for line in text.split("\n") if line.startswith("## ") and line != "## Names"]
