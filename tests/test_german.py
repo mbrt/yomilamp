@@ -1,3 +1,4 @@
+import importlib.util
 import io
 import json
 import sqlite3
@@ -6,9 +7,10 @@ import zipfile
 import pytest
 from claude_stub import Stub
 from conftest import make_epub
+from test_exchange import CLIENT
 from test_import import load
 
-from yomilamp import anki, db, importer, sync, translate, wiktionary
+from yomilamp import anki, db, exchange, importer, sync, translate, wiktionary
 from yomilamp.epub import X, parse_xml
 from yomilamp.german import sentences
 
@@ -118,6 +120,19 @@ def test_translation_uses_the_german_prompt(book):
         assert not translate._missing(con, book)
         [first, *_] = translate.for_reader(con, book)[0]
     assert first == [0, len(SENTENCE), "EN", [["rief", "a", 9]]]
+
+
+def test_batch_file_of_an_agent_has_the_german_rules(book):
+    spec = importlib.util.spec_from_file_location("client", CLIENT)
+    client = importlib.util.module_from_spec(spec)
+    with pytest.raises(SystemExit):  # it is a script, and pytest gives it no command that it knows
+        spec.loader.exec_module(client)
+    with db.connect() as con:
+        batch = exchange.next_batch(con, book, 2)
+        assert exchange.load(con, book, batch.replace(SENTENCE, f"{SENTENCE}\n> EN"))["saved"] == 1
+    rules = client.rules(batch)
+    assert "CEFR level B1" in rules and "German sentence" in rules
+    assert not [word for word in ("JLPT", "Japanese", "{") if word in rules]
 
 
 def test_a_quote_is_a_whole_word():

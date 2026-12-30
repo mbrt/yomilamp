@@ -6,6 +6,7 @@
 
 YOMILAMP_URL is the server, by default the one on this computer.
 """
+import ast
 import json
 import os
 import sys
@@ -14,7 +15,8 @@ import urllib.request
 from pathlib import Path
 
 URL = os.environ.get("YOMILAMP_URL", "http://127.0.0.1:8770").rstrip("/")
-FILES = Path(__file__).resolve().parents[3] / "data" / "translate"
+ROOT = Path(__file__).resolve().parents[3]
+FILES = ROOT / "data" / "translate"
 
 
 def call(path: str, data: bytes | None = None) -> bytes:
@@ -30,6 +32,18 @@ def call(path: str, data: bytes | None = None) -> bytes:
         sys.exit(f"Error {e.code}: {reason}")
     except OSError as e:
         sys.exit(f"{URL} does not answer: {e}. Start the server, or set YOMILAMP_URL.")
+
+
+def rules(batch: str) -> str:
+    """The rules for translations and notes, as comments, which an import ignores. Every batch has them, because
+    an agent forgets them when its context is summarized."""
+    # Importing the module would need its dependencies.
+    tree = ast.parse((ROOT / "yomilamp" / "translate.py").read_text(encoding="utf-8"))
+    texts = {node.targets[0].id: node.value.value for node in tree.body if isinstance(node, ast.Assign)
+             and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Constant)}
+    german = "language: de" in batch.partition("\n## ")[0].split("\n")
+    prompt = texts["PROMPT"].partition("\n\n")[2].replace("{names}", "`## Names` in this file").replace("{language}", "German" if german else "Japanese")
+    return "".join(f"<!-- {line} -->\n" for line in (prompt + texts["NOTES_GERMAN" if german else "NOTES"]).split("\n") if line)
 
 
 def main() -> None:
@@ -49,7 +63,7 @@ def main() -> None:
                 return
             FILES.mkdir(parents=True, exist_ok=True)
             name = f"{book}-{wanted[0].replace(':', '-')}"
-            (FILES / f"{name}.md").write_text(text, encoding="utf-8")
+            (FILES / f"{name}.md").write_text(rules(text) + "\n" + text, encoding="utf-8")
             answer = next(p for n in range(1, 1000) if not (p := FILES / f"{name}.answer-{n}.md").exists())
             print(f"{len(wanted)} sentences, from {wanted[0]} to {wanted[-1]}: {FILES / f'{name}.md'}\nWrite the answer to: {answer}")
         case ["import", book, path]:

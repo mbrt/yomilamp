@@ -1,12 +1,12 @@
 # Public domain books
 
-Each Japanese book is an EPUB and a Markdown file with its English translation and grammar notes. The German book has no translation yet. Claude made the translations. Nobody has checked them fully.
+Each book is an EPUB in Japanese or German and a Markdown file with its English translation and grammar notes. Claude made the translations. Nobody has checked them fully.
 
 | Book | Author | Source | Translated |
 | --- | --- | --- | --- |
 | こころ (`kokoro`) | 夏目漱石 (1867–1916) | [Aozora Bunko, card 773](https://www.aozora.gr.jp/cards/000148/card773.html) | Chapters 一 to 四 of part 上 |
 | 吾輩は猫である (`wagahai`) | 夏目漱石 (1867–1916) | [Aozora Bunko, card 789](https://www.aozora.gr.jp/cards/000148/card789.html) | Chapter 一 and the first 60 sentences of chapter 二 |
-| Die Verwandlung (`verwandlung`) | Franz Kafka (1883–1924) | [Project Gutenberg, 22367](https://www.gutenberg.org/ebooks/22367) | Not yet |
+| Die Verwandlung (`verwandlung`) | Franz Kafka (1883–1924) | [Project Gutenberg, 22367](https://www.gutenberg.org/ebooks/22367) | The first 100 sentences |
 
 To read a book, add the EPUB to the library. Then select **Translate** under the book, and import the Markdown file.
 

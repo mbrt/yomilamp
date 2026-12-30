@@ -36,10 +36,11 @@ def _line(text: str) -> str:
 # --- export ---
 
 def _head(con, book: str) -> list[str]:
-    title, author = con.execute("SELECT title, author FROM book WHERE id = ?", (book,)).fetchone()
+    title, author, language = con.execute("SELECT title, author, language FROM book WHERE id = ?", (book,)).fetchone()
     model = con.execute("""SELECT model FROM sentence JOIN translation USING (book, section, start, text) WHERE book = ?
         GROUP BY model ORDER BY count(*) DESC, model LIMIT 1""", (book,)).fetchone()
     lines = [f"# {_line(title)}"] + ([f"author: {_line(author)}"] if author else []) + [f"book: {book}"]
+    lines += [f"language: {language}"] if language != "ja" else []
     lines += [f"model: {model[0]}"] if model else []
     names = translate.names(con, book)
     if names:
