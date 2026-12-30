@@ -38,10 +38,10 @@ If `client.py` reports an error that you cannot fix, stop and report it. Never c
    - ながら: Shows that the thinking happens during the climb.
    ```
 
-   - Copy the number of each sentence exactly. Leave out the Japanese text.
+   - Copy the number of each sentence exactly. Leave out the text of the book.
    - Write the translation on one line after `>`.
    - A note is `- `, a quote copied exactly from the sentence, a colon, and the explanation. Most sentences need none.
-   - Under `## Names`, list new names of people and places. Also list a word if it comes back in the book, a dictionary gives several translations for it, and the same one fits every time, for example 掛茶屋: teahouse. Leave out pronouns, words for family and roles such as 主人, and everyday things. Most batches add fewer than five entries. Later sessions see only this list, so follow it, and change an entry only if it is wrong. Leave the heading out if there is nothing new.
+   - Under `## Names`, list new names of people and places. Also list a word if it comes back in the book, a dictionary gives several translations for it, and the same one fits every time, for example 掛茶屋: teahouse, or Prokurist: chief clerk. Leave out pronouns, words for family and roles such as 主人 or Vater, and everyday things. Most batches add fewer than five entries. Later sessions see only this list, so follow it, and change an entry only if it is wrong. Leave the heading out if there is nothing new.
    - Write a heading that is only a chapter number as a numeral: 三 is `3`.
 3. Run `python3 .claude/skills/translate-book/client.py import <book ID> <path of your answer>`.
 4. If the result lists problems, write only the corrected sentences to a new file next to it, and import that file. If a sentence fails twice, or you cannot translate it, remember its number. If such sentences fill a whole batch, stop.

@@ -2,7 +2,7 @@
 
 Status: main decisions agreed. All build steps work in Chrome with phone emulation, 2026-12-22. Step 4 has run only against a stand-in for the Claude API. They still need a test on a real phone and with a modern novel.
 
-Yomilamp is a web app for reading Japanese ebooks. The name joins 読み (*yomi*, "reading") and "lamp".
+Yomilamp is a web app for reading ebooks in Japanese, and also in [German](#german). This document is about Japanese where it does not say otherwise. The name joins 読み (*yomi*, "reading") and "lamp".
 
 ## Goal
 
@@ -175,6 +175,36 @@ A tap on a kanji in the popup replaces the word with the kanji, and the back but
 
 The parts and the stories are files in `yomilamp/kanji/`, so they cannot disappear, and a server does not download them. The stories are CC BY-NC-SA 3.0, so the app must not be used commercially while it includes them. Each story links to its author, and each kanji to its page on Kanji Koohii. Keywords and texts from Heisig's book are not included, because they are not free.
 
+### German
+
+The language in the metadata of the EPUB selects the import. German books use `german.py`, and all other books count as Japanese. The splitting into parts, the sync, and the offline copy are the same for both.
+
+- **Words.** spaCy's small German model splits the text and tags each word. We do not use its base forms, because some are wrong, such as *mitkommsen* for *mitkommst*. The base forms come from the dictionary.
+- **Dictionary.** The entries come from the English Wiktionary. The popup shows the article and the plural of a noun, and the main forms of a verb. If a word has no entry, lookup tries older spellings (*mußt*), then endings, and then the two halves of a compound. A compound gets the article and the plural of its last part. If that part has two genders, the popup shows both, because the import cannot tell which one fits.
+- **Separated verbs.** In *Er rief seine Mutter an*, the words *rief* and *an* are one word with two spans, and a tap on either opens *anrufen*. Wiktionary lists such pairs. If it does not list a pair, and the prefix joins with almost any verb, the popup shows the entries of both. The second span has the start of the verb in `data-v`.
+- **Word status.** The key of a German word starts with `de:`, so that it can never be the key of a Japanese word. A known word looks like an unknown one, because German has no furigana. The page action and the guesses are therefore not available.
+
+| Measurement | *Der Prozess* | *Die Verwandlung* |
+| --- | --- | --- |
+| Content words with an entry, without names | 99.5% | 99.5% |
+| Separated verbs that open as the right verb, of 30 random ones | 28 | 29 |
+| Time to import | 12 s | 3 s |
+
+A person has not checked these results. Claude judged the samples of verbs, and nobody has counted the separated verbs that the import misses. The import of a German book needs about 450 MB of memory.
+
+Translation works as in the next section, with these differences:
+
+- The notes are for a reader at about CEFR level B1. They explain Konjunktiv, modal particles, and long participle phrases, and skip cases and basic tenses.
+- A request has up to 4,500 characters instead of 1,500, because German sentences are longer.
+- A quote must be whole words, so that *an* does not match inside *Mann*. The note on a separated verb quotes only the verb, and a tap on either half shows it.
+- A possible name is a word that spaCy tags as a name, or a noun that has no dictionary entry.
+- The first estimate assumes fewer tokens for each character. For *Der Prozess* with notes, it is $4 to $11 with Opus 5.6. No job has measured it yet.
+- The import leaves out the English license that Project Gutenberg adds to its books.
+
+The Anki export has a deck for each language. A German card shows the article and the plural of a noun, or the main forms of a verb. For a separated verb, the sentence marks only the verb and not its prefix.
+
+The ID of a Wiktionary entry comes from the word and its part of speech, so a saved word keeps its entry after an update of the dictionary.
+
 ### Translation and grammar notes
 
 The server sends the book in groups of about 30 consecutive sentences, each with its ID. Each group also carries the text before and after it, and a list of names with fixed English spellings, so that names stay the same throughout the book. The server makes this list once for each book: Sudachi finds the names that occur at least three times, and one request outside the batch asks the model for their spelling.
@@ -232,7 +262,7 @@ model: claude-opus-5-6
 - ながら: Shows that the thinking happens during the climb.
 ```
 
-`3:120` is the chapter file and the start of the sentence, as in the database. The `book` line is required, and its ID comes from the EPUB file. The Japanese text is optional in an import. If it is there, it must match the book.
+`3:120` is the chapter file and the start of the sentence, as in the database. The `book` line is required, and its ID comes from the EPUB file. The file of a German book also has the line `language: de`, which tells the agent's client which rules to give. The Japanese text is optional in an import. If it is there, it must match the book.
 
 - `GET /api/books/{id}/translations.md` returns the whole book. With `?next=100`, it returns the next 100 sentences without a translation, and the sentences around them as comments, with their translations.
 - `POST` to the same path imports a file. It saves the valid sentences, and lists the others with a reason. A note whose quote is not in the sentence is left out.
@@ -265,7 +295,7 @@ The server computes the guess from the stored sightings, so new limits apply at 
 
 When the reader marks a word as learning, the server saves the sentence, the title of the book, and the dictionary entries that the popup showed. The sentence is a copy, so it survives when the book is deleted. If the reader marks the word again in another place, the new sentence replaces the old one. If the popup showed a set phrase, the card shows the phrase.
 
-The export is an Anki package with one card for each learning word. It reads the translation and the notes at the time of the export, so a translation that arrives later is included. A word keeps its ID in every export. Anki then updates the card and keeps its reviews. We checked this with the import code of Anki 25.09.2.
+The export is an Anki package with one card for each learning word, in a deck for each language. It reads the translation and the notes at the time of the export, so a translation that arrives later is included. A word keeps its ID in every export. Anki then updates the card and keeps its reviews. We checked this with the import code of Anki 25.09.2.
 
 ### Offline and sync
 
@@ -310,6 +340,7 @@ Without a cluster, `tailscale serve` can set the same header. `YOMILAMP_USER` in
 | Formats | EPUB | PDF: its text has no reliable reading order |
 | Kanji stories | Kanji Koohii, as a file in the repository | Anki decks: most copy Heisig's book. Stories from a model: no votes from learners. A download at each installation: the source may disappear |
 | Parts of a kanji | KanjiVG | KRADFILE: a flat list, so parts have no parts |
+| German | The same app, with one language for each book | A second app: sync, offline reading, and deployment twice. Plugins for languages: too much for two |
 | Meanings | English | Other languages: the JMdict license covers only its Japanese and English parts |
 | Deployment | One container | Several services |
 | Access | The ingress of the cluster, which identifies each reader with Tailscale | Tailscale in the pod: adds a second container and a device to maintain. A password: one more secret, and it does not tell readers apart |

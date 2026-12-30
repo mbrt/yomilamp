@@ -9,16 +9,18 @@ A job moves through these states, and each step is saved before the next one sta
 import json
 import logging
 import os
+import re
 import sqlite3
 import threading
 import time
 import uuid
 from collections import Counter
+from dataclasses import dataclass
 
 import anthropic
 import httpx2
 
-from . import db
+from . import db, german, wiktionary
 from .tokens import Tokenizer
 
 MODEL = os.environ.get("YOMILAMP_MODEL", "claude-opus-5-6")
@@ -27,17 +29,16 @@ EFFORT = "medium"
 PRICES = {"claude-opus-5-6": (2, 10), "claude-sonnet-5-6": (1, 5), "claude-haiku-5-5": (0.05, 0.25)}
 MAX_TOKENS = 32_000  # the answer and the thinking
 GROUP = 30  # sentences in one request
-GROUP_CHARACTERS = 1500
 BEFORE, AFTER = 8, 4  # sentences of context
 ATTEMPTS = 2
 ACTIVE = ("new", "sending", "waiting")
 POLL = 60  # seconds
 
-PROMPT = """You translate the Japanese book {title} by {author} into English for a learner who reads the original, and you add grammar notes.
+PROMPT = """You translate the {language} book {title} by {author} into English for a learner who reads the original, and you add grammar notes.
 
 Translation:
 - Translate each numbered sentence on its own. Do not merge or skip sentences.
-- Be faithful and natural. The reader uses the translation to understand the Japanese sentence, so do not embellish.
+- Be faithful and natural. The reader uses the translation to understand the {language} sentence, so do not embellish.
 - Spell names as in this list: {names}
 - The text before and after the numbered sentences is only context. Do not translate it.
 
@@ -48,6 +49,13 @@ NOTES = """Notes, for a reader at about JLPT level N3:
 - Write one to three sentences in English. Explain why the form or the word is used here, not only what it is called.
 - Copy `quote` exactly from the sentence, as short as possible.
 - Use an empty list when there is no note."""
+NOTES_GERMAN = """Notes, for a reader at about CEFR level B1:
+- Most sentences need no note. Write one only when the form or the word choice carries a meaning that the translation and a dictionary entry do not show. Write at most one note for a sentence, about its most useful point.
+- Explain grammar from about B1 upward, such as Konjunktiv I and II, modal particles (doch, ja, wohl, eben), long participle phrases before a noun, and unusual word order. Also explain nuance, word choice, idioms, and literary or old forms. Skip cases, basic tenses, the normal word order of a subordinate clause, and the plain passive.
+- Write one to three sentences in English. Explain why the form or the word is used here, not only what it is called.
+- Copy `quote` exactly from the sentence, as short as possible, and only whole words. For a separated verb such as "rief ... an", quote only the verb: "rief".
+- Use an empty list when there is no note.
+A number in brackets, such as [51], is a page number of the print edition. Leave it out of the translation."""
 NO_NOTES = "Do not write notes. Always use an empty list for `notes`."
 
 
@@ -62,7 +70,19 @@ def _list(item):
 TEXT = {"type": "string"}
 # An item that ends with a long text can end its list early, so the short quote comes after the note.
 SCHEMA = _object(sentences=_list(_object(id={"type": "integer"}, translation=TEXT, notes=_list(_object(note=TEXT, quote=TEXT)))))
-NAMES_SCHEMA = _object(names=_list(_object(english=TEXT, japanese=TEXT)))
+
+
+@dataclass(frozen=True)
+class Language:
+    name: str
+    notes: str
+    group_characters: int  # in one request
+    # Tokens for each character: the input, the output with notes, and the output without notes. A guess.
+    tokens: tuple[float, float, float]
+
+
+LANGUAGES = {"ja": Language("Japanese", NOTES, 1500, (2.2, 1.4, 1)),
+             "de": Language("German", NOTES_GERMAN, 4500, (0.6, 0.75, 0.5))}
 
 
 def client() -> anthropic.Anthropic:
@@ -72,14 +92,30 @@ def client() -> anthropic.Anthropic:
 
 # --- what to translate ---
 
+PAGE = re.compile(r"\[\d+\]")  # a page number in a German book
+
+
+def language(con, book: str) -> Language:
+    return LANGUAGES[con.execute("SELECT language FROM book WHERE id = ?", (book,)).fetchone()[0]]
+
+
+def find_quote(quote: str, text: str) -> int:
+    """Where the quote is in the sentence, or -1. A word in Latin letters must be whole: an is not in Mann."""
+    letter = "[^\\W\\d_\u3040-\U0003ffff]"
+    before = f"(?<!{letter})" if re.match(letter, quote) else ""
+    after = f"(?!{letter})" if re.search(f"{letter}$", quote) else ""
+    found = re.search(before + re.escape(quote) + after, text)
+    return found.start() if found else -1
+
+
 def _missing(con, book: str) -> list[tuple]:
     rows = con.execute("""SELECT section, start, text FROM sentence s WHERE book = ? AND NOT EXISTS
         (SELECT 1 FROM translation t WHERE t.book = s.book AND t.section = s.section AND t.start = s.start AND t.text = s.text)
         ORDER BY section, start""", (book,))
-    return [r for r in rows if any(c.isalnum() for c in r[2])]
+    return [r for r in rows if any(c.isalnum() for c in PAGE.sub("", r[2]))]
 
 
-def _groups(everything: list[tuple], wanted: list[tuple]) -> list[list[tuple]]:
+def _groups(everything: list[tuple], wanted: list[tuple], characters: int) -> list[list[tuple]]:
     """Runs of neighbouring sentences from one chapter."""
     place = {(s, a): n for n, (s, a, _) in enumerate(everything)}
     groups, last, size = [], None, 0
@@ -87,7 +123,7 @@ def _groups(everything: list[tuple], wanted: list[tuple]) -> list[list[tuple]]:
         n = place.get(item[:2])
         if n is None:
             continue  # a new import removed this sentence
-        if last is None or n != last + 1 or item[0] != groups[-1][-1][0] or len(groups[-1]) == GROUP or size + len(item[2]) > GROUP_CHARACTERS:
+        if last is None or n != last + 1 or item[0] != groups[-1][-1][0] or len(groups[-1]) == GROUP or size + len(item[2]) > characters:
             groups.append([])
             size = 0
         groups[-1].append(item)
@@ -105,9 +141,10 @@ def _message(everything: list[tuple], group: list[tuple]) -> str:
 
 
 def _params(job: dict, message: str) -> dict:
-    system = PROMPT.format(title=job["title"], author=job["author"] or "an unknown author", names=job["names"])
+    language = LANGUAGES[job["language"]]
+    system = PROMPT.format(language=language.name, title=job["title"], author=job["author"] or "an unknown author", names=job["names"])
     return {
-        "model": job["model"], "max_tokens": MAX_TOKENS, "system": system + (NOTES if job["notes"] else NO_NOTES),
+        "model": job["model"], "max_tokens": MAX_TOKENS, "system": system + (language.notes if job["notes"] else NO_NOTES),
         "messages": [{"role": "user", "content": message}],
         "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
     }
@@ -127,24 +164,31 @@ def _answer(message) -> dict | None:
 
 def _names(api, job: dict, sentences: list[tuple]) -> tuple[str, float]:
     """Ask once for the spelling of the names in the book, so that all requests use the same."""
-    morphs = Tokenizer().morphs
-    count, example = Counter(), {}
-    for _, _, text in sentences:
-        for m in morphs(text):
-            if m.pos[1] == "固有名詞":
-                count[m.surface] += 1
-                example.setdefault(m.surface, text[:80])
-    lines = [f"{name} ({n} times), for example: {example[name]}" for name, n in count.most_common(150) if n >= 3]
+    if job["language"] == "de":
+        with db.connect() as con:
+            count, example = german.names((PAGE.sub(" ", text) for _, _, text in sentences), wiktionary.Dictionary(con))
+    else:
+        morphs = Tokenizer().morphs
+        count, example = Counter(), {}
+        for _, _, text in sentences:
+            for m in morphs(text):
+                if m.pos[1] == "固有名詞":
+                    count[m.surface] += 1
+                    example.setdefault(m.surface, text)
+    language = LANGUAGES[job["language"]].name
+    original = language.lower()  # the field of the answer with the name as it is in the book
+    schema = _object(names=_list(_object(**{"english": TEXT, original: TEXT})))
+    lines = [f"{name} ({n} times), for example: {example[name][:80]}" for name, n in count.most_common(150) if n >= 3]
     if not lines:
         return "{}", 0
     message = api.messages.create(
         model=job["model"], max_tokens=16_000,
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": NAMES_SCHEMA}},
-        messages=[{"role": "user", "content": f"A tokenizer found these possible names in the Japanese book {job['title']} by {job['author']}. "
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
+        messages=[{"role": "user", "content": f"A tokenizer found these possible names in the {language} book {job['title']} by {job['author']}. "
                    "Give the English spelling of each person and place that appears in the story, as a published translation would write it. "
                    "Leave out words that are not names.\n\n" + "\n".join(lines)}])
     found = (_answer(message) or {}).get("names", [])
-    spelling = {n["japanese"]: n["english"] for n in found if n["japanese"] in count}
+    spelling = {n[original]: n["english"] for n in found if n[original] in count}
     # Outside a batch, a request costs twice as much.
     return json.dumps(spelling, ensure_ascii=False), 2 * (cost(job["model"], message.usage.input_tokens, message.usage.output_tokens) or 0)
 
@@ -175,15 +219,15 @@ def estimate(con, book: str, notes: bool, limit: int | None = None) -> dict:
     """Dollars, from the length of the text alone, so that nothing leaves the server before the reader agrees."""
     wanted = _missing(con, book)[:limit]
     characters = sum(len(r[2]) for r in wanted)
-    measured = con.execute("""SELECT 1.0 * input_tokens / characters, 1.0 * output_tokens / characters FROM job
-        WHERE state = 'done' AND model = ? AND notes = ? AND characters > 0 AND output_tokens > 0
-        ORDER BY updated DESC LIMIT 1""", (MODEL, notes)).fetchone()
+    measured = con.execute("""SELECT 1.0 * input_tokens / job.characters, 1.0 * output_tokens / job.characters FROM job JOIN book ON book.id = job.book
+        WHERE state = 'done' AND model = ? AND notes = ? AND job.characters > 0 AND output_tokens > 0
+        AND language = (SELECT language FROM book WHERE id = ?) ORDER BY updated DESC LIMIT 1""", (MODEL, notes, book)).fetchone()
     if measured:
         low = high = cost(MODEL, characters * measured[0], characters * measured[1])
     else:
         # A guess until the first job is measured. The high value leaves room for thinking.
-        input_tokens = characters * 2.2
-        output_tokens = characters * (1.4 if notes else 1)
+        tokens = language(con, book).tokens
+        input_tokens, output_tokens = characters * tokens[0], characters * tokens[1 if notes else 2]
         low, high = cost(MODEL, input_tokens, output_tokens), cost(MODEL, input_tokens, 3 * output_tokens)
     return {"sentences": len(wanted), "low": low, "high": high, "measured": bool(measured)}
 
@@ -232,7 +276,7 @@ def _save(con, book: str, **values) -> None:
 
 
 def _load(con, book: str) -> dict:
-    cursor = con.execute("SELECT job.*, title, author FROM job JOIN book ON book.id = job.book WHERE book = ?", (book,))
+    cursor = con.execute("SELECT job.*, title, author, language FROM job JOIN book ON book.id = job.book WHERE book = ?", (book,))
     return dict(zip([c[0] for c in cursor.description], cursor.fetchone()))
 
 
@@ -251,7 +295,7 @@ def _prepare(api, book: str) -> None:
             save_names(con, book, json.loads(found))
             _save(con, book, names=found, names_cost=names_cost)
     wanted = [tuple(r) for r in json.loads(job["wanted"]) if tuple(r) in missing]
-    groups = {uuid.uuid4().hex: g for g in _groups(everything, wanted)}
+    groups = {uuid.uuid4().hex: g for g in _groups(everything, wanted, LANGUAGES[job["language"]].group_characters)}
     with db.connect() as con:
         if groups:
             _save(con, book, state="sending", groups=json.dumps(groups, ensure_ascii=False), sent=_now())
@@ -322,7 +366,7 @@ def _check(group: list, answer: dict | None, notes: bool) -> list[tuple]:
             if times[i["id"]] != 1 or not 1 <= i["id"] <= len(group) or not i["translation"].strip():
                 continue
             item = tuple(group[i["id"] - 1])
-            kept = [[n["quote"], n["note"]] for n in i["notes"] if n["quote"] and n["quote"] in item[2] and n["note"].strip()]
+            kept = [[n["quote"], n["note"]] for n in i["notes"] if n["quote"] and find_quote(n["quote"], item[2]) >= 0 and n["note"].strip()]
             good.append((item, i["translation"].strip(), kept[:1] if notes else []))
         return good
     except (KeyError, TypeError, AttributeError):  # no answer, or not in the shape of the schema
@@ -406,5 +450,5 @@ def for_reader(con, book: str) -> dict:
     for section, a, b, text, english, notes in rows:
         exact = len(text) == b - a  # otherwise the import removed line breaks, and offsets do not fit
         result.setdefault(section, []).append(
-            [a, b, english, [[q, n, a + text.index(q) if exact else None] for q, n in json.loads(notes or "[]")]])
+            [a, b, english, [[q, n, a + max(0, find_quote(q, text)) if exact else None] for q, n in json.loads(notes or "[]")]])
     return result

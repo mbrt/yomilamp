@@ -76,10 +76,10 @@ async def read_body(request: Request, limit: int) -> bytes:
 
 def find(book_id: str) -> dict:
     with db.connect() as con:
-        row = con.execute("SELECT id, title, author, cover_type FROM book WHERE id = ?", (book_id,)).fetchone()
+        row = con.execute("SELECT id, title, author, cover_type, language FROM book WHERE id = ?", (book_id,)).fetchone()
     if not row:
         raise HTTPException(404, "This book is not in the library.")
-    return dict(zip(("id", "title", "author", "cover"), row))
+    return dict(zip(("id", "title", "author", "cover", "language"), row))
 
 
 def version(book_id: str, translated: int) -> str:
@@ -93,13 +93,13 @@ def version(book_id: str, translated: int) -> str:
 @app.get("/api/books")
 def list_books():
     with db.connect() as con:
-        rows = con.execute("SELECT id, title, author, cover_type IS NOT NULL, characters FROM book ORDER BY added DESC, rowid DESC").fetchall()
+        rows = con.execute("SELECT id, title, author, cover_type IS NOT NULL, characters, language FROM book ORDER BY added DESC, rowid DESC").fetchall()
         none = {"done": 0, "total": 0, "state": None, "active": False, "message": None, "cost": None}
         jobs = translate.status(con)
     books = []
-    for i, t, a, c, n in rows:
+    for i, t, a, c, n, language in rows:
         job = jobs.get(i, none)
-        books.append({"id": i, "title": t, "author": a, "cover": bool(c), "characters": n, "translation": job,
+        books.append({"id": i, "title": t, "author": a, "cover": bool(c), "characters": n, "language": language, "translation": job,
                       "version": version(i, job["done"])})
     return books
 

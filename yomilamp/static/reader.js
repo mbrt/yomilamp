@@ -7,7 +7,7 @@ import { getPosition, load, lookUp, readPage, setPosition, setWords, statusOf } 
 const $ = id => document.getElementById(id)
 const id = location.pathname.split('/').pop()
 const sheet = $('sheet'), bars = [$('top'), $('controls')]
-let view, lexicon, translations, marked, place, current, context, sentence
+let view, lexicon, translations, marked, place, current, context, sentence, german
 
 const dark = () => settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches
 
@@ -18,7 +18,7 @@ const styles = () => `
   body { background: none !important; font-size: 1rem !important }
   /* A side margin in a vertical book is a gap between lines or chapters. */
   body *:not(img, svg, svg *) { margin-inline: 0 !important; padding-inline: 0 !important; max-height: none !important; color: inherit !important; background-color: transparent !important }
-  p, li, blockquote { line-height: 2.1 !important; text-align: start !important }
+  p, li, blockquote { line-height: ${german ? 1.6 : 2.1} !important; text-align: start !important }
   img, svg { max-width: 100% !important; height: auto }
   .yl-continued { text-indent: 0 !important }
   rt { font-size: .5em; user-select: none; -webkit-user-select: none }
@@ -54,12 +54,15 @@ const markSentence = () => {
 }
 $('sentence').addEventListener('toggle', markSentence)
 
+// Where the word starts. The prefix of a separated German verb belongs to the verb before it.
+const startOf = el => +(el.dataset.v ?? el.dataset.o)
+
 // A CSS class on the words would make Chrome lay out the whole part again.
 const mark = (doc, from, to) => {
   const { CSS, Highlight } = doc.defaultView
   marked = doc
   if (!CSS.highlights) return
-  const ranges = [...doc.querySelectorAll('[data-o]')].filter(e => +e.dataset.o >= from && +e.dataset.o < to).map(e => {
+  const ranges = [...doc.querySelectorAll('[data-o]')].filter(e => startOf(e) >= from && startOf(e) < to).map(e => {
     const range = doc.createRange()
     range.selectNodeContents(e)
     return range
@@ -70,7 +73,7 @@ const mark = (doc, from, to) => {
 }
 
 const openWord = (doc, el) => {
-  const start = +el.dataset.o, section = lexicon.parts[view.renderer.getContents()[0].index][0]
+  const start = startOf(el), section = lexicon.parts[view.renderer.getContents()[0].index][0]
   current = lexicon.words[el.dataset.w].l
   const guessed = statusOf(current) === 'probable'
   lookUp(current)
@@ -120,7 +123,7 @@ const change = (lemmas, status, where) => {
 }
 
 const showStatus = () => {
-  $('lemma').textContent = current
+  $('lemma').textContent = current.replace(/^de:/, '')
   for (const b of $('status').querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === statusOf(current))
 }
 $('status').onclick = e => {
@@ -309,6 +312,12 @@ const start = async () => {
     get('/translations').then(r => r.json()).catch(() => ({}))]) // a book downloaded by an older version has no such file
   lexicon = words
   translations = sentences
+  german = lexicon.language === 'de'
+  if (german) {
+    for (const e of document.querySelectorAll('[lang=ja]')) e.lang = 'de'
+    // German has no furigana, so a known word looks like an unknown one.
+    $('furigana').parentElement.hidden = $('page-known').hidden = true
+  }
   document.title = $('title').textContent = info.title
   const book = await makeBook(new File([blob], 'book.epub'))
   book.dir = 'ltr' // Vertical books say right to left, which does not fit horizontal text.

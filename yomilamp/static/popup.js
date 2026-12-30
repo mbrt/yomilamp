@@ -9,7 +9,8 @@ const POS = {
   aux: 'auxiliary', 'aux-v': 'auxiliary verb', 'aux-adj': 'auxiliary adjective', cop: 'copula', ctr: 'counter', pref: 'prefix', suf: 'suffix',
   'n-suf': 'noun suffix', 'n-pref': 'noun prefix', num: 'number', unc: 'unclassified',
 }
-const label = p => POS[p] ?? (p.startsWith('v1') ? 'ichidan verb' : p.startsWith('v5') ? 'godan verb' : /^v[24nr]/.test(p) ? 'classical verb' : p)
+const GERMAN = { noun: 'noun', name: 'name', verb: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', pron: 'pronoun', det: 'determiner', intj: 'interjection' }
+const label = p => POS[p] ?? GERMAN[p] ?? (p.startsWith('v1') ? 'ichidan verb' : p.startsWith('v5') ? 'godan verb' : /^v[24nr]/.test(p) ? 'classical verb' : p)
 const MISC = { arch: 'archaic', col: 'colloquial', hum: 'humble', hon: 'honorific', pol: 'polite', derog: 'derogatory', sl: 'slang', vulg: 'vulgar', obs: 'obsolete', dated: 'dated', yoji: 'four-character idiom', id: 'idiom', 'on-mim': 'onomatopoeia', rare: 'rare', male: 'male speech', fem: 'female speech', chn: "children's language", form: 'formal', litf: 'literary' }
 
 // --- kanji ---
@@ -72,9 +73,10 @@ const showKanji = trail => {
 
 const entry = e => {
   const div = el('div', null, { className: 'entry' })
-  const heading = el('h3', null, { lang: 'ja' })
-  heading.append(...(e.k.length ? tappable(`${e.k.slice(0, 3).join('・')}【${e.r.slice(0, 3).join('・')}】`) : [e.r.slice(0, 3).join('・')]))
+  const heading = el('h3', null, { lang: e.r.length ? 'ja' : 'de' })
+  heading.append(...(!e.r.length ? e.k : e.k.length ? tappable(`${e.k.slice(0, 3).join('・')}【${e.r.slice(0, 3).join('・')}】`) : [e.r.slice(0, 3).join('・')]))
   div.append(heading)
+  if (e.h) div.append(el('div', e.h, { lang: 'de' })) // the article and the plural, or the forms of a verb
   let list, last
   const senses = more => (more ? e.s : e.s.slice(0, 4)).forEach((s, i) => {
     const pos = [...new Set(s.p.map(label))].join(', ')
@@ -95,15 +97,21 @@ const entry = e => {
 }
 
 // onSelect(from, to, ids) runs when the reader picks a longer or shorter match.
-export const showWord = (word, { entries, kanji: known = {} }, onSelect) => {
+export const showWord = (word, { entries, kanji: known = {}, language }, onSelect) => {
   kanji = known
   showView('word')
+  const base = word.l.replace(/^de:/, '')
+  if (language === 'de') {
+    $('word-credit').hidden = true
+    $('german-credit').hidden = false
+    $('german-credit').querySelector('a').href = `https://en.wiktionary.org/wiki/${encodeURIComponent(entries[word.m[0]?.[2][0]]?.k[0] ?? base)}#German`
+  }
   $('word').replaceChildren(...tappable(word.s))
   $('reading').textContent = word.r === word.s ? '' : word.r
-  $('kind').textContent = word.p + (word.f.length ? `, from ${word.l}` : '')
+  $('kind').textContent = word.p + ((language === 'de' ? base !== word.s : word.f.length) ? `, from ${base}` : '')
   $('steps').replaceChildren(...word.f.map(([form, meaning]) => {
     const li = el('li')
-    li.append(el('b', form, { lang: 'ja' }), ` ${meaning}`)
+    li.append(el('b', form, { lang: language ?? 'ja' }), ` ${meaning}`)
     return li
   }))
   const pick = n => {
@@ -126,14 +134,15 @@ export const showWord = (word, { entries, kanji: known = {} }, onSelect) => {
 
 const note = ([quote, text]) => {
   const p = el('p', null, { className: 'note' })
-  p.append(el('b', quote, { lang: 'ja' }), ` ${text}`)
+  p.append(el('b', quote), ` ${text}`)
   return p
 }
 
 // sentence is [start, end, translation, [[quote, note, start of the quote]]]. The word is at offset.
 export const showSentence = (sentence, word, offset) => {
   const [, , english, notes] = sentence ?? [0, 0, null, []]
-  const here = ([quote, , from]) => from == null ? quote.includes(word.s) : from < offset + word.s.length && offset < from + quote.length
+  const text = word.s.split(' … ')[0] // of a separated German verb, only the verb is at the offset
+  const here = ([quote, , from]) => from == null ? quote.includes(text) : from < offset + text.length && offset < from + quote.length
   const about = notes.filter(here), others = notes.filter(n => !here(n))
   $('sentence').querySelector('summary').textContent = about.length ? 'Translation, and a note on this word' : 'Translation'
   $('translation').textContent = english ?? 'This sentence is not translated yet. You can translate the book from the library page.'

@@ -79,14 +79,14 @@ const card = (book, here, online) => {
   const known = here && covers.get(book.id)
   const cover = known || (book.cover
     ? el('img', { className: 'cover', alt: '', loading: 'lazy' })
-    : el('div', { className: 'cover', lang: 'ja', textContent: book.title }))
+    : el('div', { className: 'cover', lang: book.language ?? 'ja', textContent: book.title }))
   if (book.cover && here && !known) {
     covers.set(book.id, cover)
     bookFile(book.id, '/cover').then(r => r.blob()).then(b => { cover.src = URL.createObjectURL(b) })
   } else if (book.cover && !here) cover.src = `/api/books/${book.id}/cover`
   const link = el('a', {}, cover,
-    el('div', { className: 'title', lang: 'ja', textContent: book.title }),
-    el('div', { className: 'meta', lang: 'ja', textContent: book.author }))
+    el('div', { className: 'title', lang: book.language ?? 'ja', textContent: book.title }),
+    el('div', { className: 'meta', lang: book.language ?? 'ja', textContent: book.author }))
   if (here || online) link.href = `/read/${book.id}`
   if (place) {
     const percent = Math.round(place.fraction * 100)

@@ -34,15 +34,16 @@ def call(path: str, data: bytes | None = None) -> bytes:
         sys.exit(f"{URL} does not answer: {e}. Start the server, or set YOMILAMP_URL.")
 
 
-def rules() -> str:
+def rules(batch: str) -> str:
     """The rules for translations and notes, as comments, which an import ignores. Every batch has them, because
     an agent forgets them when its context is summarized."""
     # Importing the module would need its dependencies.
     tree = ast.parse((ROOT / "yomilamp" / "translate.py").read_text(encoding="utf-8"))
     texts = {node.targets[0].id: node.value.value for node in tree.body if isinstance(node, ast.Assign)
              and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Constant)}
-    prompt = texts["PROMPT"].partition("\n\n")[2].replace("{names}", "`## Names` in this file")
-    return "".join(f"<!-- {line} -->\n" for line in (prompt + texts["NOTES"]).split("\n") if line)
+    german = "language: de" in batch.partition("\n## ")[0].split("\n")
+    prompt = texts["PROMPT"].partition("\n\n")[2].replace("{names}", "`## Names` in this file").replace("{language}", "German" if german else "Japanese")
+    return "".join(f"<!-- {line} -->\n" for line in (prompt + texts["NOTES_GERMAN" if german else "NOTES"]).split("\n") if line)
 
 
 def main() -> None:
@@ -53,7 +54,7 @@ def main() -> None:
     match sys.argv[1:]:
         case ["books"]:
             for b in json.loads(call("/api/books")):
-                print(f"{b['id']}  {b['title']}  {b['author']}  {b['translation']['done']} of {b['translation']['total']} sentences translated")
+                print(f"{b['id']}  {b['title']}  {b['author']}  {b.get('language', 'ja')}  {b['translation']['done']} of {b['translation']['total']} sentences translated")
         case ["next", book, number] if number.isdigit():
             text = call(f"/api/books/{book}/translations.md?next={number}").decode()
             wanted = [line[3:] for line in text.split("\n") if line.startswith("## ") and line != "## Names"]
@@ -62,7 +63,7 @@ def main() -> None:
                 return
             FILES.mkdir(parents=True, exist_ok=True)
             name = f"{book}-{wanted[0].replace(':', '-')}"
-            (FILES / f"{name}.md").write_text(rules() + "\n" + text, encoding="utf-8")
+            (FILES / f"{name}.md").write_text(rules(text) + "\n" + text, encoding="utf-8")
             answer = next(p for n in range(1, 1000) if not (p := FILES / f"{name}.answer-{n}.md").exists())
             print(f"{len(wanted)} sentences, from {wanted[0]} to {wanted[-1]}: {FILES / f'{name}.md'}\nWrite the answer to: {answer}")
         case ["import", book, path]:

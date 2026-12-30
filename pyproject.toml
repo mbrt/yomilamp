@@ -5,9 +5,11 @@ description = "Read Japanese ebooks with word lookup"
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.24.0",
+    "de-core-news-sm",
     "fastapi",
     "genanki>=0.13.1",
     "lxml",
+    "spacy>=3.8.21",
     "sudachidict-core",
     "sudachipy",
     "uvicorn",
@@ -18,6 +20,9 @@ dev = ["httpx", "playwright", "pytest"]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+de-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

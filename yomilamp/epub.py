@@ -94,6 +94,11 @@ class Epub:
     def author(self):
         return self._meta("creator")
 
+    @property
+    def language(self):
+        """Such as de. Books without a language are Japanese."""
+        return re.split("[-_]", self._meta("language").lower())[0] or "ja"
+
     def is_nav(self, index: int) -> bool:
         return "nav" in (self._refs[index][1].get("properties") or "").split()
 

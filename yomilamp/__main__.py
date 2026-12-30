@@ -6,7 +6,7 @@ import sys
 
 import uvicorn
 
-from . import db, dictionary, kanji
+from . import db, dictionary, kanji, wiktionary
 from .importer import refresh_books
 
 
@@ -25,13 +25,13 @@ def main():
     serve.add_argument("--behind-proxy", action="store_true", help="trust the Tailscale-User-Login header; only the proxy that sets it may reach the server")
     serve.add_argument("--port", type=int, default=8770)
     serve.add_argument("--log-level", choices=["debug", "info", "warning"], default="info", help="debug shows every request, info only those with an error")
-    update = commands.add_parser("update-dictionary", help="download JMdict and KANJIDIC2, replace the installed copies, and refresh all books")
+    update = commands.add_parser("update-dictionary", help="download JMdict, KANJIDIC2, and the German Wiktionary, replace the installed copies, and refresh all books")
     update.add_argument("--if-missing", action="store_true", help="do nothing when a dictionary is installed")
     args = parser.parse_args()
 
     if args.command == "update-dictionary":
         with db.connect() as con:
-            if args.if_missing and all(con.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() for table in ("jm_entry", "kanji")):
+            if args.if_missing and all(con.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() for table in ("jm_entry", "kanji", "wk_entry")):
                 return
         dictionary.download(dictionary.URL, db.DATA / "JMdict_e.gz")
         dictionary.download(kanji.URL, db.DATA / "kanjidic2.xml.gz")
@@ -39,6 +39,13 @@ def main():
             print(f"Installed {dictionary.load(con, db.DATA / 'JMdict_e.gz')} dictionary entries.", flush=True)
             print(f"Installed {kanji.load(con, db.DATA / 'kanjidic2.xml.gz')} kanji.", flush=True)
         failed = False
+        try:  # Japanese books must get their update also when the German file is missing
+            dictionary.download(wiktionary.URL, db.DATA / "wiktionary-de.jsonl.gz")
+            with db.connect() as con:
+                print(f"Installed {wiktionary.load(con, wiktionary.parse(db.DATA / 'wiktionary-de.jsonl.gz'))} German entries.", flush=True)
+        except (OSError, ValueError) as error:
+            print(f"Failed: the German dictionary: {error}", flush=True)
+            failed = True
         for title, error in refresh_books():
             print(f"Failed: {title}: {error}" if error else f"Refreshed: {title}", flush=True)
             failed |= error is not None
