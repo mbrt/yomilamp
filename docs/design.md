@@ -240,7 +240,7 @@ model: claude-opus-5-6
 - The server refuses an import while a job of the Batch API runs for the book.
 - Agents and jobs share the spelling of names. An agent also lists recurring words there, so that a later session translates them in the same way. A job asks the model for names only if the book has none.
 
-The skill `translate-book` in `.claude/skills/` is the agent's side. One subagent translates the whole book, 100 sentences at a time, and imports each batch. The server knows what is missing, so the agent can stop and continue, and it loses nothing when Claude Code summarizes a long session. The agent `book-translator` in `.claude/agents/` lets that happen at 100,000 tokens, because every step reads the whole context again. A batch adds about 11,000 tokens.
+The skill `translate-book` in `.claude/skills/` is the agent's side. One subagent translates the whole book, 100 sentences at a time, and imports each batch. The server knows what is missing, so the agent can stop and continue, and it loses nothing when Claude Code summarizes a long session. The agent `book-translator` in `.claude/agents/` lets that happen at 100,000 tokens, because every step reads the whole context again. A batch adds about 11,000 tokens. Each batch file starts with the translation rules from `translate.py`, so a summary cannot lose them.
 
 ### Word tracking
 

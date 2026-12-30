@@ -1,6 +1,9 @@
 import os
+import shutil
 import subprocess
 import sys
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -138,3 +141,40 @@ def test_http(client, book):
 def test_agent_does_not_bill_the_api_by_accident(name):
     r = subprocess.run([sys.executable, CLIENT, "books"], env={**os.environ, name: "x"}, capture_output=True, text=True)
     assert r.returncode and name in r.stderr
+
+
+def test_each_batch_file_has_the_rules_and_can_be_imported(book, tmp_path):
+    with db.connect() as con:
+        batch = exchange.next_batch(con, book, 2)
+
+    class Server(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(batch.encode())
+
+        def log_message(self, *args):
+            pass
+
+    script = tmp_path / ".claude/skills/translate-book/client.py"
+    script.parent.mkdir(parents=True)
+    shutil.copy(CLIENT, script)
+    (tmp_path / "yomilamp").mkdir()
+    shutil.copy(translate.__file__, tmp_path / "yomilamp")
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    with HTTPServer(("127.0.0.1", 0), Server) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        env["YOMILAMP_URL"] = f"http://127.0.0.1:{server.server_port}"
+        r = subprocess.run([sys.executable, script, "next", book, "2"], env=env, capture_output=True, text=True)
+        server.shutdown()
+    assert r.returncode == 0, r.stderr
+    [file] = (tmp_path / "data/translate").glob("*.md")
+    text = file.read_text(encoding="utf-8")
+    head = text.removesuffix(batch)
+    assert head != text and "{" not in head
+    assert all(f"<!-- {line} -->" in head for line in translate.NOTES.split("\n"))
+    assert "Do not merge or skip sentences." in head
+    assert all(line.startswith("<!-- ") for line in head.split("\n") if line)
+    key = keys(book)[SENTENCES[0]]
+    answer = text.replace(f"## {key}\n{SENTENCES[0]}\n", f"## {key}\n{SENTENCES[0]}\n> One.\n")
+    assert load(book, answer, "")["saved"] == 1

@@ -13,18 +13,17 @@ Translate this book yourself, in this session: $ARGUMENTS
 
 Without a number of sentences, translate everything that is missing. Do not start subagents, and do not write a script that translates.
 
-The server keeps the finished sentences and the names, so nothing is lost if you stop or if your context is summarized. `client.py next` always returns the first sentences that are still missing. After a summary, read the rules in `yomilamp/translate.py` again before the next batch.
+The server keeps the finished sentences and the names, so nothing is lost if you stop or if your context is summarized. `client.py next` always returns the first sentences that are still missing. Each batch file starts with the rules for translations and notes.
 
 ## Prepare
 
-1. Run `python3 .claude/skills/translate-book/client.py books`. Find the ID of the book. If no book or more than one book fits, stop and say so.
-2. Read `PROMPT` and `NOTES` in `yomilamp/translate.py`. Follow their rules for translations and notes. The names and the recurring words are in the `## Names` list of each batch.
+Run `python3 .claude/skills/translate-book/client.py books`. Find the ID of the book. If no book or more than one book fits, stop and say so.
 
 If `client.py` reports an error that you cannot fix, stop and report it. Never change or remove environment variables to get past an error.
 
 ## Repeat for each batch
 
-1. Run `python3 .claude/skills/translate-book/client.py next <book ID> 100`. If you need fewer sentences to reach the number that the user asked for, use that number. The command prints the path of a file. Read all of it. Lines in `<!-- -->` are context: do not translate them. Those that start with `<!-- >` are earlier translations. Keep their wording and style.
+1. Run `python3 .claude/skills/translate-book/client.py next <book ID> 100`. If you need fewer sentences to reach the number that the user asked for, use that number. The command prints the path of a file. Read all of it. The comments at the top are the rules: follow them. The names and the recurring words are in the `## Names` list. The other lines in `<!-- -->` are context: do not translate them. Those that start with `<!-- >` are earlier translations. Keep their wording and style.
 2. Write your answer to the path that the command prints for it, in this format:
 
    ```
